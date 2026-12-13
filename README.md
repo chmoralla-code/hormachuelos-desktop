@@ -24,6 +24,15 @@ HORMACHUELOS is a fresh, cloud-first desktop studio built with Tauri 2 + Rust. I
 - **Inspector**: Files (sandboxed tree + preview), Changes (run change ledger), Console (live output), Preview (sandboxed iframe of the generated `index.html`).
 - **Checkpoints**: files touched by the agent are snapshotted before mutation; one command restores them.
 
+## Download
+
+Ready to use, no build needed - get it from [hormachuelos.com](https://hormachuelos.com):
+
+- **Windows 10/11:** [HORMACHUELOS-Setup.exe](https://hormachuelos.com/downloads/HORMACHUELOS-Setup.exe)
+- **macOS:** [hormachuelos.com/mac](https://hormachuelos.com/mac)
+- **Linux:** [hormachuelos.com/linux](https://hormachuelos.com/linux)
+- **Android phone remote:** [HORMACHUELOS-Remote.apk](https://hormachuelos.com/downloads/android/HORMACHUELOS-Remote.apk)
+
 ## Build
 
 ```bash
