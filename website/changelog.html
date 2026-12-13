@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Changelog — HORMACHUELOS</title>
+    <meta
+      name="description"
+      content="What changed in each Hormachuelos release: new features, fixes and anything that works differently."
+    />
+    <link rel="canonical" href="https://hormachuelos.com/changelog" />
+    <meta property="og:title" content="Changelog — HORMACHUELOS" />
+    <meta
+      property="og:description"
+      content="What changed in each Hormachuelos release, newest first."
+    />
+    <meta property="og:url" content="https://hormachuelos.com/changelog" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <link rel="stylesheet" href="nav-menu.css?v=3d" />
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+    <link rel="stylesheet" href="community.css?v=2" />
+  </head>
+  <body>
+    <!-- ── The sky ─────────────────────────────────────────────────────────── -->
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <!-- ── Nav ───────────────────────────────────────────────────────────── -->
+    <header class="nav">
+      <div class="nav-left">
+        <a class="brand" href="index.html">
+          <span class="brand-name">Hormachuelos</span>
+        </a>
+        <a class="nav-about" href="about.html">About</a>
+      </div>
+      <div class="nav-auth">
+        <a class="nav-login" href="login.html">Log in</a>
+        <a class="nav-signup" href="register.html">Get started</a>
+      </div>
+      <a class="nav-help" href="plans.html" title="How plans and usage work" aria-label="How plans and usage work">?</a>
+      <a class="nav-cta" href="index.html#pricing">Pricing</a>
+    </header>
+
+    <main>
+      <section class="legal">
+        <p class="kicker">UPDATES</p>
+        <h1 class="about-title">What's new, <span class="thin">release by release.</span></h1>
+        <p class="about-lede">
+          Every update of the app, newest first: what it adds, what it fixes, and
+          anything that now works differently.
+        </p>
+        <!-- One release per block, newest on top. The About page lists each h2
+             in its sidebar. Remove the line below once the first release is in.
+
+        <div class="legal-block">
+          <h2>0.2.104 — 10 November 2026</h2>
+          <ul>
+            <li>…</li>
+          </ul>
+        </div>
+        -->
+        <div class="legal-block">
+          <h2>0.2.133 — 10 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: A model that costs nothing right now says Free on its price card.</li>
+            <li>Improved: The Helpers panel for /swarm is now one tidy list — a row per helper with its status, what it is doing, its steps and its time, plus a clock for the whole run.</li>
+            <li>Fixed: /swarm works in Ungrouped chats on the Code side.</li>
+            <li>Fixed: The AI no longer gets stuck repeating the same words or sentences, and a reply that gets cut off or stalls carries on by itself.</li>
+            <li>Fixed: When the AI asks for full power, it waits for your answer instead of trying another way around.</li>
+            <li>Fixed: The AI’s drag and drop in the browser now lands on pages with drop areas, like moving a card on a board.</li>
+            <li>On Windows: computer use stops before clicking or typing if another window jumped in front since its last look.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.132 — 9 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: The Device tab in the side panel runs an Android emulator (or an iOS simulator on a Mac you reach over ssh), and you use it with your mouse and keyboard.</li>
+            <li>New: Turn on Settings &gt; Computer use &gt; Devices and the AI can open apps, tap and type on that phone while you watch.</li>
+            <li>Improved: Question cards are clearer, and your answers stay in the chat afterwards.</li>
+            <li>Improved: A message you send while the AI is working joins the run sooner.</li>
+            <li>Fixed: The split-view tip is readable again and Settings fits narrow windows.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.131 — 9 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: Models that support it show six thinking levels, from Minimal (quickest) to Max.</li>
+            <li>Fixed: A run no longer stops when the AI says what it is fixing next (like “Fixing that now”) — it carries on and does it.</li>
+            <li>Fixed: Answer buttons stay up while you type, and clicking one keeps your draft in the box.</li>
+            <li>Fixed: Answer buttons also show when an offer like “Say go and I will...” ends a list.</li>
+            <li>Fixed: Without a plan, the sidebar and Usage window now say “No plan” instead of Plus.</li>
+            <li>Fixed: Limit cards no longer stack on top of each other.</li>
+            <li>Fixed: Steps show the model you picked when Fusion is off.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.130 — 7 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: Let your phone control this computer — click, type, scroll and copy and paste from the phone. Turn on “Let my phone control this computer” in Phone access (it needs Computer use full potential); pressing Esc on this computer stops it at once.</li>
+            <li>Improved: The phone’s screen view is quicker — it sends only the parts of the screen that changed.</li>
+            <li>Fixed: Answer buttons now also show when a reply ends by offering a next step, like “Say go if you want me to...”.</li>
+            <li>Fixed: The app stays responsive while a command prints a lot of output.</li>
+            <li>Phone: a bottom bar with Usage, Computers and Settings; Computers shows a live screen card for every paired PC.</li>
+            <li>Phone: a Working/Done board, pictures in replies, prices and a new model picker.</li>
+            <li>Phone Settings: text size, screen view, plan and help.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.129 — 5 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: Chat with your Bridge coding agents from your phone — start and archive Bridge chats and answer their approval cards. Turn on “Bridge messages from my phone” in Phone access.</li>
+            <li>New: The phone’s screen view can send what is on your screen to the chat, and follow the AI to where it is working.</li>
+            <li>New: In Code and Chat, the Usage window shows what is left of your plan with its reset times, and a Tokens tab shows your usage over the last 24 hours, 7, 30 or 90 days, by model, from all your devices.</li>
+            <li>Phone: a Usage screen with your plan, your usage history and your Bridge agents’ limits, and a note beside the message box when your plan is almost used up.</li>
+            <li>Phone: the message box controls sit in one quiet row.</li>
+            <li>Android app 1.0.4: opens faster and works with no connection — the phone page now comes inside the app.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.128 — 5 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: From your phone, add, rename and remove Code folders, rename Bridge folders, and rename chats.</li>
+            <li>New: Your phone shows Code chats outside any folder under Ungrouped, and no longer lists folders that are missing from your computer.</li>
+            <li>Fixed: A Bridge folder you renamed now shows its new name in the side list.</li>
+            <li>Phone: replies appear word by word at the speed the AI writes, a calm Thinking line with a moving shine replaces the waiting text and dots, and plans and suggested answers look like the app’s.</li>
+            <li>Android app 1.0.3: the new HORMACHUELOS icon.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.127 — 5 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: Watch the AI work from your phone — while it uses the preview window, your phone shows it live in a small window, with what it is doing and where it clicks; tap it for full screen.</li>
+            <li>New: From your phone, pause the AI, take the wheel to tap and type on the page yourself, replay its last two minutes, see the page at your phone’s size, or open the page on your phone over the same Wi-Fi.</li>
+            <li>New: Phone access has a switch to turn the live preview off.</li>
+            <li>Android app 1.0.2: the live preview floats over your other apps when you leave the app, the screen stays on while you watch it full screen, and the app can tell you when an answer is done.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.126 — 4 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: Pair your phone in one step — the Phone access card now shows a QR code to scan with your phone’s camera, or with the new Android app.</li>
+            <li>Improved: Your phone remote now shows your plans and suggested answers as cards you can tap, your chat folders, and your Bridge chats to watch.</li>
+            <li>Improved: Bridge shows the same Needs you, Working and Done board as Code.</li>
+            <li>Fixed: Words typed in a new chat you have not sent yet stay there when you switch away and come back, in Chat and Bridge.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.125 — 4 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: Everyday models are unlimited on Pro and every Max plan until 19 December — use them as much as you like, none of it counts toward your plan. It may end early if capacity runs out.</li>
+            <li>New: When a reply ends on a question, its likely answers show as buttons right under it — one click sends an answer, and the recommended one is marked.</li>
+            <li>Improved: A new Bridge chat shows the logos of the coding agents it can run.</li>
+            <li>Fixed: Switching to a heavier model works again — the question it asks first answers to its buttons, and it looks cleaner.</li>
+            <li>Fixed: The thinking level you pick stays as you set it, even after a long think.</li>
+            <li>Fixed: Live preview opens the page the AI just made, instead of your project’s home page.</li>
+            <li>Fixed: On Linux, Bridge finds agents installed with nvm or Homebrew when HORMACHUELOS is opened from an app menu.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.124 — 3 December 2026</h2>
+          <ul>
+            <li>Note: On Mac, after this update turn on Accessibility and Screen Recording for HORMACHUELOS once more — later updates keep them.</li>
+            <li>Mac only: Macs catch up with everything in 0.2.118 to 0.2.123 below, except the lines marked “On Windows” and dropping a folder as a path.</li>
+            <li>New: When a reply ends on a question, in Code, Chat or Bridge, its likely answers show as buttons right under it — one click sends an answer, and the recommended one is marked. Bridge has its own switch in Settings.</li>
+            <li>Fixed: Switching to a heavier model works again — the question it asks first answers to its buttons, and it looks cleaner.</li>
+            <li>Improved: On Mac, when computer use is already allowed for an older version, the app says how to allow it again.</li>
+            <li>Fixed: On Mac, Bridge finds agents installed with Homebrew, nvm or npm when HORMACHUELOS is opened from the Dock, and they start with the same tools your terminal has.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.123 — 1 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: DeepSeek in Bridge — add it under Providers and sign in with your own DeepSeek API key.</li>
+            <li>Improved: The Update button shows what is new first, then “Update and restart” downloads right in the card while the button counts along.</li>
+            <li>Improved: The Bridge Usage window keeps your plan limits up to date while it is open and after each reply.</li>
+            <li>Improved: Providers says what it is checking while it loads.</li>
+            <li>Fixed: A new Bridge chat started in a folder shows under that folder right away.</li>
+            <li>Fixed: The side panel stays closed once you close it, instead of opening by itself when the AI starts a page.</li>
+            <li>Fixed: In Bridge, the side panel no longer opens an agent’s own background page.</li>
+            <li>Fixed: The side panel’s web page no longer shows through the Usage window.</li>
+            <li>Fixed: Pictures in a chat no longer stay broken when they load while you scroll.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.122 — 1 December 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>Fixed: A message no longer stops by itself right after you send it.</li>
+            <li>Fixed: Chats with several connectors on, such as GitHub, Supabase and REA together, no longer stop at the first step.</li>
+            <li>Fixed: On Windows, the app no longer stays on a white screen when you open it again from the tray — it restarts itself and reopens your chat.</li>
+            <li>Fixed: In Bridge, the step labels no longer show Claude when another agent did the work.</li>
+            <li>Fixed: The Chat, Code and Bridge switch stays fully visible when the sidebar is narrow.</li>
+            <li>Fixed: On Windows, computer use no longer freezes Paint and similar apps while it reads a long list or grid.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.121 — 30 November 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: Bridge — a T3-style workspace where you can connect your own subscriptions (Claude Code, Codex, Antigravity, and more) safely through their official CLIs without risking account bans, keeping every subscription in one place so you can work in a single chat session instead of juggling separate apps and chats.</li>
+            <li>New: Bridge agents can open a page in the app’s side panel, look at it, and click, type and scroll in it.</li>
+            <li>New: Separate copy — a Bridge chat can work in its own copy of your project, then keep the changes in your folder or throw them away.</li>
+            <li>New: Usage window — see how much of each agent’s plan limits you have left and when they reset.</li>
+            <li>New: Balance and Boosts — top up once, then order social media boosts with /boost in any chat.</li>
+            <li>Improved: On Windows, the app’s top bar and the window’s title bar are one row, leaving more room for your work.</li>
+            <li>Improved: One click on Update downloads the new version right in the header, shows 0–100%, and restarts the app by itself.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.120 — 27 November 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: The side panel opens to an “Open a tab” list — a Project tab with your files, changes and console, plus side chats, the browser, the terminal and Phone access.</li>
+            <li>New: Text styles and model menu styles — pick the app’s typeface and how the model menu looks, in Settings or the appearance button. The app now uses your computer’s own typeface by default.</li>
+            <li>New: Computer use does several clicks and key presses in one go, so work in desktop apps finishes faster.</li>
+            <li>Improved: Clearer work steps in chat — each step has its own small line icon, and a plan reads as a tidy checklist.</li>
+            <li>Improved: The chat list in the side panel is slimmer — one line per chat with a small icon and the full date and time, and long titles fade out instead of hiding the date.</li>
+            <li>Improved: A cleaner Phone access window, with an on/off switch and the key points at a glance.</li>
+            <li>Improved: Dark is pure black again, and the preview panel’s browser follows the app’s look.</li>
+            <li>Improved: Computer use notices when it keeps repeating or undoing the same step, and changes its approach or asks you instead of looping.</li>
+            <li>Improved: Browsing in the app’s preview panel runs several steps in one go, and its screenshots come back faster.</li>
+            <li>Improved: On Windows, computer use finds buttons inside pop-up menus and panels, like the color and fill choices in Paint.</li>
+            <li>Improved: On Windows 11, the window’s title bar takes the app’s colors.</li>
+            <li>Fixed: On Windows, computer use no longer waits minutes on a frozen (“Not Responding”) window — it tells you right away.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.119 — 22 November 2026</h2>
+          <ul>
+            <li>Windows and Linux.</li>
+            <li>New: Chat mode — switch between Chat and Code at the top, with its own chat list, Effort and Answer Length controls, starter prompts, and image generation in chat.</li>
+            <li>New: Research reports in Chat mode — choose a report length, follow live section progress, open clickable APA citations, and export formatted References.</li>
+            <li>New: Side-by-side Document Editor in Chat mode — view, edit, and revise documents right beside your chat.</li>
+            <li>New: Chat groups (folders) — organize chats with drag-and-drop, add group instructions and reference files, archive chats, and search inside messages.</li>
+            <li>New: Read Aloud, Private Chat, Redo, Move to Code, and Export Chat (Word, PDF, PowerPoint, Excel, Markdown, HTML, and Print) in Chat mode.</li>
+            <li>New: Claude Opus 5.5 is 50% off and is now the default model for the Roblox plan.</li>
+            <li>Improved: Refreshed neutral Gray and Dark themes and a new Account menu.</li>
+            <li>Improved: Screen control asks first unless your message explicitly asks for it.</li>
+            <li>Improved: Dropping or pasting a folder inserts its path straight into your message.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.118 — 20 November 2026</h2>
+          <ul>
+            <li>Windows and Linux. Linux also gets the 0.2.117 Mac and Linux fixes below, and Windows the cleaner CLI drawing.</li>
+            <li>New: Kimi K3.1 Pro Uncensored and GLM 5.3 Uncensored join the shelf, in their own Uncensored group in the model menu.</li>
+            <li>New: Each step of a task reads in plain words and opens to its own view — file edits show as a red and green diff, web searches show the sites’ logos.</li>
+            <li>New: Built-in skills for editing images, turning a meeting into clean notes, and walking through your landing page as a real buyer would.</li>
+            <li>New: Roblox plan: two more skills, for your game’s coins and prices, and for avatar items and clothing.</li>
+            <li>New: Browse (your Chrome) in the tool gallery.</li>
+            <li>New: A reply that changed files ends with one short line — how many are new, edited and deleted, with a check once they are saved; click it to see each file’s changes.</li>
+            <li>Improved: The mode menu is one line per mode, with a simple approvals switch (“Ask first”).</li>
+            <li>Improved: Code blocks in replies wrap, so long lines read whole without scrolling sideways.</li>
+            <li>Improved: When browsing, the app jumps straight to the part of the page it needs.</li>
+            <li>Improved: Asked to test a desktop app, the AI runs its tests and checks its screens first, and takes over your mouse and screen only as a last step.</li>
+            <li>Fixed: Pictures saved on your PC show in the chat instead of “not found on this PC”.</li>
+            <li>Fixed: Opening a long step shows how it ended — a test run’s totals and exit code stay in view, with the middle left out instead of the end.</li>
+            <li>Fixed: On Windows, if the app freezes for good, it restarts itself and reopens your chat.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.117 — 18 November 2026</h2>
+          <ul>
+            <li>Mac first: Windows and Linux get these with their next update.</li>
+            <li>Fixed: On Mac and Linux, the CLI starts when HORMACHUELOS is opened from the Dock or an app menu — it finds Node the way your own terminal does (nvm, fnm, Volta, Homebrew).</li>
+            <li>Fixed: The CLI’s logo and panels draw cleanly in the terminal, with no broken blocks or grey bars.</li>
+            <li>Fixed: On Mac and Linux, switching on full control now just switches it on once the system has allowed it.</li>
+            <li>Improved: On Mac and Linux, HORMACHUELOS for Chrome also connects from Brave, Microsoft Edge and Chromium.</li>
+            <li>Improved: On Mac and Linux, code text uses the system’s own code fonts (SF Mono, Menlo, DejaVu Sans Mono).</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.114 — 17 November 2026</h2>
+          <ul>
+            <li>New: CLI mode — switch between Chat, CLI and Split to use the HORMACHUELOS CLI inside the app, and pass work between the chat and the CLI.</li>
+            <li>New: Build battle — two models build the same request side by side, each on its own copy of your project; preview each side and keep the one you like.</li>
+            <li>New: Chuelo, a 3D mascot on the welcome screen.</li>
+            <li>New: DeepSeek V4.1 Flash 1017-Fast in the model menu.</li>
+            <li>New: MiMo V2.6 Flash can answer with thinking off (None).</li>
+            <li>New: Computer use on Mac — the AI sees your screen, clicks and types in your apps, with the glowing frame while it works and Esc to stop it at once.</li>
+            <li>New: Computer use on Linux — on X11 desktops, and on GNOME 48+ and KDE Plasma 6, which ask you once; there the desktop's own sign shows while it works and its stop shortcut (Shift+Esc suggested) stops it.</li>
+            <li>New: Build Roblox games — 11 Roblox skills on the Roblox, Pro and Max plans.</li>
+            <li>Improved: A cleaner model menu — one list with search and a maker filter, with the chosen model's effort, price and speed underneath.</li>
+            <li>Improved: A refreshed sidebar — chats grouped into Pinned, Today, Yesterday, This week and Older, with search always on.</li>
+            <li>Improved: Design mode — click anything in the preview and the AI knows which file it comes from; the preview reloads after the AI edits your files; sites the AI starts open in the built-in browser.</li>
+            <li>Improved: Motion video's music and looks download the first time you use them, so the app is smaller.</li>
+            <li>Improved: A few more actions now follow your approval settings.</li>
+            <li>Improved: Computer use presses buttons and fills fields by their names on Mac and Linux too, instead of hunting for them on the screen.</li>
+            <li>Improved: Mac and Linux — the AI can work in the built-in browser, Design mode's picker and preview screenshots work, and the CLI view, Show in folder and video export are there too.</li>
+            <li>Improved: Linux — paste a copied screenshot into the chat.</li>
+            <li>Improved: A window that stops answering comes back by itself on Mac and Linux too, and the AI keeps working.</li>
+            <li>Improved: When your computer's own speech recognition is not available, the microphone turns speech into text free on your computer (a one-time download of about 110 MB).</li>
+            <li>Improved: Mac — a copy opened from the download window or the Downloads folder asks to be moved into Applications, so it is not lost at the next restart.</li>
+            <li>Fixed: Computer use on Windows scrolled the opposite way; it now scrolls where the AI meant.</li>
+            <li>Mac: the Mac app is now on 0.2.114 too.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.113 — 13 November 2026</h2>
+          <ul>
+            <li>New: Muse Ember and Hy4 in the model menu.</li>
+            <li>New: 50% off on nine models, shown on their price card in the model menu — GPT-6 Astra, GPT-6 Sol, FABLE 5, GPT-6 Luna, GLM-5.3 Flash, MiniMax M3, Kimi K2.7 Code, Qwen3.7 Plus and DeepSeek V4.1 Flash 1017.</li>
+            <li>Linux: the AppImage and .deb are now on 0.2.113 too, and the motion-video music and looks download the first time a video needs them.</li>
+            <li>Mac: the Mac app is now on 0.2.113 too, and the motion-video music and looks download the first time a video needs them.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.112 — 12 November 2026</h2>
+          <ul>
+            <li>New: start with a template — six ready website designs on the start screen (landing page, store, portfolio, restaurant, agency and dashboard). Pick one, then tell the AI what to change.</li>
+            <li>Improved: the start screen puts the message box in the middle, under a smaller HORMACHUELOS title.</li>
+            <li>Fixed: making a Word file from your documents is much faster, and the AI no longer closes Word or other programs you have open while it works.</li>
+            <li>Fixed: file names in a reply now open in File Explorer for chats under Ungrouped — they used to say the file was not on this PC.</li>
+            <li>Fixed: a reply cut while the AI was still thinking no longer says “The model paused” and repeats the same step — it carries on with shorter thinking.</li>
+            <li>Improved: when the AI starts drafting a whole file in its thinking, it is stopped and writes the file directly instead.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.111 — 12 November 2026</h2>
+          <ul>
+            <li>Fixed: the model menu’s price card is cleaner and easier to read — its discount label stays on one line, and input, output and cached prices line up.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.110 — 11 November 2026</h2>
+          <ul>
+            <li>New: Gemini 4 Carbon in the model menu, at Google's introductory price — half the usual cost until 15 November.</li>
+            <li>New: every model now shows its price in the model menu — input, output and cached per million tokens.</li>
+            <li>New: big jobs split across helpers working at once, shown as one Swarm card. "Helpers at once" is in Settings, General.</li>
+            <li>New: a task that finishes while you are away now tells you, with a switch in Questions &amp; notifications.</li>
+            <li>New: keyboard shortcuts have their own Settings page.</li>
+            <li>New: export a chat as Markdown from a session's menu.</li>
+            <li>New: back up your settings and restore them later.</li>
+            <li>New: 15 more providers you can connect with your own key — Groq, Together AI, xAI, Mistral, Cerebras, Moonshot, Z.ai, MiniMax, Alibaba, SiliconFlow, NVIDIA, Hugging Face and more.</li>
+            <li>Fixed: chats on the status board can now be dragged and opened in split view.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.109 — 11 November 2026</h2>
+          <ul>
+            <li>New: Claude Opus 4.8 and Claude Fable 5.2 in the model menu, both with the Fusion switch.</li>
+            <li>Fixed: the motion-video steps no longer open when you ask for something else, such as an AI clip, a change to a page that has a video, or a list of your videos.</li>
+            <li>When your own provider returns an error, the card now shows the provider's own words instead of "Something went wrong".</li>
+            <li>Fixed: long chats on a custom provider no longer stop with a too-long error.</li>
+            <li>Fixed: renaming a checklist step while it runs no longer sends the run swapping the names back and forth.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.108 — 9 November 2026</h2>
+          <ul>
+            <li>Fixed: the Chrome card's Open Chrome and Not now buttons work again.</li>
+            <li>With HORMACHUELOS for Chrome installed, browser tasks go to your own Chrome even before it connects. The card connects it for you.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.107 — 9 November 2026</h2>
+          <ul>
+            <li>Everyday models now go further: more usage across all <a href="index.html#pricing">plans</a>.</li>
+            <li>New: the Max 20x plan, our biggest plan yet.</li>
+            <li>New: a Fusion switch for Claude Opus 5.5 and Sonnet 5.5 in the model menu. Turn it on to save costs.</li>
+            <li>New: every message shows its date and time when you hover it, next to its Copy button.</li>
+            <li>New: hover an AI reply to see when it finished and how long it worked.</li>
+            <li>New: a serif text style across the whole app.</li>
+            <li>New: the HORMACHUELOS CLI has /connect, where you can add other AI providers with your own key.</li>
+            <li>New: <a href="https://chromewebstore.google.com/detail/hormachuelos/diamkehnddfpdnoanahhhffojpjobipg" target="_blank" rel="noopener">HORMACHUELOS for Chrome</a>. Add the free extension and the AI can work in your own signed-in Chrome, from the app or from Chrome's side panel.</li>
+            <li>Chrome: computer use now works in your own Chrome even with full desktop control on, and a card offers to add or connect the extension when it is needed.</li>
+            <li>When Chrome is connected, browser tasks run in your own signed-in Chrome. Say "preview" to use the in-app window instead.</li>
+            <li>Full access no longer stops to ask before sends, submits, payments or deletes in your Chrome. Uploading a file from outside the project still asks.</li>
+            <li>Chrome tasks are faster: pages open sooner and each step already knows what the page looks like.</li>
+            <li>Chrome handles alert and confirm boxes, links that open a new tab, and pages that finish loading late.</li>
+            <li>Pages the extension cannot open, such as chrome:// pages and the Chrome Web Store, are worked in your real Chrome with desktop control, not the preview window.</li>
+            <li>The preview window has a new look: cleaner tabs and address bar.</li>
+            <li>Fixed: pressing Enter in a search box such as YouTube's no longer asks for permission.</li>
+            <li>Fixed: steps in your Chrome show what was clicked or typed, and typed text is no longer spoken aloud.</li>
+            <li>Fixed: text that was hard to see on some theme colors is now readable on every color.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.106 — 6 November 2026</h2>
+          <ul>
+            <li>Motion video: each built-in song starts on its first beat with the film, and every cut lands on the music.</li>
+            <li>Fixed: with your own key, a busy retry now names your provider instead of "High usage demand".</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.105 — 6 November 2026</h2>
+          <ul>
+            <li>Image generation: ask for a picture in chat and watch it being made, step by step.</li>
+            <li>Select &amp; Edit: open a picture and change just one part. Click it, pick the main subject, describe it, or draw a loop around it.</li>
+            <li>A turn rail down the right edge of the chat to move between your messages.</li>
+            <li>A down arrow above the chat box jumps back to the latest message after you scroll up.</li>
+            <li>Motion video: transitions on every template, fresh templates, and a review step before it starts.</li>
+            <li>Follow-ups to a picture ("make it blue", "regenerate it") keep the picture-only view.</li>
+            <li>Drag the sidebar's edge to resize it.</li>
+            <li>Split view takes chats from any project.</li>
+            <li>Approve for me runs only safe commands without asking.</li>
+            <li>Changed: a new app icon.</li>
+            <li>Fixed: chats could hang without replying.</li>
+          </ul>
+        </div>
+        <div class="legal-block">
+          <h2>0.2.104 — 4 November 2026</h2>
+          <ul>
+            <li>Motion video, rebuilt: a new step-by-step workflow in the chat, a shelf of looks, film and showreel scenes, pointer and auto zoom, cuts on the beat, 3D titles, voice captions, 60fps and 4K, and your own photos and clips behind the words.</li>
+            <li>Motion mode: pick it in the mode menu and the AI starts with the video kit open, ready to make a motion video.</li>
+            <li>Redesigned model menu: models in three columns, with a cleaner chat box and work timeline.</li>
+            <li>Answer length: choose Short, Medium or Long answers in Settings &gt; General.</li>
+            <li>Split view: drag chats from the sidebar to work in up to four side by side, each resizable and in its own mode.</li>
+            <li>Checklist: switch the sidebar from Workspaces to Checklist for your own to-do list and one for each workspace, with colours and due dates.</li>
+            <li>Thinking stays tidy: each thought folds into one line saying what it was about, and every step branches off the timeline to its icon.</li>
+            <li>A reply that fails now says what went wrong and what to do next.</li>
+            <li>Changed: free models now run in 1-hour sessions. Press Start free hour to begin one; once started it runs on the clock and cannot be paused, until your daily free time is used.</li>
+            <li>Fixed: the app sometimes would not open after you closed it, and stayed running in the background until ended in Task Manager.</li>
+            <li>Fixed: a window closed on a screen you have since unplugged now opens back on your screen.</li>
+            <li>Fixed: the installer offers your own folder when it cannot write to the one you chose.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-row">
+        <div class="foot-id">
+          <a class="foot-home" href="index.html"><span class="brand-name">Hormachuelos</span></a>
+          <span class="foot-copy">© 2026</span>
+        </div>
+        <nav class="foot-links" aria-label="Site">
+          <a href="about.html">About</a>
+          <a href="terms.html">Terms</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="about.html#contact">Support</a>
+          <a href="track.html">Track your order</a>
+          <a href="status.html">Status</a>
+          <a href="changelog.html">Changelog</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="nav-menu.js?v=12" defer></script>
+    <script src="win-install.js?v=2" defer></script>
+    <script src="fx.js?v=3" defer></script>
+    <script type="module" src="community.js?v=1"></script>
+  </body>
+</html>

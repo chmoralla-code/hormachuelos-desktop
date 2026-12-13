@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title></title>
+<style>
+:root{--bg:#ffffff;--ink:#0b0b0f;--muted:#55555f;--accent:#d92d20;
+  --display:"Inter","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono","Consolas",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--bg)}
+#stage{position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--display);-webkit-font-smoothing:antialiased}
+/* ink streaks racing past (white bands break them up), and a soft wash of the accent */
+#streaks{display:none;position:absolute;inset:-20% -60%;pointer-events:none;opacity:.55;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 37px,color-mix(in srgb,var(--ink) 11%,transparent) 37px 39px,transparent 39px 71px,color-mix(in srgb,var(--ink) 6%,transparent) 71px 72px),
+    repeating-linear-gradient(90deg,transparent 0 300px,color-mix(in srgb,var(--bg) 90%,transparent) 300px 520px,transparent 520px 760px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+#glow{display:none}
+#grain{display:none}
+.shot{position:absolute;inset:0;display:none;z-index:3}
+.shot.on{display:block}
+.abs{position:absolute}
+.display{font-family:var(--display);font-weight:900;letter-spacing:-.05em;line-height:.9}
+.mono{font-family:var(--mono);letter-spacing:.2em;text-transform:uppercase}
+.hl{color:var(--accent)}
+.dots{-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 58%);mask-image:radial-gradient(circle,#000 52%,transparent 58%);-webkit-mask-size:.075em .075em;mask-size:.075em .075em}
+.glass{position:absolute;display:flex;align-items:center;background:rgba(255,255,255,.78);border:1px solid rgba(11,11,15,.14);box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(20,20,40,.08),0 30px 80px rgba(20,20,40,.20);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.screen{position:absolute;overflow:hidden;background:#eef0f4;border:1px solid rgba(11,11,15,.12);box-shadow:0 8px 24px rgba(20,20,40,.12),0 50px 120px rgba(20,20,40,.24)}
+.screen img{display:block}
+.tile{position:absolute;overflow:hidden;background:#eceef2;border:1px solid rgba(11,11,15,.10);box-shadow:0 10px 30px rgba(20,20,40,.10)}
+.tile img{display:block;width:100%;height:100%;object-fit:cover}
+.tile video{display:block;width:100%;height:100%;object-fit:cover}
+.flap{position:relative;display:inline-block;width:.68em;height:1.1em;margin:0 .035em;perspective:4em;vertical-align:top;letter-spacing:0}
+.flap>div{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#141418;color:#fff;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.flap>.top{top:0;border-radius:.07em .07em 0 0;transform-origin:50% 100%}
+.flap>.bot{top:50%;border-radius:0 0 .07em .07em;transform-origin:50% 0}
+.flap span{display:block;height:1.1em;line-height:1.1em;text-align:center}
+.flap>.bot span{margin-top:-.55em}
+.flap::after{content:"";position:absolute;left:0;right:0;top:calc(50% - .012em);height:.024em;background:rgba(0,0,0,.65);z-index:3}
+.card{background:#fff;color:#14151a;text-align:left;font-family:"Segoe UI",system-ui,sans-serif;border:1px solid rgba(11,11,15,.10);box-shadow:0 4px 12px rgba(20,20,40,.08),0 40px 100px rgba(20,20,40,.22)}
+.mark .hl{background:var(--accent);color:var(--bg)}
+#ring{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;z-index:4;opacity:0}
+.caret{display:inline-block;width:.08em;height:1em;background:var(--accent);vertical-align:-.12em;margin-left:.05em}
+/* Type set like print: kerning and ligatures on, and headlines broken into
+   even lines instead of leaving one word alone on the last. */
+#stage{font-kerning:normal;font-feature-settings:"kern","liga";text-rendering:geometricPrecision;text-wrap:balance}
+/* One grade on every frame: a touch more contrast and colour, corners pulled down so the eye sits mid-frame. A scene sets --grade:none / --vignette:0 to skip it. */
+#stage{filter:var(--grade,contrast(1.04) saturate(1.07))}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2147483000;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(11,11,15,var(--vignette,0)) 100%)}
+</style>
+</head>
+<body>
+<div id="stage"><div id="streaks"></div><div id="glow"></div><div id="shots"></div><div id="ring"></div><div id="grain"></div></div>
+<script src="motion.js"></script>
+<script src="vo.js"></script>
+<!-- the kit is saved in video/ and the scene in video/run-<id>/: either place works -->
+<script>if (!window.M) document.write('<script src="../motion.js"><\/script>');</script>
+<script>
+// =====================================================================
+// FILM - the only part to edit. Words from the product, pictures from shots/.
+// =====================================================================
+const FILM = {
+  width: 1080, height: 1920, end: 20,
+  pace: "launch",
+  speed: 1,
+  brand: "EXAMPLE", address: "example.com",
+  palette: { accent: "#d92d20" },
+  beats: [],
+  drop: null, // drop_sec from beats.json as it stands (made with --start, on the film's clock): a cut, a riser and a hit land on it
+  shots: [
+    { layout: "word", title: "A word" },
+    { layout: "type" , imgs: ["shots/home.png"] },
+    { layout: "word", title: "A BIG WORD", dots: true },
+    { layout: "tilt", img: "shots/home.png", title: "What it does" },
+    { layout: "stat", big: "10", count: 10, caption: "A number from the product" },
+    { layout: "fan", imgs: ["shots/a.png", "shots/b.png", "shots/c.png"] },
+    { layout: "wall", imgs: ["shots/a.png", "shots/b.png", "shots/c.png"] },
+    { layout: "end", tagline: "The product's own tagline" },
+  ],
+};
+// =====================================================================
+
+const W = FILM.width, H = FILM.height, END = FILM.end;
+// The kinetic film: whips, zooms through letters, ground flips, motion blur.
+const FILM_PACE = FILM.pace === "film";
+// FILM.speed (motion.js M.speeds): every layout runs on a clock sped up by
+// "elements", words slam by "text", the address types by "typing", and the
+// whips, zooms and rushes last 1/"transitions" as long. Shots themselves are
+// as long as FILM.shots makes them: a faster film needs more shots.
+const SP = M.speeds(FILM.speed);
+const WHIP = 0.14 / SP.transitions, ZOOM = 0.36 / SP.transitions; // a whip's half, each side of its cut; the zoom into a counter
+const portrait = H > W * 1.2;
+const u = Math.min(W, H) / 1080;              // type scale: 1 at 1080 short side
+const PAD = Math.round((portrait ? 72 : 110) * u);
+const px = (v) => `${Math.round(v)}px`;
+const $ = (id) => document.getElementById(id);
+const ease = M.ease;
+const p = (t, a, b) => M.prog(t, a, b);
+const el = (tag, cls, parent, css = {}, text = null) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  Object.assign(node.style, css);
+  if (text != null) node.textContent = text;
+  parent?.appendChild(node);
+  return node;
+};
+
+// ---- the cuts: given, or one per shot snapped to the beat grid
+function planCuts() {
+  if (Array.isArray(FILM.cuts) && FILM.cuts.length === FILM.shots.length) return FILM.cuts;
+  const n = FILM.shots.length;
+  const beats = (FILM.beats ?? []).filter((b) => b > 0.3 && b < END - 0.6);
+  const cuts = [0];
+  for (let i = 1; i < n; i++) {
+    const ideal = (END * i) / n;
+    const floor = cuts[i - 1] + (FILM_PACE ? 0.35 : 0.6) / SP.elements;
+    const near = beats.filter((b) => b >= floor).sort((a, b) => Math.abs(a - ideal) - Math.abs(b - ideal))[0];
+    cuts.push(near !== undefined && Math.abs(near - ideal) < (FILM_PACE ? 0.4 : 0.8) ? near : Math.max(floor, ideal));
+  }
+  return M.endHold(M.dropCut(cuts, FILM.drop), END); // the end card keeps its address on screen 2s
+}
+const CUTS = planCuts();
+const spanOf = (i) => (CUTS[i + 1] ?? END) - CUTS[i];
+// A shot's length on its layout's own clock (sped up by "elements").
+const spanQ = (i) => spanOf(i) * SP.elements;
+
+// ---- sound cues follow the cuts
+window.SFX = [...CUTS.map((t, i) => {
+  const layout = FILM.shots[i].layout;
+  const kind = i === 0 ? "riser" : layout === "end" || layout === "hero" ? "stamp" : layout === "rewind" ? "scratch" : layout === "stat" ? "chime" : layout === "type" ? "click" : layout === "word" ? (FILM.shots[i].dots ? "stamp" : "click") : "whoosh";
+  return { t: Number(t.toFixed(3)), kind, pan: kind === "click" ? (i % 2 ? 0.3 : -0.3) : 0 };
+})];
+
+// ---- voiceover lines (make-voice.mjs): each starts on its shot's cut
+window.VO = FILM.shots.flatMap((shot, i) => (shot.vo ? [{ t: Number(CUTS[i].toFixed(3)), text: shot.vo }] : []));
+
+// Fits a picture into a box without cropping it: the frame edge never slices a screenshot.
+function fit(img, maxW, maxH) {
+  const r = img.naturalWidth / img.naturalHeight || 1;
+  let w = maxW, h = w / r;
+  if (h > maxH) { h = maxH; w = h * r; }
+  img.style.width = px(w); img.style.height = px(h);
+  return { w, h };
+}
+const fitWidth = (node, maxW) => { node._maxW = maxW; return node; };
+function fitText(node) {
+  if (!node._maxW) return;
+  let size = parseFloat(node.style.fontSize) || 100;
+  for (let k = 0; k < 40 && node.scrollWidth > node._maxW && size > 12; k++) { size *= 0.94; node.style.fontSize = px(size); }
+}
+const picture = (src) => { const img = new Image(); img.src = src; img.alt = ""; return img; };
+
+// Device frames (motion.js M.dress): picked from FILM.seed, else the brand, in
+// build order (each shot's _fit runs in document order), never twice in a row.
+const SEED = FILM.seed ?? FILM.brand;
+let lastDevice = null;
+function deviceKind(s, i, media) {
+  if (s.device === "none") return null;
+  const w = media.naturalWidth || media.videoWidth, h = media.naturalHeight || media.videoHeight;
+  return (lastDevice = s.device ?? M.devicePick(SEED, String(i), M.devicePool(w, h, { still: media.tagName === "IMG" }), lastDevice));
+}
+// What M.dress draws outside the screen, in px: [each side, above, below].
+function chrome(kind, w, h) {
+  const m = Math.min(w, h);
+  if (kind === "monitor") return [w * 0.016, w * 0.016, w * 0.056 + h * 0.165];
+  if (kind === "browser") return [0, Math.max(22, w * 0.042), 0];
+  if (kind === "layers") return [w * 0.07, h * 0.1, h * 0.1]; // the crops lift off the screen
+  return [m * 0.05, m * 0.05, m * 0.05];
+}
+// The screen's size so it and its device's chrome fit maxW x maxH, and the
+// shift down that centres the whole device where the screen alone would sit.
+function fitDevice(media, kind, maxW, maxH) {
+  const r = (media.naturalWidth || media.videoWidth) / (media.naturalHeight || media.videoHeight) || 1;
+  const size = (mw, mh) => (mw / r > mh ? { w: mh * r, h: mh } : { w: mw, h: mw / r });
+  let f = size(maxW, maxH), c = chrome(kind, f.w, f.h);
+  const k = Math.min(1, maxW / (f.w + 2 * c[0]), maxH / (f.h + c[1] + c[2]));
+  f = size(f.w * k, f.h * k); c = chrome(kind, f.w, f.h);
+  return { w: Math.round(f.w), h: Math.round(f.h), above: c[1], dy: (c[1] - c[2]) / 2 };
+}
+const centred = (root, css = {}) => el("div", "abs", root, { left: px(PAD), right: px(PAD), top: "0", bottom: "0", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", textAlign: "center", ...css });
+
+// Letters as spans, the accent words marked; each letter slams in on its own.
+// Letters sit inside one unbreakable span per word, so a title wraps between
+// words, never mid-word (letter spans alone broke "mis / takes").
+function letters(parent, text, accent) {
+  const str = String(text ?? "");
+  const at = accent ? str.toLowerCase().indexOf(String(accent).toLowerCase()) : -1;
+  const spans = [];
+  let word = null;
+  [...str].forEach((c, k) => {
+    if (c === " ") { word = null; parent.appendChild(document.createTextNode(" ")); return; }
+    if (!word) word = el("span", "", parent, { display: "inline-block", whiteSpace: "nowrap" });
+    spans.push(el("span", at >= 0 && k >= at && k < at + accent.length ? "hl" : "", word, { display: "inline-block" }, c));
+  });
+  return spans;
+}
+// M.type3d extrudes toward black and drops a heavy shadow: near-black type on
+// white then reads as a smudge. Here the sides fade toward white and the shadow is soft.
+function lit3d(node, q) {
+  const move = M.type3d(node, q);
+  node.style.textShadow = node.style.textShadow.replace(/rgba\(0, 0, 0, 0\.35\)/, "rgba(20, 20, 40, 0.16)").replace(/#000\b|rgb\(0, 0, 0\)/g, "#fff");
+  return move;
+}
+function slam(spans, q, start = 0, gap = 0.03, dur = 0.26) {
+  q = (q / SP.elements) * SP.text;
+  spans.forEach((s, k) => {
+    const a = M.stagger(q, k, start, gap, dur), e = ease.outExpo(a);
+    // Already there on the cut, big and blurred: the cut hits on the beat
+    // (from nothing, the frame stayed empty and the cut landed late).
+    s.style.opacity = (0.4 + 0.6 * Math.min(1, a * 3)).toFixed(3);
+    s.style.transform = `translateY(${((1 - e) * 0.35).toFixed(3)}em) scale(${(1.6 - 0.6 * e).toFixed(4)})`;
+    s.style.filter = a >= 1 ? "none" : `blur(${((1 - e) * 14 * u).toFixed(2)}px)`;
+  });
+}
+
+// A split-flap board: each character a tile that flips through the digits
+// before it (more for the tiles further right) and lands on its own; a tick
+// on each flip of the last tile.
+const FLIP = 0.075;
+function flaps(parent, text, at) {
+  const tiles = [...text].map((c, k) => {
+    const tile = el("div", "flap", parent);
+    const half = (cls) => el("span", "", el("div", cls, tile));
+    const parts = [half("top"), half("bot"), half("top"), half("bot")];
+    const d = "0123456789".indexOf(c), n = d < 0 ? 1 : 5 + 2 * k;
+    const seq = d < 0 ? [" ", c] : Array.from({ length: n + 1 }, (_, j) => String((d - n + j + 100) % 10));
+    return { parts, seq, n };
+  });
+  const last = tiles.at(-1);
+  for (let j = 0; last && j < last.n; j++) window.SFX.push({ t: Number((CUTS[at] + (0.1 + j * FLIP) / SP.elements).toFixed(3)), kind: "key", pan: 0 });
+  const put = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  return (q) => tiles.forEach(({ parts: [top, bot, ftop, fbot], seq, n }) => {
+    const x = (q - 0.1) / FLIP, j = Math.floor(x), f = x - j, on = j >= 0 && j < n;
+    const cur = seq[M.clamp(j, 0, n)], next = seq[M.clamp(j + 1, 0, n)];
+    put(top, on ? next : cur); put(bot, cur); put(ftop, cur); put(fbot, next);
+    ftop.parentNode.style.visibility = on && f < 0.5 ? "visible" : "hidden";
+    fbot.parentNode.style.visibility = on && f >= 0.5 ? "visible" : "hidden";
+    ftop.parentNode.style.transform = `rotateX(${(-180 * Math.min(f, 0.5)).toFixed(2)}deg)`;
+    fbot.parentNode.style.transform = `rotateX(${(180 * (1 - Math.max(f, 0.5))).toFixed(2)}deg)`;
+  });
+}
+// Where node sits in root's own pixels, transforms aside.
+function offsetIn(node, root) {
+  let x = 0, y = 0;
+  for (let n = node; n && n !== root; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  return { x, y };
+}
+const isClip = (src) => /\.(mp4|webm|mov|m4v)$/i.test(src);
+function clip(src) {
+  const v = document.createElement("video");
+  Object.assign(v, { src, muted: true, preload: "auto", playsInline: true });
+  return v;
+}
+const svg = (tag, parent, attrs = {}) => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  parent?.appendChild(node);
+  return node;
+};
+// A band that runs past the frame on purpose: masked, so the look check leaves it alone.
+const band = (root) => el("div", "abs", root, { inset: "0", overflow: "hidden", webkitMaskImage: "linear-gradient(#000,#000)", maskImage: "linear-gradient(#000,#000)" });
+
+// ---- layouts: build(shot, root, i) returns animate(t, q) for that shot
+const LAYOUTS = {
+  word(s, root) {
+    // At pace "film", the ground with a hole in it: shown only while the
+    // camera zooms through a letter, so the next shot shows through the hole.
+    if (FILM_PACE) s._hole = el("div", "abs", root, { inset: "0", pointerEvents: "none", opacity: "0" });
+    const box = centred(root);
+    const big = fitWidth(el("div", s.dots ? "display dots" : "display", box, { fontSize: px((portrait ? (s.dots ? 300 : 230) : 220) * u), whiteSpace: "nowrap", display: "inline-block" }), W - PAD * 2);
+    const spans = s._spans = letters(big, s.title, s.accent);
+    return (t, q) => {
+      // Film pace: a quicker slam, and no scale of its own - the camera pushes,
+      // and the zoom needs the letter where it was measured.
+      if (FILM_PACE) { slam(spans, q, 0, 0.02, 0.2); return; }
+      slam(spans, q);
+      M.weightIn(big, p(q, 0, 0.45), 400, 900); // lands thin and swells to the weight fitWidth measured
+      // 3D words: extruded, swinging flat as they land (s.flat: true keeps them flat).
+      big.style.transform = `${s.flat ? "" : lit3d(big, p(q, 0, 0.5))} scale(${(1 + 0.08 * p(q, 0.3, spanQ(s._i))).toFixed(4)})`;
+    };
+  },
+
+  type(s, root) {
+    let wall = null;
+    const imgs = s.imgs ?? (s.img ? [s.img] : []);
+    if (imgs.length) {
+      wall = el("div", "abs", root, { inset: "-10%", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: px(18 * u), filter: `blur(${px(5 * u)}) saturate(.8)`, opacity: ".32", transform: "rotate(-8deg)" });
+      for (let k = 0; k < 16; k++) { const tile = el("div", "tile", wall, { position: "relative", aspectRatio: portrait ? "9 / 16" : "16 / 10", borderRadius: px(14 * u) }); tile.appendChild(picture(imgs[k % imgs.length])); }
+    }
+    const barW = W - PAD * 2;
+    const bar = el("div", "glass", root, { left: px(PAD), top: px(H / 2 - 64 * u), width: px(barW), height: px(128 * u), borderRadius: px(64 * u), padding: `0 ${px(44 * u)}`, gap: px(26 * u) });
+    el("div", "", bar, { width: px(30 * u), height: px(30 * u), borderRadius: "50%", border: `${px(3 * u)} solid var(--muted)`, flex: "none" });
+    const text = el("div", "", bar, { fontSize: px((portrait ? 56 : 52) * u), fontWeight: 600, letterSpacing: "-.02em", whiteSpace: "nowrap", overflow: "hidden", flex: "1", textAlign: "left" });
+    const typed = el("span", "", text);
+    const caret = el("span", "caret", text);
+    const go = el("div", "", bar, { width: px(64 * u), height: px(64 * u), borderRadius: "50%", background: "var(--accent)", flex: "none" });
+    const address = String(FILM.address ?? "");
+    return (t, q) => {
+      const typing = (q / SP.elements) * SP.typing;
+      const n = Math.round(address.length * p(typing, 0.12, Math.min(0.9, spanOf(s._i) * SP.typing * 0.6)));
+      typed.textContent = address.slice(0, n);
+      caret.style.opacity = n < address.length || Math.floor(q * 3) % 2 === 0 ? 1 : 0;
+      bar.style.transform = `scale(${(0.86 + 0.14 * ease.outBack(p(q, 0, 0.35))).toFixed(4)})`;
+      bar.style.opacity = (0.5 + 0.5 * p(q, 0, 0.12)).toFixed(3);
+      go.style.transform = `scale(${(1 + 0.25 * ease.outBack(p(q, 0.9, 1.1)) - 0.25 * p(q, 1.1, 1.3)).toFixed(4)})`;
+      if (wall) wall.style.transform = `rotate(-8deg) translateY(${(-q * 60 * u).toFixed(1)}px) scale(${(1.05 + 0.04 * q).toFixed(4)})`;
+    };
+  },
+
+  tilt(s, root, i) {
+    const box = el("div", "abs", root, { inset: "0", perspective: px(1500 * u) });
+    const screen = el("div", "screen", box, { borderRadius: px(26 * u), transformStyle: "preserve-3d" });
+    const img = screen.appendChild(picture(s.img));
+    const head = el("div", "abs display", root, { left: px(PAD), right: px(PAD), fontSize: px((portrait ? 120 : 110) * u), textAlign: i % 2 ? "right" : "left" });
+    fitWidth(head, W - PAD * 2);
+    const spans = letters(head, s.title, s.accent);
+    const side = i % 2 ? 1 : -1;
+    let dev = null;
+    screen._fit = () => {
+      const maxW = W * (portrait ? 0.82 : 0.56), maxH = H * (portrait ? 0.52 : 0.66);
+      const kind = deviceKind(s, i, img), d = kind ? fitDevice(img, kind, maxW, maxH) : null;
+      const f = fit(img, d?.w ?? maxW, d?.h ?? maxH);
+      Object.assign(screen.style, { left: px((W - f.w) / 2), top: px(portrait ? H * 0.34 + (d?.above ?? 0) : (H - f.h) / 2 + 40 * u + (d?.dy ?? 0)) });
+      head.style.top = px(portrait ? H * 0.14 : H * 0.1);
+      if (!kind) return;
+      // The device replaces the plain frame's border; flat, so its stand stays behind it.
+      Object.assign(screen.style, { width: px(f.w), height: px(f.h), border: "none", transformStyle: "flat" });
+      dev = M.dress(screen, kind, { url: FILM.address });
+      dev.fit(f.w, f.h);
+    };
+    return (t, q) => {
+      const k = ease.outCubic(p(q, 0, 0.55)), drift = p(q, 0.55, spanQ(i));
+      screen.style.transform = `translateZ(${((1 - k) * -900 * u).toFixed(1)}px) rotateX(${(34 * (1 - k) + 12 - 6 * drift).toFixed(3)}deg) rotateY(${(side * (28 * (1 - k) + 8 - 4 * drift)).toFixed(3)}deg) rotateZ(${(side * -4 * (1 - k)).toFixed(3)}deg)`;
+      screen.style.opacity = (0.5 + 0.5 * p(q, 0, 0.15)).toFixed(3);
+      dev?.set(drift); // the device's own move waits for the fly-in to land
+      slam(spans, q, 0.1, 0.025, 0.24);
+    };
+  },
+
+  fan(s, root, i) {
+    const box = el("div", "abs", root, { inset: "0", perspective: px(1600 * u) });
+    const imgs = (s.imgs ?? []).slice(0, 3);
+    // Fanned, a wall flipping in, or a ring turning one screen to the front:
+    // the shot's device names one, else the seed picks.
+    const lay = imgs.length < 2 || s.device === "none" ? "fan" : ["fan", "wall", "ring"].includes(s.device) ? s.device : M.devicePick(SEED, String(i), ["fan", "wall", "ring"]);
+    // A ring of three shows only its front one (the others face away): six, the pictures repeated.
+    const srcs = lay === "ring" ? Array.from({ length: 6 }, (_, k) => imgs[k % imgs.length]) : imgs;
+    const screens = srcs.map((src) => {
+      const screen = el("div", "screen", box, { borderRadius: px(40 * u), padding: px(10 * u), background: "#111", transformStyle: "preserve-3d" });
+      const img = screen.appendChild(picture(src));
+      img.style.borderRadius = px(30 * u);
+      return { screen, img };
+    });
+    // The middle screen comes last so it sits in front.
+    const order = screens.length === 3 ? [0, 2, 1] : screens.map((_, k) => k);
+    order.forEach((k) => box.appendChild(screens[k].screen));
+    const head = s.title ? el("div", "abs display", root, { left: px(PAD), right: px(PAD), top: px(H * 0.1), textAlign: "center", fontSize: px((portrait ? 96 : 90) * u) }) : null;
+    const spans = head ? letters(head, s.title, s.accent) : [];
+    if (head) fitWidth(head, W - PAD * 2);
+    const slots = imgs.length === 3 ? [-1, 0, 1] : imgs.length === 2 ? [-0.6, 0.6] : [0];
+    const dy = head ? 60 * u : 0;
+    let moves = null;
+    box._fit = () => {
+      if (lay === "ring") {
+        // Each screen brings its own perspective; the box's would double it.
+        Object.assign(box.style, { perspective: "none", top: px(dy), bottom: px(-dy) });
+        const f = screens.map(({ img }) => fit(img, W * (portrait ? 0.46 : 0.24), H * (portrait ? 0.4 : 0.5)));
+        moves = M.ring(screens.map(({ screen }) => screen), { R: Math.max(...f.map((g) => g.w)) * 0.9, persp: 2200 * u, turns: 1 / screens.length });
+        return;
+      }
+      if (lay === "wall") {
+        box.style.perspective = "none";
+        const n = screens.length, r = imgs.length && screens[0].img.naturalWidth / screens[0].img.naturalHeight;
+        const cols = portrait && r > 1 ? 1 : n, rows = Math.ceil(n / cols), gap = 40 * u;
+        const cw = (W - PAD * 2 - gap * (cols - 1)) / cols, ch = (H * (portrait ? 0.6 : 0.62) - gap * (rows - 1)) / rows;
+        screens.forEach(({ screen, img }, k) => {
+          const f = fit(img, cw - 20 * u, ch - 20 * u), cx = PAD + (k % cols) * (cw + gap) + cw / 2, cy = H / 2 + dy + (Math.floor(k / cols) - (rows - 1) / 2) * (ch + gap);
+          Object.assign(screen.style, { left: px(cx - f.w / 2 - 10 * u), top: px(cy - f.h / 2 - 10 * u) });
+        });
+        moves = M.wall(screens.map(({ screen }) => screen));
+        return;
+      }
+      screens.forEach(({ screen, img }) => {
+        const f = fit(img, W * (portrait ? 0.4 : 0.2), H * (portrait ? 0.5 : 0.7));
+        Object.assign(screen.style, { left: px((W - f.w - 20 * u) / 2), top: px((H - f.h) / 2 + dy), transformOrigin: "center bottom" });
+      });
+    };
+    return (t, q) => {
+      if (moves) { moves.set(p(q, 0, spanQ(i))); slam(spans, q, 0.2); return; }
+      const k = ease.outBack(p(q, 0.05, 0.6)), spin = (q - 0.6) * 4;
+      screens.forEach(({ screen }, n) => {
+        const slot = slots[n];
+        screen.style.transform = `translateX(${(slot * W * (portrait ? 0.27 : 0.17) * k).toFixed(1)}px) translateZ(${(slot === 0 ? 80 : -60) * u}px) rotateY(${(-slot * 24 * k + spin).toFixed(3)}deg) rotateZ(${(slot * 7 * k).toFixed(3)}deg) translateY(${((1 - ease.outCubic(p(q, 0, 0.4))) * 300 * u).toFixed(1)}px)`;
+        screen.style.opacity = (0.5 + 0.5 * p(q, 0, 0.12)).toFixed(3);
+      });
+      slam(spans, q, 0.2);
+    };
+  },
+
+  wall(s, root) {
+    const imgs = s.imgs ?? (s.img ? [s.img] : []);
+    const view = el("div", "abs", root, { inset: "0", perspective: px(1200 * u),
+      webkitMaskImage: "linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)", maskImage: "linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)" });
+    const cols = portrait ? 4 : 6, rows = 9, tw = W * (portrait ? 0.3 : 0.2), th = tw * (portrait ? 1.6 : 0.66), gap = 24 * u;
+    const plane = el("div", "abs", view, { left: px((W - cols * (tw + gap)) / 2), top: px(H * 0.1), width: px(cols * (tw + gap)), height: px(rows * (th + gap)), transformOrigin: "50% 0%" });
+    const tiles = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const tile = el("div", "tile", plane, { left: px(c * (tw + gap)), top: px(r * (th + gap)), width: px(tw), height: px(th), borderRadius: px(16 * u) });
+      tile.appendChild(picture(imgs[(r * cols + c) % Math.max(1, imgs.length)]));
+      tiles.push(tile);
+    }
+    // The nearest rows blur huge at the bottom: fade the wall into the dark there (and at the top).
+    el("div", "abs", root, { inset: "0", pointerEvents: "none", background: "linear-gradient(to top,var(--bg) 0%,transparent 38%,transparent 80%,var(--bg) 100%)" });
+    // The hero: the first picture, whole, rising out of the wall.
+    const hero = el("div", "screen", root, { borderRadius: px(24 * u) });
+    const heroImg = hero.appendChild(picture(imgs[0]));
+    hero._fit = () => {
+      const f = fit(heroImg, W * (portrait ? 0.7 : 0.4), H * (portrait ? 0.5 : 0.6));
+      Object.assign(hero.style, { left: px((W - f.w) / 2), top: px((H - f.h) / 2) });
+    };
+    return (t, q) => {
+      const span = spanQ(s._i), fly = p(q, 0, span);
+      // Far enough back that the nearest row never fills the frame with blur.
+      plane.style.transform = `translateZ(${(-700 * u).toFixed(1)}px) rotateX(${(56 - 8 * fly).toFixed(3)}deg) translateY(${(-fly * rows * (th + gap) * 0.4).toFixed(1)}px)`;
+      const rise = ease.outBack(p(q, span * 0.45, span * 0.45 + 0.5));
+      hero.style.opacity = p(q, span * 0.45, span * 0.45 + 0.12).toFixed(3);
+      hero.style.transform = `scale(${(0.5 + 0.5 * rise).toFixed(4)}) rotateZ(${((1 - rise) * -6).toFixed(3)}deg)`;
+      view.style.opacity = (1 - 0.6 * p(q, span * 0.45, span * 0.45 + 0.4)).toFixed(3); // fades toward the white ground, so the hero stands out
+    };
+  },
+
+  stat(s, root, i) {
+    const box = centred(root);
+    const big = fitWidth(el("div", "display", box, { fontSize: px((portrait ? 330 : 300) * u), whiteSpace: "nowrap", display: "inline-block" }), W - PAD * 2);
+    const cap = el("div", "mono", box, { fontSize: px(30 * u), marginTop: px(34 * u), color: "var(--muted)" }, s.caption ?? "");
+    const paint = (text) => {
+      // A decimal point becomes an accent dot, as on a scoreboard.
+      big.textContent = "";
+      for (const c of text) el("span", c === "." ? "hl" : "", big, {}, c);
+    };
+    const flip = s.flap ? flaps(big, s.count != null ? `${s.prefix ?? ""}${s.count}${s.suffix ?? ""}` : String(s.big ?? ""), i) : null;
+    if (!flip) paint(s.big ?? "");
+    return (t, q) => {
+      if (flip) flip(q);
+      else if (s.count != null) paint((s.prefix ?? "") + M.tween(q, 0.05, Math.min(0.8, spanQ(s._i) * 0.6), 0, s.count, ease.outQuart).toFixed(String(s.count).includes(".") ? 1 : 0) + (s.suffix ?? ""));
+      big.style.transform = `scale(${(1.25 - 0.25 * ease.outExpo(p(q, 0, 0.3)) + 0.05 * p(q, 0.3, spanQ(s._i))).toFixed(4)})`;
+      big.style.opacity = p(q, 0, 0.1).toFixed(3);
+      cap.style.opacity = ease.outCubic(p(q, 0.3, 0.6)).toFixed(3);
+      cap.style.letterSpacing = `${(0.2 + 0.25 * (1 - ease.outCubic(p(q, 0.3, 0.8)))).toFixed(3)}em`;
+    };
+  },
+
+  cutout(s, root, i) {
+    const word = String(s.title ?? FILM.brand ?? "").toUpperCase();
+    // The rows run past the frame on purpose: a masked band, which the look check leaves alone.
+    const back = band(root);
+    back.style.background = "var(--accent)";
+    const size = (portrait ? 210 : 190) * u, step = size * 0.9;
+    const rows = Array.from({ length: Math.ceil(H / step) + 1 }, (_, r) =>
+      el("div", "abs display", back, { left: "0", top: px(r * step - size * 0.12), fontSize: px(size), lineHeight: "1", whiteSpace: "nowrap", color: "color-mix(in srgb, var(--accent) 68%, #000)" }, `${word} `.repeat(12)));
+    const prod = el("div", "abs", root, { left: "0", top: "0", filter: `drop-shadow(0 ${px(60 * u)} ${px(50 * u)} rgba(20,20,40,.28))` });
+    const img = s._cut = prod.appendChild(picture(s.img));
+    prod._fit = () => {
+      const f = fit(img, W * (portrait ? 0.9 : 0.64), H * (portrait ? 0.5 : 0.78));
+      Object.assign(prod.style, { left: px((W - f.w) / 2), top: px((H - f.h) / 2) });
+    };
+    return (t, q) => {
+      rows.forEach((row, r) => { row.style.transform = `translateX(${((-W - ((r * 173) % 400) * u) + (r % 2 ? 1 : -1) * q * 150 * u).toFixed(1)}px)`; });
+      const a = ease.outBack(p(q, 0, 0.55));
+      prod.style.transform = `translateY(${((1 - a) * H * 0.55 + Math.sin(q * 2.4) * 14 * u).toFixed(1)}px) rotate(${(-28 * (1 - a) - 8 + 3 * Math.sin(q * 1.7)).toFixed(3)}deg) scale(${(0.75 + 0.25 * a).toFixed(4)})`;
+    };
+  },
+
+  compose(s, root, i) {
+    const box = centred(root);
+    const head = s.title ? fitWidth(el("div", "display mark", box, { fontSize: px((portrait ? 104 : 116) * u), whiteSpace: "nowrap", display: "inline-block", marginBottom: px(60 * u) }), W - PAD * 2) : null;
+    const spans = head ? letters(head, s.title, s.accent) : [];
+    const fs = (portrait ? 46 : 44) * u;
+    const card = el("div", "card", box, { width: px(Math.min(W - PAD * 2, 1180 * u)), borderRadius: px(32 * u), padding: `${px(36 * u)} ${px(40 * u)} ${px(30 * u)}` });
+    const row = el("div", "", card, { display: "flex", gap: px(22 * u), alignItems: "flex-start" });
+    const face = el("div", "", row, { width: px(80 * u), height: px(80 * u), borderRadius: "50%", flex: "none", overflow: "hidden", background: "conic-gradient(from 200deg, var(--accent), #ffb000, #3b82f6, var(--accent))" });
+    if (s.img) Object.assign(face.appendChild(picture(s.img)).style, { width: "100%", height: "100%", objectFit: "cover" });
+    const col = el("div", "", row, { flex: "1", minWidth: "0" });
+    if (s.handle) el("div", "", col, { fontSize: px(30 * u), color: "#6b7280", marginBottom: px(10 * u) }, `Replying to ${s.handle}`);
+    const line = el("div", "", col, { fontSize: px(fs), lineHeight: "1.3", minHeight: px(fs * 2.6), overflowWrap: "anywhere" });
+    const typed = el("span", "", line), link = el("span", "", line, { color: "#1d64f2", textDecoration: "underline" }), rest = el("span", "", line);
+    const caret = el("span", "caret", line);
+    const foot = el("div", "", card, { display: "flex", alignItems: "center", gap: px(16 * u), marginTop: px(26 * u) });
+    for (let k = 0; k < 4; k++) el("div", "", foot, { width: px(32 * u), height: px(32 * u), borderRadius: px(8 * u), border: `${px(3 * u)} solid #c3c7d0` });
+    const button = el("div", "", foot, { marginLeft: "auto", background: "#14151a", color: "#fff", fontWeight: "700", fontSize: px(32 * u), padding: `${px(16 * u)} ${px(36 * u)}`, borderRadius: px(999) }, s.button ?? "Send");
+    const prompt = String(s.prompt ?? ""), addr = String(FILM.address ?? "");
+    const at = addr ? prompt.indexOf(addr) : -1, L = addr.length;
+    const span = spanQ(i), t0 = 0.35;
+    let typeEnd = Math.min(span * 0.65, t0 + (prompt.length * 0.045 * SP.elements) / SP.typing), press = Math.min(span - 0.3, typeEnd + 0.45);
+    // Enter is the drop: a box whose shot ends on the music's drop clicks late,
+    // and its accent floods the frame into the cut.
+    const onDrop = Number.isFinite(FILM.drop) && Math.abs((CUTS[i + 1] ?? -1) - FILM.drop) < 1e-3;
+    if (onDrop) { press = span - 0.3; typeEnd = Math.max(t0 + 0.1, Math.min(typeEnd, press - 0.2)); }
+    const flood = onDrop ? el("div", "abs", root, { left: "0", top: "0", width: "2px", height: "2px", borderRadius: "50%", background: "var(--accent)", zIndex: "50", opacity: "0" }) : null;
+    // The keys and the press on the sound track, at film time.
+    const real = (qq) => Number((CUTS[i] + qq / SP.elements).toFixed(3));
+    for (let qq = t0; qq < typeEnd; qq += 0.09) window.SFX.push({ t: real(qq), kind: "key", pan: 0.15 });
+    window.SFX.push({ t: real(press), kind: "click", pan: 0.2 });
+    let ptr = null;
+    return (t, q) => {
+      slam(spans, q, 0, 0.02, 0.24);
+      const rise = ease.outBack(p(q, 0.05, 0.4));
+      card.style.transform = `translateY(${((1 - rise) * 120 * u).toFixed(1)}px) scale(${(0.94 + 0.06 * rise).toFixed(4)})`;
+      card.style.opacity = p(q, 0.05, 0.2).toFixed(3);
+      const n = Math.round(prompt.length * p(q, t0, typeEnd));
+      if (at < 0) typed.textContent = prompt.slice(0, n);
+      else {
+        typed.textContent = prompt.slice(0, Math.min(n, at));
+        link.textContent = prompt.slice(at, Math.max(at, Math.min(n, at + L)));
+        rest.textContent = prompt.slice(at + L, Math.max(at + L, n));
+      }
+      caret.style.opacity = q < press && (n < prompt.length || Math.floor(q * 3) % 2 === 0) ? 1 : 0;
+      const down = p(q, press - 0.05, press) * (1 - p(q, press + 0.08, press + 0.2));
+      button.style.transform = `scale(${(1 - 0.08 * down).toFixed(4)})`;
+      button.style.background = q >= press ? "var(--accent)" : "#14151a";
+      // The pointer is placed once the card is laid out: it glides in and clicks the button.
+      if (!ptr) {
+        const b = offsetIn(button, root);
+        ptr = M.pointer(root, { rec: [W, H], device: "desktop", events: [{ t: press, do: "click", x: b.x + button.offsetWidth * 0.55, y: b.y + button.offsetHeight * 0.6 }] }, { style: s.pointer ?? "mac", color: C.accent });
+        if (flood) flood._at = [b.x + button.offsetWidth / 2, b.y + button.offsetHeight / 2];
+      }
+      ptr.at(q);
+      if (flood) {
+        const f = ease.inCubic(p(q, press, span));
+        flood.style.opacity = f > 0 ? "1" : "0";
+        flood.style.transform = `translate(${flood._at[0].toFixed(1)}px, ${flood._at[1].toFixed(1)}px) scale(${(f * Math.hypot(W, H) * 2).toFixed(1)})`;
+      }
+    };
+  },
+
+  // "No <thing>.": each of words slams in under the kicker ("No"), a bar
+  // strikes it out and it falls away for the next; the last stays struck.
+  strike(s, root, i) {
+    const items = s.words ?? [], n = Math.max(1, items.length), L = (spanQ(i) * 0.92) / n;
+    const box = centred(root);
+    const no = el("div", "display", box, { fontSize: px((portrait ? 150 : 140) * u), color: "var(--accent)", marginBottom: px(36 * u) });
+    const noSpans = letters(no, s.kicker ?? "No");
+    const size = (portrait ? 190 : 170) * u;
+    const slot = el("div", "", box, { position: "relative", width: "100%", height: px(size * 1.05) });
+    const rows = items.map((w, k) => {
+      const row = fitWidth(el("div", "abs display", slot, { left: "0", right: "0", top: "0", textAlign: "center", whiteSpace: "nowrap", fontSize: px(size) }), W - PAD * 2);
+      const word = el("span", "", row, { position: "relative", display: "inline-block" });
+      const spans = letters(word, w, s.accent);
+      const bar = el("div", "abs", word, { left: "-4%", width: "108%", top: "56%", height: ".11em", marginTop: "-.055em", background: "var(--accent)", transformOrigin: "left center" });
+      const a = k * L, hit = a + L * 0.45;
+      window.SFX.push({ t: Number((CUTS[i] + hit / SP.elements).toFixed(3)), kind: "stamp", pan: 0 });
+      return { row, word, spans, bar, a, hit, last: k === n - 1 };
+    });
+    return (t, q) => {
+      slam(noSpans, q, 0, 0.03, 0.24);
+      for (const r of rows) {
+        const shown = q >= r.a && (r.last || q < r.a + L);
+        r.row.style.visibility = shown ? "visible" : "hidden";
+        if (!shown) continue;
+        slam(r.spans, q - r.a, 0.08, 0.02, 0.22);
+        r.bar.style.transform = `scaleX(${ease.outExpo(p(q, r.hit, r.hit + 0.16)).toFixed(4)}) rotate(-2deg)`;
+        r.word.style.opacity = (1 - 0.45 * p(q, r.hit, r.hit + 0.2)).toFixed(3);
+        const f = r.last ? 0 : ease.inCubic(p(q, r.a + L * 0.75, r.a + L));
+        r.row.style.transform = `translateY(${(f * H * 0.3).toFixed(1)}px) rotate(${(-10 * f).toFixed(3)}deg)`;
+        r.row.style.opacity = (1 - f).toFixed(3);
+      }
+    };
+  },
+
+  // A line chart drawing itself through points (the product's own figures),
+  // the number on top (big, or count counting up with the line), caption under.
+  graph(s, root, i) {
+    const pts = (s.points ?? [1, 2, 4, 8]).map(Number);
+    const gw = W - PAD * 2, gh = H * (portrait ? 0.3 : 0.4), sw = 12 * u;
+    const lo = Math.min(...pts), hi = Math.max(...pts);
+    const xy = pts.map((v, k) => [(gw * k) / Math.max(1, pts.length - 1), sw + (gh - 2 * sw) * (1 - (v - lo) / (hi - lo || 1))]);
+    const segs = xy.slice(1).map(([x, y], k) => Math.hypot(x - xy[k][0], y - xy[k][1]));
+    const len = segs.reduce((a, b) => a + b, 0) || 1;
+    const along = (d) => {
+      for (let k = 0; k < segs.length; k++) {
+        if (d <= segs[k] || k === segs.length - 1) {
+          const f = segs[k] ? Math.min(1, d / segs[k]) : 1;
+          return [xy[k][0] + (xy[k + 1][0] - xy[k][0]) * f, xy[k][1] + (xy[k + 1][1] - xy[k][1]) * f];
+        }
+        d -= segs[k];
+      }
+      return xy[0];
+    };
+    const box = centred(root);
+    const big = fitWidth(el("div", "display", box, { fontSize: px((portrait ? 230 : 200) * u), whiteSpace: "nowrap", display: "inline-block" }), W - PAD * 2);
+    const chart = svg("svg", box, { width: gw, height: gh, viewBox: `0 0 ${gw} ${gh}` });
+    Object.assign(chart.style, { overflow: "visible", margin: `${px(50 * u)} 0 ${px(40 * u)}` });
+    const defs = svg("defs", chart);
+    const grad = svg("linearGradient", defs, { id: `kg${i}`, x1: 0, y1: 0, x2: 0, y2: 1 });
+    for (const [at, a] of [[0, 0.45], [1, 0]]) Object.assign(svg("stop", grad, { offset: at }).style, { stopColor: "var(--accent)", stopOpacity: a });
+    const reveal = svg("rect", svg("clipPath", defs, { id: `kc${i}` }), { x: -sw, y: -sw * 2, width: 0, height: gh + sw * 4 });
+    const d = xy.map(([x, y], k) => `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+    svg("path", chart, { d: `${d} L${gw} ${gh} L0 ${gh} Z`, fill: `url(#kg${i})`, "clip-path": `url(#kc${i})` });
+    const line = svg("path", chart, { d, fill: "none", "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": len });
+    line.style.stroke = "var(--accent)";
+    const dot = svg("circle", chart, { r: sw * 1.5 });
+    dot.style.fill = "currentColor";
+    const cap = el("div", "mono", box, { fontSize: px(30 * u), color: "var(--muted)" }, s.caption ?? "");
+    const endQ = Math.max(0.4, spanQ(i) * 0.7);
+    window.SFX.push({ t: Number((CUTS[i] + endQ / SP.elements).toFixed(3)), kind: "chime", pan: 0 });
+    if (s.count == null) big.textContent = s.big ?? "";
+    return (t, q) => {
+      const draw = ease.inOutCubic(p(q, 0.08, endQ)), [x, y] = along(len * draw);
+      line.setAttribute("stroke-dashoffset", (len * (1 - draw)).toFixed(1));
+      reveal.setAttribute("width", (x + sw).toFixed(1));
+      dot.setAttribute("cx", x.toFixed(1));
+      dot.setAttribute("cy", y.toFixed(1));
+      if (s.count != null) big.textContent = `${s.prefix ?? ""}${(s.count * draw).toFixed(String(s.count).includes(".") ? 1 : 0)}${s.suffix ?? ""}`;
+      big.style.opacity = p(q, 0, 0.1).toFixed(3);
+      big.style.transform = `scale(${(1.2 - 0.2 * ease.outExpo(p(q, 0, 0.3)) + 0.08 * ease.outBack(p(q, endQ, endQ + 0.3)) - 0.08 * p(q, endQ + 0.3, endQ + 0.5)).toFixed(4)})`;
+      cap.style.opacity = ease.outCubic(p(q, 0.3, 0.6)).toFixed(3);
+    };
+  },
+
+  // A line renders itself: an outline, filled left to right as the bar and
+  // the counter under it run to done (count, default 100%); label by the bar.
+  progress(s, root, i) {
+    const box = centred(root);
+    const head = fitWidth(el("div", "display", box, { fontSize: px((portrait ? 150 : 140) * u), whiteSpace: "nowrap", display: "inline-block", position: "relative" }), W - PAD * 2);
+    el("span", "", head, { color: "transparent", webkitTextStroke: `${px(3 * u)} var(--ink)` }, s.title ?? "");
+    const fill = el("span", "abs", head, { left: "0", top: "0", whiteSpace: "nowrap" }, s.title ?? "");
+    const row = el("div", "mono", box, { display: "flex", justifyContent: "space-between", width: px(W - PAD * 2), fontSize: px(30 * u), marginTop: px(80 * u), color: "var(--muted)" });
+    el("span", "", row, {}, s.label ?? "");
+    const num = el("span", "", row, { color: "var(--accent)" });
+    const track = el("div", "", box, { width: px(W - PAD * 2), height: px(24 * u), borderRadius: px(12 * u), overflow: "hidden", marginTop: px(20 * u), background: "color-mix(in srgb, var(--ink) 14%, transparent)" });
+    const bar = el("div", "", track, { width: "100%", height: "100%", background: "var(--accent)", transformOrigin: "left center" });
+    const endQ = Math.max(0.5, spanQ(i) * 0.8), total = s.count ?? 100, unit = s.suffix ?? (s.count == null ? "%" : "");
+    window.SFX.push({ t: Number((CUTS[i] + endQ / SP.elements).toFixed(3)), kind: "chime", pan: 0 });
+    return (t, q) => {
+      const run = ease.inOutCubic(p(q, 0.1, endQ));
+      fill.style.clipPath = `inset(0 ${(100 - 100 * run).toFixed(2)}% 0 0)`;
+      bar.style.transform = `scaleX(${run.toFixed(4)})`;
+      num.textContent = `${s.prefix ?? ""}${Math.round(total * run)}${unit}`;
+      head.style.transform = `scale(${(1.15 - 0.15 * ease.outExpo(p(q, 0, 0.3)) + 0.05 * p(q, endQ, endQ + 0.4)).toFixed(4)})`;
+    };
+  },
+
+  // Steps (words) far apart in one row: the camera hops from one to the next,
+  // the link drawing and each landing with a ring, then pulls back to show
+  // the whole chain.
+  chain(s, root, i) {
+    const words = s.words ?? [], n = Math.max(1, words.length), G = W * 0.95, R = 40 * u;
+    const world = el("div", "abs", root, { left: "0", top: "0", width: px(W), height: px(H), transformOrigin: "0 0" });
+    const span = spanQ(i), hop = (span * 0.6) / Math.max(1, n - 1), land = (k) => 0.1 + k * hop;
+    const nodes = words.map((w, k) => {
+      const cx = W / 2 + k * G;
+      const link = k ? el("div", "abs", world, { left: px(cx - G + R), top: px(H / 2 - 4 * u), width: px(G - 2 * R), height: px(8 * u), background: "var(--accent)", transformOrigin: "left center" }) : null;
+      const ring = el("div", "abs", world, { left: px(cx - R), top: px(H / 2 - R), width: px(2 * R), height: px(2 * R), borderRadius: "50%", border: `${px(4 * u)} solid var(--accent)` });
+      const dot = el("div", "abs", world, { left: px(cx - R), top: px(H / 2 - R), width: px(2 * R), height: px(2 * R), borderRadius: "50%", border: `${px(10 * u)} solid var(--accent)` });
+      // A whole-pixel width: fitText shrank to nothing when the box was a fraction under its limit.
+      const ww = Math.round(G * 0.9);
+      const word = fitWidth(el("div", "abs display", world, { left: px(cx - ww / 2), width: px(ww), top: px(H / 2 + R + 40 * u), textAlign: "center", whiteSpace: "nowrap", fontSize: px((portrait ? 150 : 140) * u) }, w), ww);
+      if (k) window.SFX.push({ t: Number((CUTS[i] + land(k) / SP.elements).toFixed(3)), kind: "click", pan: 0 });
+      return { link, ring, dot, word };
+    });
+    const all = Math.min(1, (W - PAD * 2) / ((n - 1) * G + G * 0.9)), mid = W / 2 + ((n - 1) * G) / 2, last = land(n - 1);
+    return (t, q) => {
+      let cam = W / 2;
+      nodes.forEach(({ link, ring, dot, word }, k) => {
+        const a = land(k), go = k ? ease.inOutCubic(p(q, a - hop * 0.7, a)) : 1, on = p(q, a - 0.05, a + 0.2);
+        if (link) { cam += go * G; link.style.transform = `scaleX(${go.toFixed(4)})`; }
+        dot.style.transform = `scale(${(0.3 + 0.7 * ease.outBack(on)).toFixed(4)})`;
+        dot.style.background = q >= a ? "var(--accent)" : "var(--ground)";
+        word.style.opacity = on.toFixed(3);
+        word.style.transform = `translateY(${((1 - ease.outCubic(on)) * 40 * u).toFixed(1)}px)`;
+        const r = p(q, a, a + 0.45);
+        ring.style.opacity = r > 0 && r < 1 ? (0.8 * (1 - r)).toFixed(3) : "0";
+        ring.style.transform = `scale(${(1 + 3 * ease.outCubic(r)).toFixed(4)})`;
+      });
+      const back = ease.inOutCubic(p(q, last + 0.2, Math.max(last + 0.5, span * 0.95)));
+      const zoom = 1 + (all - 1) * back, centre = cam + (mid - cam) * back;
+      world.style.transform = `translate(${(W / 2 - centre * zoom).toFixed(1)}px, ${((H / 2) * (1 - zoom)).toFixed(1)}px) scale(${zoom.toFixed(4)})`;
+    };
+  },
+
+  // Notes (words) typed into a panel one by one, each ticked as it lands; the
+  // note being typed runs huge across the frame behind the panel.
+  notes(s, root, i) {
+    const notes = s.words ?? [], n = Math.max(1, notes.length), L = (spanQ(i) * 0.85) / n;
+    const huge = el("div", "abs display", band(root), { left: "0", top: px(H * 0.68), fontSize: px(360 * u), whiteSpace: "nowrap", color: "transparent", webkitTextStroke: `${px(4 * u)} var(--accent)` });
+    const box = centred(root, { bottom: px(H * 0.3) }), fs = (portrait ? 46 : 42) * u;
+    const card = el("div", "card", box, { width: px(Math.min(W - PAD * 2, 1000 * u)), borderRadius: px(30 * u), padding: `${px(34 * u)} ${px(40 * u)}`, display: "flex", flexDirection: "column", gap: px(22 * u) });
+    const real = (qq) => Number((CUTS[i] + qq / SP.elements).toFixed(3));
+    const rows = notes.map((note, k) => {
+      const row = el("div", "", card, { display: "flex", alignItems: "center", gap: px(22 * u), fontSize: px(fs), minHeight: px(fs * 1.4) });
+      const tick = el("div", "", row, { width: px(fs * 0.9), height: px(fs * 0.9), borderRadius: px(10 * u), border: `${px(3 * u)} solid #c3c7d0`, flex: "none", display: "flex", alignItems: "center", justifyContent: "center" });
+      const mark = el("div", "", tick, { width: px(fs * 0.26), height: px(fs * 0.48), borderRight: `${px(5 * u)} solid #fff`, borderBottom: `${px(5 * u)} solid #fff`, transform: "translateY(-12%) rotate(45deg)" });
+      const text = el("span", "", row), caret = el("span", "caret", row);
+      const a = 0.15 + k * L, done = Math.min(a + L * 0.65, a + (note.length * 0.045 * SP.elements) / SP.typing), tickAt = a + L * 0.8;
+      for (let qq = a; qq < done; qq += 0.09) window.SFX.push({ t: real(qq), kind: "key", pan: 0.15 });
+      window.SFX.push({ t: real(tickAt), kind: "pop", pan: 0 });
+      return { row, tick, mark, text, caret, note: String(note), a, done, tickAt };
+    });
+    return (t, q) => {
+      const rise = ease.outBack(p(q, 0, 0.35));
+      card.style.transform = `translateY(${((1 - rise) * 120 * u).toFixed(1)}px) scale(${(0.94 + 0.06 * rise).toFixed(4)})`;
+      card.style.opacity = p(q, 0, 0.15).toFixed(3);
+      let cur = null;
+      for (const r of rows) {
+        const on = q >= r.a, ticked = q >= r.tickAt;
+        if (on) cur = r;
+        r.row.style.visibility = on ? "visible" : "hidden";
+        r.text.textContent = r.note.slice(0, Math.round(r.note.length * p(q, r.a, r.done)));
+        r.caret.style.display = on && !ticked ? "inline-block" : "none";
+        r.tick.style.background = ticked ? "var(--accent)" : "transparent";
+        r.tick.style.borderColor = ticked ? "var(--accent)" : "#c3c7d0";
+        r.mark.style.opacity = ticked ? "1" : "0";
+        r.tick.style.transform = `scale(${(1 + 0.25 * Math.sin(Math.PI * p(q, r.tickAt, r.tickAt + 0.2))).toFixed(4)})`;
+      }
+      huge.textContent = cur ? cur.note : "";
+      if (cur) huge.style.transform = `translateX(${(W * 0.35 - (q - cur.a) * 900 * u).toFixed(1)}px)`;
+    };
+  },
+
+  // The name (title, else the brand) in real 3D: copies of it stacked in
+  // depth, so it keeps its thickness as it flies out of the dark and swings
+  // round while a light sweeps it; kicker above, caption typed under it.
+  hero(s, root, i) {
+    const box = centred(root);
+    const kick = s.kicker ? el("div", "mono", box, { fontSize: px(34 * u), color: "var(--muted)", marginBottom: px(50 * u) }, s.kicker) : null;
+    const view = el("div", "", box, { perspective: px(1600 * u) });
+    const body = fitWidth(el("div", "display", view, { position: "relative", transformStyle: "preserve-3d", fontSize: px((portrait ? 240 : 220) * u), whiteSpace: "nowrap" }), W - PAD * 2);
+    const name = String(s.title ?? FILM.brand ?? "");
+    for (let k = 12; k >= 1; k--) el("div", "abs", body, { left: "0", top: "0", whiteSpace: "nowrap", transform: `translateZ(${(-k * 0.011).toFixed(3)}em)`, color: `color-mix(in srgb, var(--ink) ${66 - k * 4}%, #fff)` }, name); // the sides fade from grey into the white ground
+    const face = el("div", "", body, { position: "relative", whiteSpace: "nowrap", color: "transparent", backgroundImage: "linear-gradient(100deg, var(--ink) 40%, color-mix(in srgb, var(--accent) 50%, #fff) 50%, var(--ink) 60%)", backgroundSize: "300% 100%", webkitBackgroundClip: "text", backgroundClip: "text" }, name);
+    const text = String(s.caption ?? "");
+    const cap = text ? el("div", "", box, { fontSize: px((portrait ? 50 : 46) * u), fontWeight: 600, marginTop: px(60 * u), color: "var(--muted)", whiteSpace: "nowrap" }) : null;
+    const typed = cap && el("span", "", cap), caret = cap && el("span", "caret", cap);
+    return (t, q) => {
+      const k = ease.outExpo(p(q, 0.05, 0.7));
+      body.style.transform = `translateZ(${(-(1 - k) * 2600 * u).toFixed(1)}px) rotateY(${(-75 * (1 - k) + 20 * Math.sin(q * 1.8)).toFixed(3)}deg) rotateX(${(14 * (1 - k) + 5 * Math.sin(q * 1.2)).toFixed(3)}deg)`;
+      body.style.opacity = p(q, 0.05, 0.2).toFixed(3);
+      face.style.backgroundPosition = `${(100 - 100 * ((q * 0.75) % 1)).toFixed(2)}% 0`;
+      if (kick) {
+        kick.style.opacity = p(q, 0, 0.15).toFixed(3);
+        kick.style.transform = `perspective(${px(600 * u)}) rotateX(${(90 * (1 - ease.outBack(p(q, 0, 0.35)))).toFixed(2)}deg)`;
+      }
+      if (cap) {
+        const n = Math.round(text.length * p(q, 0.55, 0.55 + (text.length * 0.04 * SP.elements) / SP.typing));
+        typed.textContent = text.slice(0, n);
+        caret.style.opacity = n < text.length || Math.floor(q * 3) % 2 === 0 ? 1 : 0;
+      }
+    };
+  },
+
+  // The camera flies through words set in depth, each in its own frame,
+  // banking between them, and lands on the last.
+  fly(s, root, i) {
+    const words = s.words ?? [], n = Math.max(1, words.length);
+    const view = band(root), F = 1000 * u; // focal length, and the gap between words in depth
+    const items = words.map((w, k) => {
+      const node = el("div", "abs", view, { left: "0", top: "0", width: px(W), height: px(H), display: "flex", alignItems: "center", justifyContent: "center", zIndex: String(n - k) });
+      // A filled frame: a portal that hides the words further in until the camera passes it.
+      const frame = el("div", "", node, { border: `${px(6 * u)} solid var(--accent)`, borderRadius: px(30 * u), padding: `${px(46 * u)} ${px(64 * u)}`, background: "var(--ground)" });
+      fitWidth(el("div", "display", frame, { fontSize: px((portrait ? 170 : 160) * u), whiteSpace: "nowrap", display: "inline-block" }, w), W - PAD * 2 - 140 * u);
+      const side = k % 2 ? 1 : -1;
+      return { node, x: k ? side * W * 0.16 : 0, y: k ? -side * H * 0.06 : 0 };
+    });
+    const at = (c, key) => {
+      const j = Math.min(n - 1, Math.floor(c)), f = c - j, g = f * f * (3 - 2 * f);
+      return items[j][key] + ((items[j + 1]?.[key] ?? items[j][key]) - items[j][key]) * g;
+    };
+    return (t, q) => {
+      if (!items.length) return;
+      const span = spanQ(i), c = (n - 1) * ease.inOutCubic(p(q, 0.12, Math.max(0.5, span * 0.8)));
+      const cx = at(c, "x"), cy = at(c, "y"), push = 1 + 0.05 * p(q, span * 0.8, span);
+      view.style.transform = `rotate(${(7 * Math.sin(c * Math.PI)).toFixed(3)}deg)`;
+      items.forEach(({ node, x, y }, k) => {
+        const rel = (k - c) * F, shown = rel > -0.72 * F; // in front of the camera: > 0
+        node.style.visibility = shown ? "visible" : "hidden";
+        if (!shown) return;
+        const sc = (F / (F + rel)) * push;
+        node.style.opacity = (p(rel, 3.2 * F, 2.2 * F) * (1 - p(rel, -0.2 * F, -0.7 * F))).toFixed(3);
+        node.style.transform = `translate(${((x - cx) * sc).toFixed(1)}px, ${((y - cy) * sc).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      });
+    };
+  },
+
+  // The film so far played backwards in a tilting playback window, landing on
+  // its first frame (from, in seconds, else 0) as the window fills the
+  // screen. seek draws the past shot; this draws the window and timecode.
+  rewind(s, root, i) {
+    el("div", "abs", root, { inset: "0", border: `${px(10 * u)} solid var(--accent)`, borderRadius: px(28 * u) });
+    const tag = el("div", "abs mono", root, { left: px(PAD * 0.6), top: px(PAD * 0.6), fontSize: px(40 * u), color: "var(--accent)", display: "flex", alignItems: "center", gap: px(10 * u) });
+    for (let k = 0; k < 2; k++) el("span", "", tag, { width: "0", height: "0", borderTop: `${px(18 * u)} solid transparent`, borderBottom: `${px(18 * u)} solid transparent`, borderRight: `${px(28 * u)} solid var(--accent)` });
+    const code = el("span", "", tag, { marginLeft: px(14 * u) });
+    // Lands mid first shot by default: its very first frame is a word still blurred mid-slam.
+    const span = spanQ(i), start = CUTS[i] - 1e-3, from = M.clamp(s.from ?? spanOf(0) / 2, 0, start);
+    s._back = (q) => {
+      const run = ease.inOutCubic(p(q, 0.05, span * 0.85)), land = ease.inOutCubic(p(q, span * 0.6, span * 0.95));
+      const tilt = ease.outCubic(p(q, 0, 0.25)) * (1 - land);
+      return {
+        t: start - (start - from) * run,
+        window: `perspective(${px(1800 * u)}) rotateY(${(tilt * (-14 + 5 * Math.sin(q * 3))).toFixed(3)}deg) rotateX(${(tilt * (7 + 3 * Math.sin(q * 2.3))).toFixed(3)}deg) rotateZ(${(-3 * tilt).toFixed(3)}deg) scale(${(1 - 0.36 * tilt).toFixed(4)})`,
+      };
+    };
+    return (t, q) => {
+      const back = s._back(q).t;
+      code.textContent = `${String(Math.floor(back / 60)).padStart(2, "0")}:${(back % 60).toFixed(2).padStart(5, "0")}`;
+    };
+  },
+
+  reel(s, root, i) {
+    const srcs = s.clips ?? s.imgs ?? [];
+    const cols = portrait ? 3 : 4, tw = (W * 1.3) / cols, th = tw * (portrait ? 1.25 : 0.62), gap = 14 * u;
+    const rows = Math.ceil((H * 1.3) / (th + gap)) + 1;
+    const grid = el("div", "abs", root, { left: px((W - cols * (tw + gap)) / 2), top: px((H - rows * (th + gap)) / 2), width: px(cols * (tw + gap)), height: px(rows * (th + gap)) });
+    const tiles = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const k = r * cols + c, src = srcs[k % Math.max(1, srcs.length)];
+      if (!src) continue;
+      const tile = el("div", "tile", grid, { left: px(c * (tw + gap)), top: px(r * (th + gap)), width: px(tw), height: px(th), borderRadius: px(14 * u) });
+      const media = tile.appendChild(isClip(src) ? clip(src) : picture(src));
+      // Ripple out from the middle; repeats of one clip start at different moments.
+      tiles.push({ tile, media, k, d: Math.hypot(c - (cols - 1) / 2, r - (rows - 1) / 2) });
+    }
+    el("div", "abs", root, { inset: "0", pointerEvents: "none", background: "radial-gradient(70% 45% at 50% 50%, rgba(255,255,255,.86), rgba(255,255,255,.3))" });
+    const box = centred(root);
+    const head = s.title ? fitWidth(el("div", "display mark", box, { fontSize: px((portrait ? 120 : 110) * u), whiteSpace: "nowrap", display: "inline-block", color: "var(--ink)" }), W - PAD * 2) : null;
+    const spans = head ? letters(head, s.title, s.accent) : [];
+    return (t, q) => {
+      const secs = q / SP.elements;
+      for (const { tile, media, k, d } of tiles) {
+        const a = ease.outBack(p(q, 0.04 * d, 0.04 * d + 0.4));
+        tile.style.opacity = Math.min(1, a * 1.5).toFixed(3);
+        tile.style.transform = `scale(${(0.82 + 0.18 * a).toFixed(4)})`;
+        if (media.tagName === "VIDEO" && media.duration) {
+          const at = (secs + k * 1.37) % media.duration;
+          if (Math.abs(media.currentTime - at) > 0.004) media.currentTime = at;
+        }
+      }
+      grid.style.transform = `rotate(-5deg) scale(${(1.08 + 0.06 * p(q, 0, spanQ(i))).toFixed(4)})`;
+      slam(spans, q, 0.15, 0.02, 0.26);
+    };
+  },
+
+  // The word as a window: the product's own screen (img: a picture or a
+  // clip) shows through its letters, cut out of the ground; then the camera
+  // pushes into the word's thickest stroke until the screen fills the frame.
+  window(s, root, i) {
+    if (!s.img) throw new Error(`shot ${i + 1}: the window layout needs img - a capture or a clip from shots/`);
+    // The screen fills the frame, or (dressed) stands in a device in the middle of it.
+    const frame = el("div", "abs", root, { left: "0", top: "0", width: px(W), height: px(H) });
+    const media = frame.appendChild(isClip(s.img) ? clip(s.img) : picture(s.img));
+    Object.assign(media.style, { position: "absolute", left: "0", top: "0", width: "100%", height: "100%", objectFit: "cover" });
+    let dev = null, dive = null;
+    frame._fit = () => {
+      const kind = deviceKind(s, i, media);
+      if (!kind) return;
+      const d = fitDevice(media, kind, W * (portrait ? 0.84 : 0.8), H * (portrait ? 0.56 : 0.8));
+      Object.assign(frame.style, { left: px((W - d.w) / 2), top: px((H - d.h) / 2 + d.dy), width: px(d.w), height: px(d.h), background: "#eef0f4" });
+      dev = M.dress(frame, kind, { url: FILM.address });
+      dev.fit(d.w, d.h);
+      // The push dives into the device's screen until it covers the frame, past the bezel's corners.
+      dive = { dy: d.dy, cover: 1.1 * Math.max(W / d.w, H / d.h) };
+    };
+    const art = svg("svg", root, { class: "abs", width: W, height: H, viewBox: `0 0 ${W} ${H}` });
+    Object.assign(art.style, { left: "0", top: "0" });
+    const mask = svg("mask", svg("defs", art), { id: `window-${i}`, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H });
+    svg("rect", mask, { width: W, height: H, fill: "#fff" });
+    const cut = svg("text", mask, { fill: "#000", "text-anchor": "middle" });
+    const layer = svg("g", art);
+    svg("rect", layer, { width: W, height: H, mask: `url(#window-${i})` }).style.fill = "var(--ground)";
+    const edge = svg("text", layer, { fill: "none", "text-anchor": "middle", "stroke-width": 3 * u });
+    edge.style.stroke = "var(--accent)";
+    const word = String(s.title ?? "").trim();
+    for (const node of [cut, edge]) { node.textContent = word; Object.assign(node.style, { fontFamily: "var(--display)", fontWeight: "900" }); }
+    let hole = null;
+    art._fit = () => {
+      const font = getComputedStyle(document.documentElement).getPropertyValue("--display").trim();
+      const g = document.createElement("canvas").getContext("2d");
+      g.font = `900 100px ${font}`;
+      const m = g.measureText(word);
+      const size = Math.min(((W - PAD * 2) / Math.max(1, m.width)) * 100, H * (portrait ? 0.3 : 0.6));
+      const base = H / 2 + ((m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) * size) / 200;
+      for (const node of [cut, edge]) { node.setAttribute("x", W / 2); node.setAttribute("y", base); node.setAttribute("font-size", size); }
+      // The thickest stroke, found on a quarter-size copy: where the push goes.
+      const f = 0.25, cw = Math.ceil(W * f), ch = Math.ceil(H * f);
+      const c = Object.assign(document.createElement("canvas"), { width: cw, height: ch }).getContext("2d", { willReadFrequently: true });
+      c.font = `900 ${size * f}px ${font}`;
+      c.textAlign = "center";
+      c.fillText(word, cw / 2, base * f);
+      const ink = c.getImageData(0, 0, cw, ch).data, far = new Float32Array(cw * ch);
+      for (let k = 0; k < far.length; k++) far[k] = ink[k * 4 + 3] >= 128 ? 1e9 : 0;
+      chamfer(far, cw, ch);
+      let at = 0;
+      for (let k = 1; k < far.length; k++) if (far[k] > far[at]) at = k;
+      const x = (at % cw) / f, y = Math.floor(at / cw) / f, r = far[at] / f;
+      // Zoomed until the stroke spans the frame, at most 40x; the ground fades over the push's end.
+      hole = { x, y, zoom: r > 0 ? Math.min(40, Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) / r) : 1 };
+      layer.style.transformOrigin = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+    };
+    const end = spanQ(i), push = Math.min(0.45 * SP.elements, end * 0.45), from = end - push;
+    return (t, q) => {
+      const land = ease.outExpo(p(q, 0, 0.35)), k = ease.inQuad(p(q, from, end));
+      layer.style.transform = `scale(${((1.25 - 0.25 * land) * Math.pow(hole?.zoom ?? 1, k)).toFixed(4)})`;
+      layer.style.opacity = (1 - p(q, from + push * 0.7, end)).toFixed(3);
+      edge.style.opacity = (land * (1 - p(q, from, from + push * 0.4))).toFixed(3);
+      const zoom = (1.12 - 0.08 * p(q, 0, end)) * (dive ? Math.pow(dive.cover, k) : 1);
+      frame.style.transform = `translateY(${(-(dive?.dy ?? 0) * k).toFixed(1)}px) scale(${zoom.toFixed(4)})`;
+      dev?.set(p(q, 0, from)); // done moving before the push
+      if (media.tagName === "VIDEO" && media.duration) {
+        const secs = (q / SP.elements) % media.duration;
+        if (Math.abs(media.currentTime - secs) > 0.004) media.currentTime = secs;
+      }
+    };
+  },
+
+  end(s, root) {
+    const box = centred(root);
+    let logo = null;
+    if (s.img) {
+      logo = el("div", "", box, { marginBottom: px(40 * u) });
+      const img = logo.appendChild(picture(s.img));
+      logo._fit = () => fit(img, W * 0.28, H * 0.12);
+    }
+    const name = fitWidth(el("div", "display", box, { fontSize: px((portrait ? 200 : 180) * u), whiteSpace: "nowrap", display: "inline-block" }), W - PAD * 2);
+    const spans = s.brand === false ? [] : letters(name, FILM.brand ?? "");
+    const tag = el("div", "", box, { fontSize: px((portrait ? 46 : 42) * u), fontWeight: 600, marginTop: px(26 * u), color: "var(--muted)" }, s.tagline ?? "");
+    const addr = FILM.address ? el("div", "mono", box, { fontSize: px(28 * u), marginTop: px(54 * u), color: "var(--accent)" }, FILM.address) : null;
+    const line = el("div", "", box, { width: px(W * 0.5), height: px(4 * u), background: "var(--accent)", marginTop: px(30 * u), transformOrigin: "center" });
+    return (t, q) => {
+      slam(spans, q, 0.02, 0.04, 0.3);
+      M.logoIn(name, p(q, 0.05, 0.95));
+      if (logo) M.logoIn(logo, p(q, 0, 0.8));
+      if (logo) logo.style.transform = `scale(${(0.6 + 0.4 * ease.outBack(p(q, 0, 0.4))).toFixed(4)})`;
+      tag.style.opacity = ease.outCubic(p(q, 0.35, 0.7)).toFixed(3);
+      if (addr) addr.style.opacity = ease.outCubic(p(q, 0.5, 0.85)).toFixed(3);
+      line.style.transform = `scaleX(${ease.outExpo(p(q, 0.5, 1.1)).toFixed(4)})`;
+    };
+  },
+};
+
+// ---- build once
+const stage = $("stage");
+Object.assign(stage.style, { width: px(W), height: px(H) });
+document.documentElement.style.width = document.body.style.width = px(W);
+document.documentElement.style.height = document.body.style.height = px(H);
+const pal = FILM.palette ?? {};
+const rootStyle = document.documentElement.style;
+for (const [key, prop] of [["bg", "--bg"], ["ink", "--ink"], ["muted", "--muted"], ["accent", "--accent"]]) if (pal[key]) rootStyle.setProperty(prop, pal[key]);
+
+// The ground under each shot. At pace "film" each new phrase (a word or a stat)
+// flips it - white, the ink, the accent - and its words take the other colour;
+// screens and the end stay on the white ground (null).
+const colour = (c) => { const g = document.createElement("canvas").getContext("2d"); g.fillStyle = c; return g.fillStyle; };
+const light = (c) => { const n = (colour(c).match(/[0-9a-f]{2}/gi) ?? []).map((h) => parseInt(h, 16)); return n.length >= 3 && 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2] > 140; };
+const C = { bg: pal.bg ?? "#ffffff", ink: pal.ink ?? "#0b0b0f", accent: pal.accent ?? "#d92d20" };
+let phrase = 0;
+const GROUNDS = FILM.shots.map((s) => {
+  if (!FILM_PACE || !["word", "stat"].includes(s.layout)) return null;
+  const kind = ["dark", "ink", "accent"][phrase++ % 3];
+  if (kind === "dark") return null;
+  // Words take whichever of the dark and the ink reads on this ground: a light
+  // palette's ink is dark, and ink on the ink ground is invisible.
+  const bg = C[kind], fg = [C.bg, C.ink].find((c) => light(c) !== light(bg)) ?? (light(bg) ? "#0b0b0f" : "#ffffff");
+  return { bg, fg, hl: kind === "ink" ? C.accent : fg === C.ink ? C.bg : C.ink };
+});
+
+const shotEls = [], animators = [];
+FILM.shots.forEach((s, i) => {
+  s._i = i;
+  const root = el("section", "shot", $("shots"));
+  const ground = GROUNDS[i];
+  root.style.setProperty("--ground", ground?.bg ?? "var(--bg)");
+  if (ground) {
+    root.style.color = ground.fg;
+    root.style.setProperty("--accent", ground.hl);
+    root.style.setProperty("--muted", ground.fg);
+  }
+  const make = LAYOUTS[s.layout];
+  if (!make) throw new Error(`shot ${i + 1}: no layout "${s.layout}" - use ${Object.keys(LAYOUTS).join(", ")}`);
+  animators.push(make(s, root, i));
+  shotEls.push(root);
+});
+// FILM.media: the user's own pictures and clips, soft behind the shots with none of their own.
+const backdrops = M.backdrops(FILM.shots, shotEls, FILM.media, [W, H]);
+
+// The hole inside a letter (o, a, e, R...): the letter is drawn on a canvas,
+// the outside flooded in from the border, and what is left that is not ink is
+// a counter. Its point furthest from the ink is where the zoom goes through.
+// Returns the biggest counter in the word, in stage pixels, or null.
+// Each non-zero cell's distance to the nearest zero: two chamfer passes.
+function chamfer(far, w, h) {
+  const pass = (k, ...steps) => { for (const [d, c] of steps) far[k] = Math.min(far[k], far[k + d] + c); };
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const k = y * w + x;
+    if (far[k]) pass(k, [-1, 1], [-w, 1], [-w - 1, 1.414], [-w + 1, 1.414]);
+  }
+  for (let y = h - 2; y > 0; y--) for (let x = w - 2; x > 0; x--) {
+    const k = y * w + x;
+    if (far[k]) pass(k, [1, 1], [w, 1], [w + 1, 1.414], [w - 1, 1.414]);
+  }
+  return far;
+}
+
+function counterIn(spans) {
+  let best = null;
+  for (const span of spans) {
+    if (!/[ABDOPQRabdegopq04689&@]/.test(span.textContent)) continue;
+    const cs = getComputedStyle(span), size = parseFloat(cs.fontSize);
+    const side = Math.ceil(size * 1.6), ox = Math.round(size * 0.3), base = Math.round(size * 1.25);
+    const g = Object.assign(document.createElement("canvas"), { width: side, height: side }).getContext("2d", { willReadFrequently: true });
+    g.font = `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+    g.fillText(span.textContent, ox, base);
+    const alpha = g.getImageData(0, 0, side, side).data, n = side * side;
+    const open = new Uint8Array(n);           // 1: not ink; 2: not ink, outside the letter
+    for (let k = 0; k < n; k++) open[k] = alpha[k * 4 + 3] < 128 ? 1 : 0;
+    const flood = [];
+    for (let k = 0; k < side; k++) flood.push(k, n - 1 - k, k * side, k * side + side - 1);
+    while (flood.length) {
+      const k = flood.pop();
+      if (open[k] !== 1) continue;
+      open[k] = 2;
+      const x = k % side;
+      if (x > 0) flood.push(k - 1);
+      if (x < side - 1) flood.push(k + 1);
+      if (k >= side) flood.push(k - side);
+      if (k < n - side) flood.push(k + side);
+    }
+    // Distance to the ink across the counter.
+    const far = new Float32Array(n);
+    for (let k = 0; k < n; k++) far[k] = open[k] === 1 ? 1e9 : 0;
+    chamfer(far, side, side);
+    let at = -1;
+    for (let k = 0; k < n; k++) if (open[k] === 1 && (at < 0 || far[k] > far[at])) at = k;
+    if (at < 0 || far[at] < size * 0.04 || (best && far[at] <= best.r)) continue;
+    // Canvas to stage: the span's left edge is the glyph's origin; a
+    // zero-size box at the baseline gives the baseline.
+    const probe = el("i", "", span, { display: "inline-block", width: "0", height: "0", verticalAlign: "baseline" });
+    const baseline = probe.getBoundingClientRect().top;
+    probe.remove();
+    best = { x: span.getBoundingClientRect().left + (at % side) - ox, y: baseline + Math.floor(at / side) - base, r: far[at] };
+  }
+  return best;
+}
+
+// How each cut is crossed at pace "film": through the counter of the word
+// before it (when the word has one and time to zoom, and no zoom was in the
+// last two cuts), else a whip - across, then up, then back, then down.
+// FILM.cut, or cut on a shot, crosses a cut with a panel instead (motion.js
+// M.coverCut); a circle opening keeps its own.
+let TRANS = [];
+const cover = M.coverCut($("stage"), CUTS, FILM.shots.map((s) => (s.in === "circle" ? "cut" : s.cut)), { cut: FILM.cut, length: 0.32 / SP.transitions, accent: C.accent, ink: C.ink });
+function planTransitions() {
+  let whips = 0, lastZoom = -9;
+  TRANS = CUTS.map((_, i) => {
+    if (i === 0) return null;
+    if (FILM.shots[i].in === "circle") return { kind: "circle" };
+    if (cover.kinds[i] !== "cut") return null;
+    if (!FILM_PACE) return null;
+    const before = FILM.shots[i - 1];
+    // 0.8s minus a hair: shots spaced 0.8s apart measure 0.7999... about half the time.
+    if (before._counter && before.through !== false && spanOf(i - 1) >= 0.8 / SP.transitions - 1e-6 && i - lastZoom >= 3) {
+      lastZoom = i;
+      return { kind: "zoom" };
+    }
+    const n = whips++;
+    return { kind: "whip", axis: n % 2 ? "y" : "x", dir: n % 4 < 2 ? 1 : -1 };
+  });
+}
+
+const CIRCLE = 0.5 / SP.transitions; // a circle wipe's growth, from the cut
+const shotAt = (t) => { let idx = 0; for (let i = 0; i < CUTS.length; i++) if (t >= CUTS[i]) idx = i; return idx; };
+
+// The camera on shot k at time t - t may fall before its cut: a shot seen
+// through a counter is already there. Launch pace: a punch in on the cut and a
+// drift. Film pace: a steady push and slide, the whips and the zoom.
+function camera(k, t) {
+  const q = t - CUTS[k], span = spanOf(k), left = span - q, lp = Math.max(0, Math.min(1, q / span));
+  const kick = M.beatPulse(t, FILM.beats, 0.012); // the frame bumps on every beat
+  if (!FILM_PACE) return `scale(${((1.04 - 0.04 * ease.outCubic(p(q * SP.transitions, 0, 0.25)) + 0.05 * lp) * kick).toFixed(4)})`;
+  const side = k % 2 ? 1 : -1;
+  let x = side * 0.03 * W * (lp - 0.5), y = -side * 0.015 * H * (lp - 0.5);
+  let s = (1.06 - 0.06 * ease.outCubic(p(q * SP.transitions, 0, 0.2)) + 0.07 * lp) * kick;
+  const into = TRANS[k], out = TRANS[k + 1];
+  // A whip leaves at full speed in its direction and the next shot arrives
+  // still moving that way, from the other side.
+  if (into?.kind === "whip") { const d = into.dir * 0.6 * (1 - ease.outCubic(p(q, 0, WHIP))); if (into.axis === "x") x -= d * W; else y -= d * H; }
+  if (out?.kind === "whip") { const d = out.dir * 0.6 * ease.inCubic(p(left, WHIP, 0)); if (out.axis === "x") x += d * W; else y += d * H; }
+  if (out?.kind === "zoom") s *= Math.pow(FILM.shots[k]._counter.zoom, ease.inQuad(p(left, ZOOM, 0)));
+  return `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+}
+
+// How fast the frame moves at t, 0..1: the renderer opens its shutter by it.
+function speedAt(t) {
+  const k = shotAt(Math.max(0, Math.min(END - 0.0001, t)));
+  const q = t - CUTS[k], left = spanOf(k) - q, into = TRANS[k], out = TRANS[k + 1];
+  let v = 0;
+  if (into?.kind === "whip") v = Math.max(v, (1 - p(q, 0, WHIP)) ** 2);
+  if (out?.kind === "whip") v = Math.max(v, p(left, WHIP, 0) ** 2);
+  if (out?.kind === "zoom") v = Math.max(v, p(left, ZOOM, 0) ** 2);
+  if (FILM.shots[k].layout === "rewind") v = Math.max(v, 0.5 * (1 - p(q, spanOf(k) * 0.85, spanOf(k)))); // the past smears by
+  return v;
+}
+if (FILM_PACE) window.motionBlur = { samples: 16, shutter: 0.5, cuts: CUTS.slice(1), speed: speedAt };
+
+window.ready = (async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((img) => img.decode().catch(() => { throw new Error(`picture not found: ${img.getAttribute("src")}`); })));
+  // A product photo on a plain backdrop becomes a cutout (cutout layout).
+  for (const s of FILM.shots) if (s._cut) { s._cut.src = M.cutout(s._cut); await s._cut.decode(); }
+  // Clips: their length known before the first seek.
+  await Promise.all([...document.querySelectorAll("video")].map((v) => (v.readyState >= 1 ? null : new Promise((ok, no) => {
+    v.onloadedmetadata = ok;
+    v.onerror = () => no(new Error(`clip not found: ${v.getAttribute("src")}`));
+  }))));
+  await backdrops.ready;
+  for (const node of document.querySelectorAll("*")) if (node._fit) node._fit();
+  for (const s of shotEls) s.classList.add("on");
+  for (const node of document.querySelectorAll("*")) fitText(node);
+  // Film pace: find each word's counter while the layout is still untransformed.
+  if (FILM_PACE) FILM.shots.forEach((s, i) => {
+    const hole = s.layout === "word" && i + 1 < FILM.shots.length ? counterIn(s._spans) : null;
+    if (!hole) return;
+    // Zoomed until the hole spans the frame, at most 40x (a heavy face's holes
+    // are small); the word fades over the zoom's last fifth to finish it.
+    s._counter = { ...hole, zoom: Math.min(40, (Math.min(W, H) / (hole.r * 0.85)) * 0.6) };
+    shotEls[i].style.transformOrigin = `${hole.x.toFixed(1)}px ${hole.y.toFixed(1)}px`;
+    s._hole.style.background = `radial-gradient(circle at ${hole.x.toFixed(1)}px ${hole.y.toFixed(1)}px, transparent ${(hole.r * 0.85).toFixed(1)}px, var(--ground) ${(hole.r * 0.85 + 1).toFixed(1)}px)`;
+    // A backdrop lies over that ground, cut by the same hole while the zoom goes through.
+    s._holeMask = `radial-gradient(circle at ${hole.x.toFixed(1)}px ${hole.y.toFixed(1)}px, transparent ${(hole.r * 0.85).toFixed(1)}px, #000 ${(hole.r * 0.85 + 1).toFixed(1)}px)`;
+    backdrops.layers[i]?.before(s._hole);
+  });
+  for (const s of shotEls) s.classList.remove("on");
+  planTransitions();
+  // Overlay grain vanishes on white: multiplied in, and fainter, it reads as paper.
+  M.grain($("grain"), 0.05).style.mixBlendMode = "multiply";
+  if (FILM.typefx !== false) M.typeFx($("stage"), END, { seed: String(FILM.brand ?? ""), only: Array.isArray(FILM.typefx) ? FILM.typefx : null }); // every headline's letters get a move each time it shows
+  if (FILM.glow !== false) M.textGlow($("stage"), END); // light lines glow, fitted to their ground
+})();
+
+// The music's drop: a riser into it, the music holding its breath just before
+// it, and a hit on it (the cut is already there,
+// M.dropCut); and motion blur on the moves around every cut.
+if (Number.isFinite(FILM.drop) && FILM.drop > 0 && FILM.drop < END) {
+  window.SFX.push({ t: Number(Math.max(0, FILM.drop - 1.2).toFixed(3)), kind: "riser", pan: 0 }, { t: FILM.drop, kind: "stamp", pan: 0 }, { t: FILM.drop, kind: "breath", len: 0.5 });
+  window.SFX.sort((a, b) => a.t - b.t);
+}
+window.motionBlur = window.motionBlur ?? M.cutBlur(CUTS);
+M.sizeWhooshes(window.SFX, CUTS, END); // a long move gets a long whoosh, a snap cut a short one
+window.seek = (t) => {
+  t = Math.max(0, Math.min(END - 0.0001, t));
+  const idx = shotAt(t);
+  const q = t - CUTS[idx];
+  // Zooming through a counter, the next shot is already there behind the hole.
+  const left = spanOf(idx) - q;
+  const through = TRANS[idx + 1]?.kind === "zoom" && left < ZOOM;
+  // A circle wipe: the shot before stays under the growing circle.
+  const wipe = TRANS[idx]?.kind === "circle" && q < CIRCLE;
+  const at = FILM.shots[idx].at ?? [0.5, 0.5], cx = W * at[0], cy = H * at[1];
+  const radius = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) * ease.inOutCubic(p(q, 0, CIRCLE));
+  shotEls.forEach((s, k) => {
+    const behind = through && k === idx + 1, under = wipe && k === idx - 1;
+    s.classList.toggle("on", k === idx || behind || under);
+    s.style.zIndex = k === idx ? 4 : 3;
+    s.style.background = behind || (wipe && k === idx) ? "var(--ground)" : "";
+    s.style.clipPath = wipe && k === idx ? `circle(${radius.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)` : "";
+    s.style.opacity = through && k === idx ? (1 - p(left, ZOOM / 5, 0)).toFixed(3) : "";
+  });
+  FILM.shots.forEach((s, k) => {
+    if (!s._hole) return;
+    s._hole.style.opacity = through && k === idx ? 1 : 0;
+    const bd = backdrops.layers[k];
+    if (bd && s._holeMask) bd.style.webkitMaskImage = bd.style.maskImage = through && k === idx ? s._holeMask : "";
+  });
+  const ring = $("ring");
+  ring.style.opacity = wipe ? (1 - p(q, CIRCLE * 0.6, CIRCLE)).toFixed(3) : "0";
+  if (wipe) Object.assign(ring.style, { width: px(radius * 2), height: px(radius * 2), transform: `translate(${(cx - radius).toFixed(1)}px, ${(cy - radius).toFixed(1)}px)`, border: `${px(22 * u)} solid ${C.accent}` });
+  const ground = GROUNDS[wipe ? idx - 1 : idx];
+  $("stage").style.background = ground?.bg ?? "";
+  cover(t);
+  // Streaks race past (faster just after each cut), all from t and q alone;
+  // a flipped ground has none.
+  const rush = 1 - p(q * SP.transitions, 0, 0.35);
+  $("streaks").style.transform = `translate3d(${(-(t * 900 * u) % (760 * u) - rush * 260 * u).toFixed(1)}px, 0, 0) rotate(${idx % 2 ? -6 : 4}deg)`;
+  $("streaks").style.opacity = ground ? "0" : (0.35 + 0.4 * rush).toFixed(3);
+  $("glow").style.opacity = ground ? "0" : (0.55 + 0.35 * Math.sin(t * 2.1)).toFixed(3);
+  shotEls[idx].style.transform = camera(idx, t);
+  animators[idx](t, q * SP.elements);
+  if (wipe) {
+    shotEls[idx - 1].style.transform = camera(idx - 1, t);
+    animators[idx - 1](t, (t - CUTS[idx - 1]) * SP.elements);
+  }
+  if (through) {
+    shotEls[idx + 1].style.transform = camera(idx + 1, t);
+    animators[idx + 1](t, (t - CUTS[idx + 1]) * SP.elements);
+  }
+  // A rewind: an earlier shot, at an earlier time, inside its window.
+  const back = FILM.shots[idx]._back?.(q * SP.elements);
+  if (back) {
+    const k = shotAt(back.t);
+    shotEls[k].classList.add("on");
+    Object.assign(shotEls[k].style, { zIndex: 3, background: "var(--ground)", transform: back.window });
+    shotEls[idx].style.transform = back.window;
+    animators[k](back.t, (back.t - CUTS[k]) * SP.elements);
+  }
+  backdrops.seek(t);
+};
+
+// Voiceover captions over every shot, four words at a time, each word lit as
+// the narrator says it (make-voice.mjs times them in vo.js, beside the scene;
+// until it has run, vo.js is missing). FILM.captions: false leaves them out.
+if (FILM.captions !== false && window.VO.length && M.captions) {
+  const caption = M.captions(document.getElementById("stage"), window.VO, {
+    accent: C.accent, font: "var(--display)", size: (46 * Math.min(W, H)) / 1080, y: H > W * 1.2 ? 0.7 : 0.86,
+  });
+  const seekShots = window.seek;
+  window.seek = (t) => { seekShots(t); caption(t); };
+}
+</script>
+</body>
+</html>

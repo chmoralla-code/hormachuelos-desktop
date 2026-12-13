@@ -1,0 +1,173 @@
+[package]
+name = "hormachuelos"
+version = "0.1.0"
+description = "HORMACHUELOS - ChatGPT-style AI agent studio"
+authors = ["chmoralla-code"]
+edition = "2021"
+
+[lib]
+name = "hormachuelos_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+futures-util = "0.3"
+glob = "0.3"
+keyring = { version = "3", features = ["windows-native"] }
+reqwest = { version = "0.12", features = ["json", "stream", "blocking"] }
+encoding_rs = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["unstable", "tray-icon", "protocol-asset", "macos-private-api"] }
+# A second launch (double-clicking the shortcut while the app starts) would
+# otherwise create a rival window fighting over the same WebView2 profile.
+tauri-plugin-single-instance = "2"
+# Start with Windows. The sign-in entry is written with `--tray`, so Windows
+# launches the app quietly into the tray rather than a window in the user's face.
+tauri-plugin-autostart = "2"
+# Auto-updates: the updater checks the website's latest.json; the process
+# plugin provides the relaunch call after an install (non-Windows platforms).
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"
+# "HORMACHUELOS has a question": a system notification when the AI waits on the
+# user while the window is hidden, in the tray, or showing another chat.
+tauri-plugin-notification = "2"
+# `net` and `io-std` carry the Chrome bridge (chrome.rs): the named pipe or Unix
+# socket between the app and its native messaging host, and the host's stdio.
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "process", "io-util", "io-std", "net", "sync"] }
+walkdir = "2"
+# The Terminal tab (terminal.rs): PowerShell and CMD on a Windows pseudo console.
+portable-pty = "0.9"
+xcap = { version = "0.9.8", features = ["wgc"] }
+base64 = "0.23.1"
+# Connector sign-in (mcp_oauth.rs): PKCE's SHA-256 challenge, its random
+# verifier and state, and the sign-in addresses' query strings.
+sha2 = "0.10"
+sha1 = "0.10"
+getrandom = "0.2"
+url = "2"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+# The Chat side reads the user's files (documents.rs): a PDF's text layer, and
+# the Office formats, which are zip files of XML. zip's own `deflate` feature
+# would also bring zopfli, a compressor this never uses;
+# `deflate-flate2-zlib-rs` is read and write on the flate2 and zlib-rs the app
+# already carries.
+pdf-extract = "0.12"
+zip = { version = "4.6.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+quick-xml = "0.42"
+
+# Computer use captures the app's own webview instead of the desktop, which
+# needs the WebView2 controller handle that `with_webview` hands out. The
+# input hooks also use this crate to see the user's own mouse and keyboard.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.38"
+windows = { version = "0.61", features = [
+  # Data_Pdf + Storage_Streams render scanned PDF pages into images on Windows
+  # without bundling an extra PDF engine (documents.rs).
+  "Data_Pdf",
+  # Media_SpeechRecognition is Windows' own dictation (speech.rs): words while
+  # the person is still talking, the way Win+H voice typing shows them.
+  "Foundation",
+  "Media_SpeechRecognition",
+  "Storage_Streams",
+  "Win32_Foundation",
+  # Full-potential computer use reaches outside the app: SendInput moves the
+  # real pointer and presses real keys, the token is read to know whether this
+  # process can reach elevated windows, and ShellExecuteW's runas verb is the
+  # one honest way to ask Windows for that. Gdi names the monitors the way the
+  # user does ("DELL U2412M"), and Dwm tells a really-open window from a
+  # cloaked ghost of one that has closed.
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_Security",
+  # Authorization turns SDDL into a security descriptor: Chrome's pipe lets this
+  # user in at medium integrity even while the app runs elevated (chrome.rs).
+  "Win32_Security_Authorization",
+  # UI Automation reads any window's buttons, menus and fields by name, so a
+  # click can be "press Save" instead of a screenshot plus coordinates. COM is
+  # what UI Automation runs on.
+  "Win32_System_Com",
+  # DataExchange carries COPYDATASTRUCT: the single-instance hand-over is a
+  # WM_COPYDATA the newcomer sends the copy that is already running.
+  "Win32_System_DataExchange",
+  # ToolHelp lists every process with its parent: a Bridge chat's dev server is
+  # found by walking up from the port's process to the chat's agent (bridge/servers.rs).
+  "Win32_System_Diagnostics_ToolHelp",
+  # JobObjects ends a headless capture browser, and everything it started, when
+  # the app exits mid-capture (tools.rs tie_to_app).
+  "Win32_System_JobObjects",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Threading",
+  "Win32_UI_Accessibility",
+  # HiDpi puts the computer-use threads in true screen pixels, so a point read
+  # off a screenshot is the pixel the pointer lands on, on every monitor.
+  "Win32_UI_HiDpi",
+  "Win32_UI_Input",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+# The same GTK the webview runs on: WebKitGTK passes a pasted picture to the
+# page as an empty paste, so the chat reads it from the clipboard through this.
+gtk = "0.18"
+# The webview itself, for preview screenshots (webview_shot.rs) and the
+# browser pane's page scripts (webview_js.rs); wry's own.
+webkit2gtk = "2.0"
+javascriptcore-rs = "1"
+# Full-potential computer use on X11 (desktop_x11.rs): XTest for the pointer
+# and keys, XInput 2 to hear the user's Escape, XFixes to hide the pointer.
+# The same xcb xcap already captures the screen with.
+xcb = { version = "1.7", features = ["xtest", "xinput", "xfixes"] }
+# Named controls (uia_linux.rs): the desktop's accessibility service, AT-SPI,
+# over D-Bus. The same libdbus binding the keyring already brings.
+dbus = "0.9"
+# Full computer control on Wayland (desktop_wayland.rs): the desktop's portals
+# over D-Bus. The same zbus xcap already brings; its typed replies suit the
+# portals' nested answers.
+zbus = "5"
+
+# On a Mac the keys live in the user's login keychain; without `apple-native`
+# keyring keeps them in memory only, and they vanish on restart.
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+# WKWebView's own snapshot, for preview screenshots (webview_shot.rs), and its
+# script call, for the browser pane (webview_js.rs); the same objc2 crates wry
+# already uses.
+block2 = "0.6"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSData", "NSDictionary", "NSError", "NSJSONSerialization", "NSString"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSBitmapImageRep", "NSImage", "NSImageRep", "NSResponder", "NSView"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "block2", "objc2-app-kit", "WKSnapshotConfiguration", "WKWebView"] }
+
+# killpg, to end a whole process group (a stopped command, a closed CLI
+# session): Linux's `kill` command silently skips `kill -KILL -<group>`.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = 2
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.dev.package.image]
+opt-level = 2
+[profile.dev.package.zune-jpeg]
+opt-level = 2
+[profile.dev.package.zune-core]
+opt-level = 2
+[profile.dev.package.png]
+opt-level = 2
+[profile.dev.package.flate2]
+opt-level = 2
+[profile.dev.package.fdeflate]
+opt-level = 2
+[profile.dev.package.xcap]
+opt-level = 2

@@ -1,0 +1,16 @@
+{
+  "name": "hormachuelos-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HORMACHUELOS in the terminal - same account, same models, same reply style.",
+  "type": "module",
+  "bin": {
+    "hormachuelos": "bin/hormachuelos.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync-catalog": "node scripts/sync-catalog.mjs"
+  }
+}

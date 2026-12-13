@@ -1,0 +1,390 @@
+/* A drawer along the bottom of the chat column. `order` keeps it last, since
+   the chats are appended to the column after it. */
+.term-panel {
+  order: 99;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  height: min(320px, 45vh);
+  min-height: 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.term-panel[hidden] {
+  display: none;
+}
+
+.term-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.term-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.term-tab,
+.term-new button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.term-tab:hover,
+.term-new button:hover {
+  background: var(--bg-bubble-user);
+  color: var(--text);
+}
+
+.term-tab.active {
+  background: var(--bg-bubble-user);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.term-tab.exited span:first-child {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.term-close {
+  padding: 0 2px;
+  border-radius: 4px;
+  opacity: 0.6;
+}
+
+.term-close:hover {
+  background: var(--border);
+  opacity: 1;
+}
+
+.term-new {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.term-new button {
+  color: var(--accent);
+}
+
+.term-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #0c0c0e;
+}
+
+.term-stage .empty-note {
+  padding: 16px;
+  color: #9a9aa5;
+}
+
+.term-host {
+  position: absolute;
+  inset: 0;
+  padding: 6px 0 0 8px;
+}
+
+.term-host[hidden] {
+  display: none;
+}
+
+/* The CLI panel sits beside the chat column in the main area (main.ts):
+   CLI mode shows it alone, Split shows both halves side by side. */
+.main-area > .term-panel {
+  order: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  border-top: 0;
+}
+
+.main-area.cli-mode > .chat-column {
+  display: none;
+}
+
+.main-area.split-mode > .chat-column {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.main-area.split-mode > .term-panel {
+  border-left: 1px solid var(--border);
+}
+
+/* A narrow window stacks the halves: the chat on top, the CLI under it. */
+@media (max-width: 900px) {
+  .main-area.split-mode {
+    flex-direction: column;
+  }
+
+  .main-area.split-mode > .term-panel {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+
+/* The Chat | CLI toggle in the top bar: two icons in one small box, and a pill
+   that slides with a little spring to the one in use (main.ts setViewMode). */
+.view-mode-switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  margin-left: 14px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg-sidebar);
+}
+
+/* The pill sits under the active button and slides 48px (a button + the gap). */
+.view-mode-pill {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 46px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--bg-bubble-user);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent), 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition: transform 0.35s cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+
+.view-mode-switch[data-mode="cli"] .view-mode-pill {
+  transform: translateX(48px);
+}
+
+.view-mode-switch[data-mode="split"] .view-mode-pill {
+  transform: translateX(96px);
+}
+
+.view-mode-switch[data-mode="devin"] .view-mode-pill {
+  transform: translateX(144px);
+}
+
+/* Each button is its own soft outlined tile, like the mockup; the pill lifts the active one. */
+.view-mode-switch button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+/* Devin mode's button, on a PC without the Devin CLI (main.ts). */
+.view-mode-switch button[hidden] {
+  display: none;
+}
+
+.view-mode-switch button:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+.view-mode-switch button.active {
+  border-color: transparent;
+}
+
+/* The mode's name beside the toggle (main.ts setViewMode). */
+.view-mode-label {
+  flex: none;
+  margin-left: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.view-mode-switch button:active {
+  transform: scale(0.9);
+}
+
+.view-mode-switch button.active {
+  color: var(--text);
+}
+
+.view-mode-switch button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-mode-pill,
+  .view-mode-switch button {
+    transition: none;
+  }
+}
+
+/* A narrow window has no room for the centred version under the switch. */
+@media (max-width: 1150px) {
+  .app-header .app-version {
+    display: none;
+  }
+}
+
+/* The loading cover a new CLI tab shows until the CLI draws its first screen. */
+.term-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 16px;
+  background: #0c0c0e;
+  /* The name sizes to this panel, not the window (cqw below). */
+  container-type: inline-size;
+  transition: opacity 0.35s ease;
+}
+
+.term-loader.done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.term-loader-name {
+  font-family: "Unbounded Variable", var(--font-ui);
+  font-size: clamp(16px, 7cqw, 40px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: linear-gradient(
+    110deg,
+    var(--accent-strong) 0%,
+    var(--accent) 38%,
+    color-mix(in srgb, var(--accent) 25%, #fff) 50%,
+    var(--accent) 62%,
+    var(--accent-strong) 100%
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 40%, transparent));
+  animation: term-loader-shine 1.6s ease-in-out infinite, term-loader-pulse 1.6s ease-in-out infinite;
+}
+
+.term-loader-line {
+  color: #9a9aa5;
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+/* Animated dots after "Starting CLI". */
+.term-loader-line::after {
+  content: "";
+  display: inline-block;
+  width: 1.5em;
+  text-align: left;
+  animation: term-loader-dots 1.2s steps(4, end) infinite;
+}
+
+.term-loader-bar {
+  position: relative;
+  width: min(220px, 50%);
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.term-loader-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: term-loader-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes term-loader-shine {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@keyframes term-loader-pulse {
+  50% { transform: scale(1.03); }
+}
+
+@keyframes term-loader-dots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75%, 100% { content: "..."; }
+}
+
+@keyframes term-loader-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-loader-name,
+  .term-loader-line::after,
+  .term-loader-bar::after {
+    animation: none;
+  }
+  .term-loader-line::after {
+    content: "...";
+  }
+}
+
+/* Continue in CLI: a small arrow beside the toggle, only in Chat mode once the
+   chat has messages (main.ts syncContinueInCli). It pops in when it appears. */
+.icon-btn.continue-in-cli {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  color: var(--text-muted);
+  animation: continue-pop 0.3s cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+
+.icon-btn.continue-in-cli:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.icon-btn.continue-in-cli[hidden] {
+  display: none;
+}
+
+@keyframes continue-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+

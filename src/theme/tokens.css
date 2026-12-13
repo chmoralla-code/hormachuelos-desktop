@@ -1,0 +1,173 @@
+:root {
+  color-scheme: light;
+  /* The software's text is the computer's own face (Segoe UI on Windows, San
+     Francisco on Mac): the System text style, the default since 25 Nov 2026.
+     The other styles (text-style.ts) swap this on <html>. */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Ubuntu, Cantarell, sans-serif;
+  --font-code: "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", Menlo, Monaco, "DejaVu Sans Mono", "Liberation Mono", "Ubuntu Mono", monospace;
+
+  --bg: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-sidebar: #f6f6f8;
+  --bg-sidebar-hover: #e9e9ee;
+  --bg-composer: #ffffff;
+  --bg-bubble-user: #f0f0f3;
+  /* The word "swarm" in a sent /swarm message: dark violet. */
+  --swarm-word: #5b21b6;
+  --bg-tool: #f6f6f8;
+  --bg-code: #f3f4f7;
+  --bg-modal-overlay: rgba(16, 16, 22, 0.4);
+  --bg-modal: #ffffff;
+
+  --text: #191a1c;
+  /* Gray text on white: dark enough to read at a glance (about 7.5:1 on white). */
+  --text-muted: #50515a;
+  --text-sidebar: #212227;
+  --text-sidebar-muted: #5c5d66;
+
+  --accent: #0f9d76;
+  --accent-strong: #0b8060;
+  --accent-soft: rgba(15, 157, 118, 0.1);
+  /* Text and icons on an accent fill. A theme colour too pale for white sets
+     it to near-black (theme-color.ts). */
+  --on-accent: #ffffff;
+  --danger: #cf3f3f;
+  --send: #6a6b73;
+  --send-strong: #565760;
+  --border: #e2e3e7;
+  --composer-border: color-mix(in srgb, var(--text) 16%, transparent);
+  --composer-glow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px color-mix(in srgb, var(--text) 4%, transparent),
+    0 0 16px rgba(25, 26, 28, 0.06), 0 8px 24px rgba(25, 26, 28, 0.05);
+  --composer-border-focus: color-mix(in srgb, var(--text) 34%, transparent);
+  --composer-glow-focus: inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 2px color-mix(in srgb, var(--text) 7%, transparent),
+    0 0 18px color-mix(in srgb, var(--text) 11%, transparent), 0 10px 28px rgba(25, 26, 28, 0.08);
+  --radius: 8px;
+  --radius-pill: 24px;
+  --shadow: 0 10px 34px rgba(16, 16, 22, 0.15);
+}
+
+/* Gray: the dark look on dark gray. Dark (below) is the same on pure black. */
+:root[data-theme="dark"],
+:root[data-theme="gray"] {
+  color-scheme: dark;
+  /* Dark violet would vanish on a dark bubble: a lighter violet reads. */
+  --swarm-word: #b79cff;
+
+  --bg: #131316;
+  --bg-elevated: #1a1a20;
+  --bg-sidebar: #17171b;
+  --bg-sidebar-hover: #26262e;
+  --bg-composer: #1c1c22;
+  --bg-bubble-user: #26262e;
+  --bg-tool: #1b1b21;
+  --bg-code: #0f0f13;
+  --bg-modal: #1a1a20;
+  /* Behind a dialog: a deeper dim on dark looks, or the window would melt into a black page. */
+  --bg-modal-overlay: rgba(0, 0, 0, 0.35);
+
+  --text: #ececf1;
+  --text-muted: #9a9aa5;
+  --text-sidebar: #e5e5ec;
+  --text-sidebar-muted: #82828d;
+
+  --accent: #14b98b;
+  --accent-strong: #0f9d76;
+  --accent-soft: rgba(20, 185, 139, 0.16);
+  --danger: #e26060;
+  --send: #5b5c66;
+  --send-strong: #6a6b75;
+  --border: #2b2b34;
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+}
+
+/* Gray: neutral near-black (no blue); each raised surface one step lighter
+   so it still reads. These were the Dark look's colours until 24 Nov 2026
+   (before that Gray was #191919). Since 10 Dec 2026 Gray wears what a black
+   theme colour gave it: surfaces one shade deeper and a neutral gray accent
+   instead of the app's green. */
+:root[data-theme="gray"] {
+  --bg: #0e0e0e;
+  --bg-elevated: #161616;
+  --bg-sidebar: #0e0e0e;
+  --bg-sidebar-hover: #191919;
+  --bg-composer: #1b1b1b;
+  --bg-bubble-user: #191919;
+  --bg-tool: #161616;
+  --bg-code: #0a0a0a;
+  --bg-modal: #161616;
+
+  --text: #ececec;
+  --text-muted: #9b9b9b;
+  --text-sidebar: #e6e6e6;
+  --text-sidebar-muted: #8a8a8a;
+
+  --accent: #646464;
+  --accent-strong: #545454;
+  --accent-soft: rgba(100, 100, 100, 0.16);
+  --on-accent: #ffffff;
+  --send: #5a5a5a;
+  --send-strong: #6a6a6a;
+  --border: #232323;
+  --composer-border: rgba(255, 255, 255, 0.18);
+  --composer-glow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 0 14px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.4);
+  --composer-border-focus: rgba(255, 255, 255, 0.46);
+  --composer-glow-focus: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 0 16px rgba(255, 255, 255, 0.12), 0 0 30px rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.7);
+}
+
+/* Dark: pure black page and sidebar (#000000, again since 24 Nov 2026);
+   cards, bubble and message box sit a step above so they still read. */
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --bg-elevated: #0e0e0e;
+  --bg-sidebar: #000000;
+  --bg-sidebar-hover: #161616;
+  --bg-composer: #141414;
+  --bg-bubble-user: #141414;
+  --bg-tool: #0e0e0e;
+  --bg-code: #0a0a0a;
+  --bg-modal: #0e0e0e;
+
+  --text: #ececec;
+  --text-muted: #9b9b9b;
+  --text-sidebar: #e6e6e6;
+  --text-sidebar-muted: #8a8a8a;
+
+  --send: #5a5a5a;
+  --send-strong: #6a6a6a;
+  --border: #1f1f1f;
+  --composer-border: rgba(255, 255, 255, 0.22);
+  --composer-glow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 0 14px rgba(255, 255, 255, 0.07), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --composer-border-focus: rgba(255, 255, 255, 0.52);
+  --composer-glow-focus: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 16px rgba(255, 255, 255, 0.14), 0 0 32px rgba(255, 255, 255, 0.06), 0 10px 28px rgba(0, 0, 0, 0.5);
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.8);
+}
+
+/* Custom theme color picked: tint the composer glow smoothly across light, gray, and dark modes. */
+:root[data-custom-color="1"] {
+  --composer-border: color-mix(in srgb, var(--accent) 28%, var(--border));
+  --composer-glow: inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent),
+    0 0 16px color-mix(in srgb, var(--accent) 11%, transparent), 0 8px 24px rgba(16, 16, 22, 0.05);
+  --composer-border-focus: color-mix(in srgb, var(--accent) 62%, var(--border));
+  --composer-glow-focus: inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 2px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 0 20px color-mix(in srgb, var(--accent) 18%, transparent), 0 10px 28px rgba(16, 16, 22, 0.08);
+}
+
+:root[data-custom-color="1"]:is([data-theme="dark"], [data-theme="gray"]) {
+  --composer-border: color-mix(in srgb, var(--accent) 36%, rgba(255, 255, 255, 0.14));
+  --composer-glow: inset 0 1px 0 color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.06)),
+    0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent),
+    0 0 16px color-mix(in srgb, var(--accent) 12%, transparent), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --composer-border-focus: color-mix(in srgb, var(--accent) 70%, rgba(255, 255, 255, 0.35));
+  --composer-glow-focus: inset 0 1px 0 color-mix(in srgb, var(--accent) 20%, rgba(255, 255, 255, 0.1)),
+    0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent) 20%, transparent),
+    0 0 34px color-mix(in srgb, var(--accent) 9%, transparent), 0 10px 28px rgba(0, 0, 0, 0.5);
+}

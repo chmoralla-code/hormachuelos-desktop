@@ -1,0 +1,10 @@
+{
+  "name": "chuelo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chuelo - the HORMACHUELOS terminal agent",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

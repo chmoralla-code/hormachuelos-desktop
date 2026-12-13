@@ -1,0 +1,75 @@
+// The Android phone remote: a thin shell around the live phone app at
+// hormachuelos.com/app, so a website deploy updates every installed copy at
+// once. The shell itself updates through the feed at
+// hormachuelos.com/downloads/android/latest.json (see scripts/phone-release.mjs).
+//
+// Gradle properties (all optional):
+//   -PversionCode=N -PversionName=X   set by the release script from the feed
+//   -PappUrl=...                      the page the shell opens (tests use the stage)
+//   -PupdatePrefix=...                where update APKs may be downloaded from
+//   -PkeyDir=...                      folder holding keystore.properties + the key
+
+plugins {
+    id 'com.android.application'
+}
+
+def appUrl = project.findProperty('appUrl') ?: 'https://hormachuelos.com/app/'
+def updatePrefix = project.findProperty('updatePrefix') ?: 'https://hormachuelos.com/downloads/android/'
+def keyDir = file(project.findProperty('keyDir') ?: "${rootDir}/../.keys/android")
+def keyProps = new Properties()
+def keyFile = new File(keyDir, 'keystore.properties')
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
+android {
+    namespace 'com.hormachuelos.remote'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.hormachuelos.remote'
+        minSdk 26
+        // 34 keeps the classic status bar; 35 would force edge-to-edge drawing.
+        targetSdk 34
+        versionCode((project.findProperty('versionCode') ?: '1') as int)
+        versionName(project.findProperty('versionName') ?: '1.0.0')
+        buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+        buildConfigField 'String', 'UPDATE_PREFIX', "\"${updatePrefix}\""
+        manifestPlaceholders = [cleartext: 'false']
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            if (keyProps.storeFile) {
+                storeFile new File(keyDir, keyProps.storeFile)
+                storePassword keyProps.storePassword
+                keyAlias keyProps.keyAlias
+                keyPassword keyProps.keyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyProps.storeFile) signingConfig signingConfigs.release
+        }
+        debug {
+            // Side by side with the real app, and allowed to open the local stage.
+            applicationIdSuffix '.dev'
+            versionNameSuffix '-dev'
+            manifestPlaceholders = [cleartext: 'true']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+}

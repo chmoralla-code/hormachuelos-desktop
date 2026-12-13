@@ -1,0 +1,184 @@
+/* The cover page (cover.ts). Always the paper look, in light and dark themes
+   alike: the cover is the brand, not a theme surface. It sits under the
+   modals (z 50) so the sign-in dialog opens on top of it. */
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #1c1410;
+  background-color: #fbf7f0;
+  /* cold-press paper: a faint fractal grain, warm */
+  background-image:
+    radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .22  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  font-family: "Libre Caslon Text", "Book Antiqua", Georgia, serif;
+  opacity: 1;
+  transition: opacity var(--cover-fade, 400ms) ease;
+}
+
+.cover.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The leaves: one canvas over the whole window, painted into the mark's box. */
+.cover-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cover-stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px;
+}
+
+/* The box the leaves fill; empty itself - the canvas paints into it. */
+.cover-mark {
+  height: clamp(200px, 46vh, 560px);
+  aspect-ratio: 800 / 860;
+  margin-bottom: clamp(16px, 4vh, 48px);
+}
+
+.cover-name {
+  font-size: clamp(26px, 4.4vh, 54px);
+  letter-spacing: 0.14em;
+  line-height: 1;
+  padding-left: 0.14em; /* the tracking after the last letter, so it centres */
+  animation: cover-rise 700ms 200ms ease backwards;
+}
+
+/* The name heaped from leaves (leafWordInto, styled in app.css). */
+.cover-name.is-leaves {
+  padding-left: 0;
+}
+
+.cover-reflection.is-leaves {
+  margin-top: 0;
+}
+
+/* The name's reflection: flipped, faded, a little soft. */
+.cover-reflection {
+  transform: scaleY(-1);
+  margin-top: 4px;
+  opacity: 0.22;
+  filter: blur(1px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 70%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 70%);
+  animation: cover-fade-in 700ms 300ms ease backwards;
+  user-select: none;
+}
+
+/* Log in / Register / Not now. The splash keeps their room, so the H does
+   not jump when a splash turns into the gate. */
+.cover-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(14px, 3.4vh, 40px);
+  transition: opacity 300ms ease;
+}
+
+.cover.is-splash .cover-actions,
+.cover.is-welcoming .cover-actions {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.cover.is-gate .cover-actions {
+  animation: cover-rise 600ms 450ms ease backwards;
+}
+
+.cover-buttons {
+  display: flex;
+  gap: 22px;
+}
+
+.cover-btn {
+  min-width: clamp(140px, 17vh, 200px);
+  padding: 0.62em 1.6em;
+  border-radius: 999px;
+  font: inherit;
+  font-size: clamp(16px, 2.3vh, 22px);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.cover-login {
+  border: none;
+  color: #fffaf2;
+  background: linear-gradient(120deg, #f9a23c, #ee6a1c 55%, #c8431a);
+  box-shadow: 0 10px 24px rgba(150, 60, 10, 0.32);
+}
+
+.cover-login:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(150, 60, 10, 0.4);
+}
+
+.cover-register {
+  color: #3a1e0e;
+  background: transparent;
+  border: 2px solid rgba(58, 30, 14, 0.82);
+  /* a second, fainter line a hair off the first: the hand-drawn outline */
+  box-shadow: 1px 1px 0 0 rgba(58, 30, 14, 0.28);
+}
+
+.cover-register:hover {
+  background: rgba(238, 106, 28, 0.08);
+}
+
+.cover-btn:focus-visible,
+.cover-later:focus-visible {
+  outline: 2px solid #ee6a1c;
+  outline-offset: 3px;
+}
+
+.cover-later {
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: rgba(58, 30, 14, 0.6);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.cover-later:hover {
+  color: #3a1e0e;
+}
+
+@keyframes cover-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cover-fade-in {
+  from { opacity: 0; }
+}
+
+/* The reflection's own transform must survive the rise. */
+.cover-reflection {
+  animation-name: cover-fade-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-name,
+  .cover.is-gate .cover-actions {
+    animation: cover-fade-in 300ms ease backwards;
+  }
+}

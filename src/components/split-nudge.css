@@ -1,0 +1,254 @@
+/* The split nudge sits just above the composer, inside the chat column. It is
+   calm - one line and two small buttons - and slides up so it is noticed
+   without jumping in front of the reader. */
+.split-nudge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 8px;
+  max-width: var(--chat-width, 760px);
+  width: calc(100% - 48px);
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated, var(--bg-code));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  animation: split-nudge-in 0.18s ease;
+}
+
+@keyframes split-nudge-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.split-nudge-text {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text, inherit);
+}
+
+.split-nudge-buttons {
+  display: inline-flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.split-nudge-btn {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px 14px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text, inherit);
+}
+
+.split-nudge-btn:hover {
+  background: var(--bg-code);
+}
+
+.split-nudge-btn.primary {
+  border-color: transparent;
+  background: var(--accent, #6b5cff);
+  /* The theme's text-on-accent colour: a white or light accent gets dark text. */
+  color: var(--on-accent, #fff);
+}
+
+.split-nudge-btn.primary:hover {
+  filter: brightness(1.05);
+  background: var(--accent, #6b5cff);
+}
+
+/* Split view: up to four sessions tiled in one window. Each drop splits one
+   pane in two, so the panes are placed by position (main.ts placeSplit) in a
+   slightly darker column, each a framed window with its own slim head. The
+   focused one (the pickers' and the sidebar's) wears the accent frame. */
+.chat-column.is-split {
+  background: var(--bg-code, var(--bg));
+  container-type: inline-size;
+}
+
+.split-pane {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid var(--border-strong, var(--border));
+  border-radius: 10px;
+  background: var(--bg);
+  transition: border-color 0.12s ease;
+}
+
+.split-pane.focused {
+  border-color: color-mix(in srgb, var(--accent, #6b5cff) 70%, var(--border));
+}
+
+.split-pane-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated, var(--bg-code));
+}
+
+/* Two lines: the project as a small label, then the session's title on the full width. */
+.split-pane-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.split-pane-project {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1px 8px 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent, #6b5cff) 13%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.45;
+  text-transform: uppercase;
+  color: var(--accent, #6b5cff);
+}
+
+.split-pane-project > svg {
+  flex-shrink: 0;
+}
+
+.split-pane-project > span,
+.split-pane-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.split-pane-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-muted, inherit);
+}
+
+.split-pane.focused .split-pane-title {
+  color: var(--text, inherit);
+}
+
+.split-pane-close {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted, inherit);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.split-pane-close:hover {
+  background: var(--bg-code);
+  color: var(--text, inherit);
+}
+
+/* Each pane holds a full chat; it must fill the pane's height. */
+.split-pane > .chat {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The resize bar sits in the gap between two parts; its line shows on hover
+   and while it is dragged. */
+.split-bar {
+  position: absolute;
+  z-index: 5;
+  touch-action: none;
+}
+
+.split-bar[data-axis="row"] {
+  cursor: col-resize;
+}
+
+.split-bar[data-axis="col"] {
+  cursor: row-resize;
+}
+
+.split-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.12s ease;
+}
+
+.split-bar[data-axis="row"]::after {
+  width: 3px;
+}
+
+.split-bar[data-axis="col"]::after {
+  height: 3px;
+}
+
+.split-bar:hover::after,
+.split-bar.dragging::after {
+  background: var(--accent, #6b5cff);
+}
+
+/* While a bar is dragged nothing else selects text, and the cursor holds. */
+body.split-resizing {
+  user-select: none;
+}
+
+body.split-resizing[data-split-axis="row"] * {
+  cursor: col-resize !important;
+}
+
+body.split-resizing[data-split-axis="col"] * {
+  cursor: row-resize !important;
+}
+
+/* A session dragged over the chat: the half of the pane it would take lights up. */
+.split-drop-preview {
+  position: absolute;
+  z-index: 20;
+  border: 2px solid var(--accent, #6b5cff);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent, #6b5cff) 16%, transparent);
+  pointer-events: none;
+  transition: left 0.08s ease, top 0.08s ease, width 0.08s ease, height 0.08s ease;
+}
+
+/* Too narrow for the layout: only the focused pane shows, full size, and
+   Alt+Up / Alt+Down (or the sidebar) brings the others in. */
+@container (max-width: 640px) {
+  .split-pane:not(.focused),
+  .split-bar {
+    display: none;
+  }
+
+  .split-pane.focused {
+    inset: 4px !important;
+    width: auto !important;
+    height: auto !important;
+  }
+}

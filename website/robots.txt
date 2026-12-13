@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hormachuelos.com/sitemap.xml

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Sign up — HORMACHUELOS</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="auth.css?v=23c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <link rel="stylesheet" href="refer-news.css?v=2c" />
+    <script src="config.js?v=76"></script>
+  <!-- Hidden 2026-10-19: popup announcements are off. Uncomment to show again. <script src="refer-news.js?v=1" data-only-invited defer></script> -->
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <header class="nav nav-simple">
+      <a class="brand" href="index.html">
+        <span class="brand-name">Hormachuelos</span>
+      </a>
+      <a class="nav-back nav-cta" href="index.html">Back to site</a>
+    </header>
+
+    <main class="auth-main">
+      <section class="card auth-card">
+        <div id="gate">
+          <h1>Create your account.</h1>
+          <p class="auth-sub">One account for downloads, plans and updates.</p>
+
+          <!-- Shown instead of the form when the app sent a visitor who is
+               already signed in: approve as that account, or make a new one. -->
+          <div id="signed-in" hidden>
+            <p class="auth-sub">
+              This browser is already signed in as <strong class="account-email" id="signed-in-email" style="white-space: nowrap"></strong>.
+            </p>
+            <div class="account-row">
+              <a class="buy" id="continue-as" href="#">Approve this PC as this account</a>
+              <button class="buy btn-quiet" id="use-new" type="button">Create a new account instead</button>
+            </div>
+          </div>
+
+          <form id="auth-form">
+            <div class="field">
+              <label for="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+                autofocus
+              />
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="field-pass">
+                <input
+                  id="password"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="Choose a password"
+                  minlength="6"
+                  required
+                />
+                <button class="eye" type="button" data-eye="password" aria-label="Show password" aria-pressed="false">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                  <svg class="eye-crossed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20 20 4"/></svg>
+                </button>
+              </div>
+              <p class="hint">At least 6 characters.</p>
+            </div>
+            <div class="field">
+              <label for="password2">Confirm password</label>
+              <div class="field-pass">
+                <input
+                  id="password2"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="Type it again"
+                  minlength="6"
+                  required
+                />
+                <button class="eye" type="button" data-eye="password2" aria-label="Show password" aria-pressed="false">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                  <svg class="eye-crossed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20 20 4"/></svg>
+                </button>
+              </div>
+            </div>
+            <button class="buy" id="submit" type="submit">Create account</button>
+            <p class="auth-msg" id="msg" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="oauth">
+            <p class="oauth-or"><span>or</span></p>
+            <button class="oauth-btn" type="button" data-oauth="google">
+              <svg class="oauth-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
+              Continue with Google
+            </button>
+            <button class="oauth-btn" type="button" data-oauth="github">
+              <svg class="oauth-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#181717" d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58l-.01-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.92.43.37.82 1.1.82 2.22l-.01 3.29c0 .32.21.7.82.58A12.01 12.01 0 0 0 24 12.5C24 5.87 18.63.5 12 .5Z"/></svg>
+              Continue with GitHub
+            </button>
+            <p class="auth-msg" id="oauth-msg" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div id="done" hidden>
+          <h1>Check your inbox.</h1>
+          <p class="auth-sub">
+            We sent a confirmation link to <strong class="account-email" id="sent-email"></strong>.
+            Click the link to confirm your address - <span id="done-next">you'll land on a welcome page, ready to pick a plan</span>. It can
+            take a minute to arrive; if you don't see it, check the spam folder.
+          </p>
+          <div class="account-row">
+            <a class="buy" href="login.html" id="goto-login">Go to log in</a>
+            <button class="buy btn-quiet" id="resend" type="button">Send the email again</button>
+          </div>
+          <p class="auth-msg" id="resend-msg" role="status" aria-live="polite"></p>
+        </div>
+
+        <p class="auth-alt">Already have an account? <a href="login.html">Log in</a></p>
+      </section>
+    </main>
+
+    <script type="module">
+      import {
+        flash,
+        friendlyAuthError,
+        liveSession,
+        accountRedirectUrl,
+        signInWithProvider,
+        supabase,
+        wirePasswordToggles,
+      } from "./auth.js?v=7";
+
+      wirePasswordToggles();
+
+      const gate = document.getElementById("gate");
+      const done = document.getElementById("done");
+      const form = document.getElementById("auth-form");
+      const msg = document.getElementById("msg");
+      const submit = document.getElementById("submit");
+      const resend = document.getElementById("resend");
+      const resendMsg = document.getElementById("resend-msg");
+      let pendingEmail = "";
+
+      // Came for the free month? Then sign-up, the confirmation email and the
+      // "log in instead" link all lead back to the claim card.
+      const wantsTrial = new URLSearchParams(location.search).get("trial") === "1";
+      // The app sent this visitor here to authorize a PC, and they had no
+      // account yet: the code rides along so the authorize page has it back.
+      const authCode = new URLSearchParams(location.search).get("code") || "";
+      const wantsAuthorize =
+        new URLSearchParams(location.search).get("next") === "authorize" && authCode !== "";
+      const authorizeUrl = "authorize.html?code=" + encodeURIComponent(authCode);
+      // Arrived from the payment page? A fresh sign-up lands straight back on it,
+      // with the chosen plan still carried in the URL.
+      // Any tier id the dashboard could have made; the pay page itself checks
+      // that it is on sale.
+      const wantedPlan = /^[a-z][a-z0-9_-]{1,23}$/.test(
+        new URLSearchParams(location.search).get("plan") || "",
+      )
+        ? new URLSearchParams(location.search).get("plan")
+        : "";
+      const payUrl = wantedPlan ? "pay.html?plan=" + encodeURIComponent(wantedPlan) : "";
+      const landing = wantsAuthorize
+        ? authorizeUrl
+        : payUrl
+          ? payUrl
+          : wantsTrial
+            ? "account.html?trial=1"
+            : "account.html";
+      // account.html is the address the confirmation email is allowed to
+      // return to, so the link keeps pointing there. A fresh confirmation is
+      // then forwarded to the welcome screen, where the free month is handed
+      // over. Signing up with confirmation off skips the inbox entirely and
+      // goes straight there.
+      const welcome = wantsAuthorize
+        ? authorizeUrl
+        : payUrl
+          ? payUrl
+          : wantsTrial
+            ? "welcome.html?trial=1"
+            : "welcome.html";
+      const redirectTo = accountRedirectUrl(wantsTrial, wantsAuthorize ? authCode : "");
+      if (wantsAuthorize) {
+        const back = "login.html?next=authorize&code=" + encodeURIComponent(authCode);
+        const alt = document.querySelector(".auth-alt a");
+        if (alt) alt.href = back;
+        const gotoLogin = document.getElementById("goto-login");
+        if (gotoLogin) gotoLogin.href = back;
+        const field = document.querySelector(".auth-sub");
+        if (field) field.textContent = "One account, and the app can be authorized right after.";
+        const next = document.getElementById("done-next");
+        if (next) next.textContent = "you'll land on your welcome page, then come straight back to approve this PC";
+      } else if (wantedPlan) {
+        const back = "login.html?plan=" + encodeURIComponent(wantedPlan);
+        const alt = document.querySelector(".auth-alt a");
+        if (alt) alt.href = back;
+        const gotoLogin = document.getElementById("goto-login");
+        if (gotoLogin) gotoLogin.href = back;
+        const field = document.querySelector(".auth-sub");
+        if (field) field.textContent = "One account, and your plan is ready to pay for.";
+      } else if (wantsTrial) {
+        const alt = document.querySelector(".auth-alt a");
+        if (alt) alt.href = "login.html?trial=1";
+        const gotoLogin = document.getElementById("goto-login");
+        if (gotoLogin) gotoLogin.href = "login.html?trial=1";
+        const field = document.querySelector(".auth-sub");
+      }
+
+      // Google and GitHub land on the same account the form would have made. An
+      // account that already exists is signed in rather than refused, so this
+      // goes to the plain landing: only Supabase knows which of the two it was,
+      // and "welcome" would be wrong for a returning visitor.
+      // Both are always offered; one this project has not switched on says so
+      // when it is pressed.
+      const oauthMsg = document.getElementById("oauth-msg");
+      const oauthButtons = [...document.querySelectorAll("[data-oauth]")];
+      for (const button of oauthButtons) {
+        button.addEventListener("click", async () => {
+          const provider = button.dataset.oauth;
+          const name = provider === "google" ? "Google" : "GitHub";
+          oauthMsg.textContent = "";
+          oauthMsg.className = "auth-msg";
+          const label = button.innerHTML;
+          for (const other of oauthButtons) other.disabled = true;
+          button.textContent = `Taking you to ${name}…`;
+
+          const error = await signInWithProvider(
+            provider,
+            new URL(landing, location.href).href,
+          );
+          // A null error means the helper already sent the browser on its way.
+          if (!error) return;
+
+          button.innerHTML = label;
+          for (const other of oauthButtons) other.disabled = false;
+          oauthMsg.textContent = friendlyAuthError(error);
+          oauthMsg.className = "auth-msg bad";
+        });
+      }
+
+      // A session the server still honours (a dead one is cleared, and the form
+      // shows). Sent by the app to register, a signed-in visitor chooses: the
+      // app's Register must not quietly approve the PC for whoever happens to
+      // be signed in here, and making a new account must stay possible.
+      const session = await liveSession();
+      if (session && wantsAuthorize) {
+        const choice = document.getElementById("signed-in");
+        const formParts = [form, document.querySelector(".oauth"), document.querySelector(".auth-alt")];
+        document.getElementById("signed-in-email").textContent = session.user.email || "your account";
+        const sub = document.querySelector("#gate > .auth-sub");
+        const subText = sub ? sub.textContent : "";
+        if (sub) sub.textContent = "Approve the app with the account you're signed in with, or make a new one.";
+        document.getElementById("continue-as").href = authorizeUrl;
+        choice.hidden = false;
+        for (const part of formParts) if (part) part.hidden = true;
+        document.getElementById("use-new").addEventListener("click", async () => {
+          // This browser only: the account's other sessions are left alone.
+          await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+          choice.hidden = true;
+          if (sub) sub.textContent = subText;
+          for (const part of formParts) if (part) part.hidden = false;
+          document.getElementById("email").focus();
+        });
+      } else if (session) {
+        location.replace(landing);
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        msg.textContent = "";
+        msg.className = "auth-msg";
+        submit.disabled = true;
+        submit.textContent = "Creating account…";
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("password2").value;
+
+        if (password !== confirm) {
+          msg.textContent = "Those passwords do not match - please type them again.";
+          msg.className = "auth-msg bad";
+          submit.disabled = false;
+          submit.textContent = "Create account";
+          document.getElementById("password2").focus();
+          return;
+        }
+
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: redirectTo },
+        });
+
+        if (error) {
+          msg.textContent = friendlyAuthError(error);
+          msg.className = "auth-msg bad";
+          submit.disabled = false;
+          submit.textContent = "Create account";
+          return;
+        }
+
+        if (data.session) {
+          // A session only comes back with confirmation off, so the account is live.
+          flash("Account created successfully");
+          location.href = welcome;
+          return;
+        }
+
+        // An email that already has an account (often made with "Continue with
+        // Google") comes back as a quiet success with no sign-in identities:
+        // Supabase sends no email, so "check your inbox" would be a dead end
+        // and "send again" could never work. Say so, and point to the way in.
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          msg.innerHTML = "";
+          msg.append(
+            "That email already has an account - it may have been made with Google. Use ",
+            Object.assign(document.createElement("strong"), { textContent: "Continue with Google" }),
+            " above, or ",
+            Object.assign(document.createElement("a"), { href: "login.html", textContent: "log in" }),
+            " (",
+            Object.assign(document.createElement("a"), { href: "forgot.html", textContent: "forgot your password?" }),
+            ")."
+          );
+          msg.className = "auth-msg bad";
+          submit.disabled = false;
+          submit.textContent = "Create account";
+          return;
+        }
+
+        // Remember, in this browser, that a fresh account is on the way. The
+        // confirmation link returns to the account page, and this flag is how
+        // that page knows to hand the new account to the welcome screen.
+        try {
+          window.localStorage.setItem("horma-fresh-signup", "1");
+        } catch (err) {
+          /* Private mode: the fragment check on the account page covers this. */
+        }
+
+        pendingEmail = email;
+        document.getElementById("sent-email").textContent = email;
+        gate.hidden = true;
+        done.hidden = false;
+      });
+
+      resend.addEventListener("click", async () => {
+        if (!pendingEmail) return;
+        resend.disabled = true;
+        resend.textContent = "Sending…";
+        resendMsg.textContent = "";
+        resendMsg.className = "auth-msg";
+
+        const { error } = await supabase.auth.resend({
+          type: "signup",
+          email: pendingEmail,
+          options: { emailRedirectTo: redirectTo },
+        });
+
+        resend.disabled = false;
+        resend.textContent = "Send the email again";
+        if (error) {
+          resendMsg.textContent = friendlyAuthError(error);
+          resendMsg.className = "auth-msg bad";
+        } else {
+          resendMsg.textContent = "Sent again - it can take a minute to arrive.";
+          resendMsg.className = "auth-msg good";
+        }
+      });
+    </script>
+    <script src="fx.js?v=3" defer></script>
+  </body>
+</html>

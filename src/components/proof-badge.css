@@ -1,0 +1,101 @@
+/* The proof badge under a finished reply (proof-badge.ts). Always visible:
+   green when every check the app ran passed, red when one still fails, grey
+   when nothing could be checked. */
+.proof {
+  margin-top: 10px;
+}
+
+.proof-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.proof-ad {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.proof-ad:hover {
+  background: var(--bg-tool);
+  color: var(--accent);
+}
+
+.proof-verified .proof-badge {
+  color: #1f8a4c;
+  background: color-mix(in srgb, #2f9e5b 12%, var(--bg));
+  border-color: color-mix(in srgb, #2f9e5b 35%, var(--bg));
+}
+
+.proof-failed .proof-badge {
+  color: #c2412d;
+  background: color-mix(in srgb, #d9482f 11%, var(--bg));
+  border-color: color-mix(in srgb, #d9482f 35%, var(--bg));
+}
+
+.proof-unchecked .proof-badge {
+  color: var(--text-muted);
+  background: var(--bg-tool);
+  border-color: var(--border);
+}
+
+:root:is([data-theme="dark"], [data-theme="gray"]) .proof-verified .proof-badge {
+  color: #5fd08f;
+}
+
+:root:is([data-theme="dark"], [data-theme="gray"]) .proof-failed .proof-badge {
+  color: #f08a76;
+}
+
+.proof-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-tool);
+  font-size: 12.5px;
+}
+
+.proof-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 0;
+}
+
+.proof-pass {
+  color: var(--text);
+}
+
+.proof-pass svg {
+  color: #2f9e5b;
+}
+
+.proof-fail {
+  color: var(--text);
+}
+
+.proof-fail svg {
+  color: #d9482f;
+}
+
+.proof-none {
+  color: var(--text-muted);
+}

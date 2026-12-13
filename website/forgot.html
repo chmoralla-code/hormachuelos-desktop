@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Reset your password — HORMACHUELOS</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="auth.css?v=23c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <style>
+      /* "Email sent": a green note above the button once a link went out. */
+      .sent-note {
+        display: grid;
+        gap: 3px;
+        margin: 0 0 14px;
+        padding: 12px 14px;
+        border: 1px solid rgba(77, 106, 42, 0.55);
+        border-radius: 14px;
+        background: rgba(77, 106, 42, 0.1);
+        color: #2f4a17;
+        font-size: 14.5px;
+        line-height: 1.45;
+      }
+      .sent-note strong { font-family: "Inter", sans-serif; font-size: 15px; }
+      .sent-note[hidden] { display: none; }
+      #submit:disabled { opacity: 0.75; cursor: default; }
+    </style>
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <header class="nav nav-simple">
+      <a class="brand" href="index.html">
+        <span class="brand-name">Hormachuelos</span>
+      </a>
+      <a class="nav-back nav-cta" href="login.html">Back to log in</a>
+    </header>
+
+    <main class="auth-main">
+      <section class="card auth-card">
+        <h1>Forgot your password?</h1>
+        <p class="auth-sub">
+          Type the email you signed up with and we'll send you a link to set a new one.
+        </p>
+
+        <form id="forgot-form">
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required autofocus />
+          </div>
+          <div class="sent-note" id="sent" role="status" aria-live="polite" hidden>
+            <strong>Email sent</strong>
+            <span id="sent-text">Check your inbox (and spam).</span>
+          </div>
+          <button class="buy" id="submit" type="submit">Send reset link</button>
+          <p class="auth-msg" id="msg" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="auth-alt">Remembered it? <a href="login.html">Log in</a></p>
+      </section>
+    </main>
+
+    <script type="module">
+      import { friendlyAuthError, supabase } from "./auth.js?v=7";
+
+      const form = document.getElementById("forgot-form");
+      const emailInput = document.getElementById("email");
+      const msg = document.getElementById("msg");
+      const submit = document.getElementById("submit");
+      const sent = document.getElementById("sent");
+      const sentText = document.getElementById("sent-text");
+
+      // Supabase lets one address ask for a new link once a minute.
+      const WAIT_SECONDS = 60;
+      const WAIT_KEY = "horma-reset-wait";
+      let timer = null;
+
+      // A typed address from the login page rides along, so it need not be
+      // typed twice.
+      const typed = new URLSearchParams(location.search).get("email");
+      if (typed) emailInput.value = typed;
+
+      /** When this browser may ask for another link, by address (kept across reloads). */
+      function readWaits() {
+        try {
+          return JSON.parse(localStorage.getItem(WAIT_KEY) || "{}");
+        } catch {
+          return {};
+        }
+      }
+      function saveWait(email, until) {
+        const waits = readWaits();
+        waits[email.toLowerCase()] = until;
+        try {
+          localStorage.setItem(WAIT_KEY, JSON.stringify(waits));
+        } catch {
+          // Private mode: the countdown still runs on this page.
+        }
+      }
+
+      /** Counts the button down to the next allowed send: "Send again in 0:42". */
+      function startCountdown(until) {
+        clearInterval(timer);
+        const tick = () => {
+          const left = Math.ceil((until - Date.now()) / 1000);
+          if (left <= 0) {
+            clearInterval(timer);
+            submit.disabled = false;
+            submit.textContent = sent.hidden ? "Send reset link" : "Send again";
+            return;
+          }
+          submit.disabled = true;
+          const minutes = Math.floor(left / 60);
+          const seconds = String(left % 60).padStart(2, "0");
+          submit.textContent = `Send again in ${minutes}:${seconds}`;
+        };
+        tick();
+        timer = setInterval(tick, 250);
+      }
+
+      /** A wait already running for the typed address (after a reload, say). */
+      function resumeWait() {
+        const until = readWaits()[emailInput.value.trim().toLowerCase()];
+        if (until && until > Date.now()) startCountdown(until);
+        else if (!timer || submit.disabled) {
+          clearInterval(timer);
+          submit.disabled = false;
+          submit.textContent = sent.hidden ? "Send reset link" : "Send again";
+        }
+      }
+      emailInput.addEventListener("input", resumeWait);
+      resumeWait();
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const email = emailInput.value.trim();
+        if (!email || submit.disabled) return;
+        submit.disabled = true;
+        submit.textContent = "Sending…";
+        msg.className = "auth-msg";
+        msg.textContent = "";
+
+        // The link comes back through the account page - the address this
+        // project already allows for its emails - which hands it straight to
+        // reset.html before anything else can use the token.
+        const redirectTo = new URL("account.html?reset=1", location.href).href;
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+
+        if (error) {
+          const text = error.message || "";
+          // "For security purposes, you can only request this after 42 seconds."
+          const seconds = Number(text.match(/after (\d+) seconds?/i)?.[1]);
+          if (Number.isFinite(seconds) && seconds > 0) {
+            const until = Date.now() + seconds * 1000;
+            saveWait(email, until);
+            msg.className = "auth-msg bad";
+            msg.textContent = "A link was sent to this email a moment ago. You can ask for another when the timer runs out.";
+            startCountdown(until);
+            return;
+          }
+          if (/email rate limit/i.test(text)) {
+            // The whole site's email allowance for the hour, not this address.
+            msg.className = "auth-msg bad";
+            msg.textContent =
+              "Our email service is busy - too many emails went out in the last hour. Please try again in a few minutes.";
+            startCountdown(Date.now() + WAIT_SECONDS * 1000);
+            return;
+          }
+          if (/rate|too many/i.test(text) || error.status === 429) {
+            msg.className = "auth-msg bad";
+            msg.textContent = friendlyAuthError(error);
+            startCountdown(Date.now() + WAIT_SECONDS * 1000);
+            return;
+          }
+          // Anything else is answered the same as a success below, so this
+          // page cannot be used to find out who is signed up.
+        }
+
+        const until = Date.now() + WAIT_SECONDS * 1000;
+        saveWait(email, until);
+        sent.hidden = false;
+        sentText.textContent = `If ${email} has an account, a reset link is on its way. Check your inbox and spam folder - the link works once, for about an hour.`;
+        startCountdown(until);
+      });
+    </script>
+    <script src="fx.js?v=3" defer></script>
+  </body>
+</html>

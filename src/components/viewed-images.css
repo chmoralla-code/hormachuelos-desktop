@@ -1,0 +1,29 @@
+/* Pictures the AI only looked at - video frame sheets, screenshots - share one
+   collapsed row ("Viewed 6 images"). Opened, they sit as a strip of small
+   thumbnails; a click still opens any of them full size. */
+.viewed-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.viewed-thumb {
+  flex: none;
+}
+
+.viewed-strip .chat-image {
+  max-width: 132px;
+  max-height: 84px;
+  border-radius: 8px;
+}
+
+.viewed-strip .image-status {
+  width: 96px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+}

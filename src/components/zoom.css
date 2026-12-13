@@ -1,0 +1,71 @@
+/* The conversation scales with the client's chosen zoom; the composer and the
+   rest of the window do not. */
+.transcript {
+  zoom: var(--chat-zoom, 1);
+}
+
+/* The zoom pill anchors to the chat column's corner. */
+.chat-column {
+  position: relative;
+}
+
+/* A small zoom readout in the bottom-right of the chat column. It stays hidden
+   and only flashes for a moment when the level changes (Ctrl + / - / 0, or
+   Ctrl and the wheel), so the reader sees the new percentage and nothing else
+   sits over the conversation. */
+.chat-zoom {
+  position: absolute;
+  right: 18px;
+  bottom: 96px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated, var(--bg-code));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  pointer-events: none;
+}
+
+.chat-zoom.show,
+.chat-zoom:focus-within {
+  opacity: 0.95;
+  pointer-events: auto;
+}
+
+.chat-zoom-btn,
+.chat-zoom-level {
+  border: none;
+  background: transparent;
+  color: var(--text, inherit);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+}
+
+.chat-zoom-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+
+.chat-zoom-btn:hover {
+  background: var(--bg-code);
+}
+
+.chat-zoom-level {
+  min-width: 42px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--text-muted, inherit);
+  text-align: center;
+}
+
+.chat-zoom-level:hover {
+  color: var(--text, inherit);
+}

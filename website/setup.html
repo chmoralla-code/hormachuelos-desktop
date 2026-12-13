@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Set up your tokens — HORMACHUELOS</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="auth.css?v=23c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <style>
+      /* The one-time setup after a payment: how the plan's tokens refill. */
+      .setup-card { max-width: 520px; }
+      /* Where the buyer is: plan and payment done, this is the last step. */
+      .setup-steps { display: flex; align-items: center; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none;
+        font: 600 12.5px/1 "Instrument Sans", system-ui, sans-serif; color: #a1a1aa; }
+      .setup-steps[hidden] { display: none; }
+      .setup-steps li { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+      .setup-steps li + li::before { content: ""; width: 22px; height: 1px; margin-right: 1px; background: #d4d4d8; }
+      .setup-steps .dot { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+        border: 1.5px solid #d4d4d8; font-size: 11px; }
+      .setup-steps .is-done { color: #3f3f46; }
+      .setup-steps .is-done .dot { border-color: #16a34a; background: #16a34a; color: #fff; }
+      .setup-steps .is-now { color: #18181b; }
+      .setup-steps .is-now .dot { border-color: #ea580c; color: #ea580c; }
+      /* The receipt line: the payment went through and the plan is on. */
+      .setup-paid { display: flex; gap: 12px; align-items: center; margin: 0 0 22px; padding: 12px 14px;
+        border: 1px solid #bbf7d0; border-radius: 12px; background: #f0fdf4; }
+      .setup-paid[hidden] { display: none; }
+      .setup-paid-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+        background: #16a34a; color: #fff; }
+      .setup-paid-icon svg { width: 15px; height: 15px; }
+      .setup-paid strong { display: block; font-size: 14.5px; color: #14532d; }
+      .setup-paid div span { display: block; font-size: 13.5px; color: #166534; }
+      .setup-options { display: grid; gap: 10px; margin: 20px 0 0; }
+      .setup-option {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 3px 12px;
+        align-items: start;
+        padding: 14px 16px;
+        border: 1.5px solid #e4e4e7;
+        border-radius: 12px;
+        background: #ffffff;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      }
+      .setup-option:hover { border-color: #a1a1aa; }
+      .setup-option input { margin: 3px 0 0; width: 17px; height: 17px; accent-color: #ea580c; }
+      .setup-option:has(input:checked) {
+        border-color: #ea580c;
+        background: #fffaf5;
+        box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+      }
+      .setup-option:has(input:focus-visible) { outline: 2px solid #ea580c; outline-offset: 2px; }
+      .setup-name { font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 600; font-size: 15.5px; color: #18181b; }
+      .setup-badge {
+        margin-left: 8px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: #ffedd5;
+        color: #c2410c;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        vertical-align: 1px;
+      }
+      .setup-amount { grid-column: 2; font-family: "Instrument Sans", system-ui, sans-serif; font-weight: 600; font-size: 15px;
+        color: #3f3f46; font-variant-numeric: tabular-nums; }
+      .setup-option:has(input:checked) .setup-amount { color: #c2410c; }
+      .setup-desc { grid-column: 2; margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; color: #71717a; }
+      .setup-section { margin: 22px 0 8px; font: 600 11.5px/1 "Instrument Sans", system-ui, sans-serif;
+        letter-spacing: 0.08em; text-transform: uppercase; color: #a1a1aa; }
+      .setup-pace { margin-top: 0; }
+      .setup-note { margin: 16px 0 0; font-size: 13px; line-height: 1.55; color: #71717a; }
+      .setup-actions { display: grid; gap: 6px; margin-top: 20px; }
+      .setup-actions .buy { width: 100%; text-align: center; border: 0; cursor: pointer; font: inherit; }
+      .setup-actions .setup-skip { justify-self: center; padding: 8px 10px; font-size: 14px; font-weight: 500; color: #71717a;
+        text-decoration: none; border-radius: 8px; }
+      .setup-actions .setup-skip:hover { color: #18181b; text-decoration: underline; }
+      .setup-done { margin: 12px 0 0; }
+      html[data-theme="dark"] .setup-option { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.12); }
+      html[data-theme="dark"] .setup-option:hover { border-color: rgba(255, 255, 255, 0.3); }
+      html[data-theme="dark"] .setup-option:has(input:checked) { background: rgba(249, 115, 22, 0.08); border-color: #f97316; }
+      html[data-theme="dark"] .setup-name { color: #f4f4f5; }
+      html[data-theme="dark"] .setup-amount { color: #d4d4d8; }
+      html[data-theme="dark"] .setup-option:has(input:checked) .setup-amount { color: #fb923c; }
+      html[data-theme="dark"] .setup-desc, html[data-theme="dark"] .setup-note,
+      html[data-theme="dark"] .setup-actions .setup-skip { color: #a1a1aa; }
+      html[data-theme="dark"] .setup-actions .setup-skip:hover { color: #f4f4f5; }
+      html[data-theme="dark"] .setup-badge { background: rgba(249, 115, 22, 0.16); color: #fb923c; }
+      html[data-theme="dark"] .setup-paid { background: rgba(22, 163, 74, 0.1); border-color: rgba(34, 197, 94, 0.3); }
+      html[data-theme="dark"] .setup-paid strong { color: #bbf7d0; }
+      html[data-theme="dark"] .setup-paid div span { color: #86efac; }
+      html[data-theme="dark"] .setup-steps .is-done, html[data-theme="dark"] .setup-steps .is-now { color: #e4e4e7; }
+      html[data-theme="dark"] .setup-steps li + li::before, html[data-theme="dark"] .setup-steps .dot { border-color: #52525b; }
+      html[data-theme="dark"] .setup-steps li + li::before { background: #52525b; }
+      /* Weekly is paused for now: still shown, crossed out, and not selectable. */
+      .setup-notice { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 2px; padding: 13px 16px;
+        border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb; color: #78350f; font-size: 0.95rem; line-height: 1.5; }
+      .setup-notice strong { color: #3f2a0b; }
+      .setup-notice-icon { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #c98a2e; color: #fff;
+        font: 800 15px/24px system-ui, sans-serif; text-align: center; }
+      .setup-option.is-off { position: relative; cursor: not-allowed; background: #f1ece2; border-style: solid; overflow: hidden; }
+      .setup-option.is-off:hover { background: #f1ece2; }
+      .setup-option.is-off > * { opacity: 0.45; }
+      .setup-option.is-off .setup-amount { text-decoration: line-through; text-decoration-thickness: 2px; }
+      .setup-option.is-off::before, .setup-option.is-off::after {
+        content: ""; position: absolute; left: 50%; top: 50%; width: 118%; height: 3px; background: rgba(160, 40, 30, 0.55);
+        border-radius: 2px; pointer-events: none; }
+      .setup-option.is-off::before { transform: translate(-50%, -50%) rotate(14deg); }
+      .setup-option.is-off::after { transform: translate(-50%, -50%) rotate(-14deg); }
+      .setup-notice[hidden], .setup-badge[hidden], .setup-paused-tag[hidden] { display: none !important; }
+      .setup-paused-tag { position: absolute; right: 14px; top: 12px; z-index: 1; opacity: 1 !important; padding: 3px 10px; border-radius: 999px;
+        background: #a0281e; color: #fff; font: 700 0.72rem/1.4 system-ui, sans-serif; letter-spacing: 0.08em; }
+    </style>
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+    <link rel="stylesheet" href="community.css?v=2" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <header class="nav nav-simple">
+      <a class="brand" href="index.html">
+        <span class="brand-name">Hormachuelos</span>
+      </a>
+      <a class="nav-back nav-cta" href="account.html">My account</a>
+    </header>
+
+    <main class="auth-main">
+      <section class="card auth-card setup-card">
+        <ol class="setup-steps" id="setup-steps" aria-label="Checkout progress" hidden>
+          <li class="is-done"><span class="dot" aria-hidden="true">&#10003;</span>Plan</li>
+          <li class="is-done"><span class="dot" aria-hidden="true">&#10003;</span>Payment</li>
+          <li class="is-now" aria-current="step"><span class="dot" aria-hidden="true">3</span>Setup</li>
+        </ol>
+        <div class="setup-paid" id="setup-paid" hidden>
+          <span class="setup-paid-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div>
+            <strong>Payment received</strong>
+            <span id="paid-plan">Your plan is active.</span>
+          </div>
+        </div>
+        <p class="welcome-tag" id="setup-tag">One-time setup</p>
+        <h1>How should your tokens refill?</h1>
+        <p class="auth-sub" id="setup-sub">Loading your plan…</p>
+
+        <form id="setup-form" hidden>
+          <p class="setup-notice" id="paused-note" role="note" hidden>
+            <span class="setup-notice-icon" aria-hidden="true">!</span>
+            <span>
+              <strong>Weekly refill is temporarily unavailable.</strong> Because of high demand, we have
+              paused the Weekly option for new plans to keep usage fair and service reliable for every
+              client. Your plan's full allowance is unchanged - it simply refills a share each day.
+              We'll bring Weekly back as soon as capacity allows.
+            </span>
+          </p>
+          <div class="setup-options" role="radiogroup" aria-label="How your tokens refill">
+            <label class="setup-option" id="opt-week">
+              <span class="setup-paused-tag" id="paused-tag" hidden>TEMPORARILY UNAVAILABLE</span>
+              <input type="radio" name="window" value="week" checked />
+              <span class="setup-name">Weekly<span class="setup-badge" id="rec-badge">RECOMMENDED</span></span>
+              <span class="setup-amount" id="amount-week">—</span>
+              <p class="setup-desc">
+                Use your week any way you like - all in one big day, or a little every day.
+                It resets to 0% every 7 days, counted from the day you pay.
+              </p>
+            </label>
+            <label class="setup-option">
+              <input type="radio" name="window" value="day" />
+              <span class="setup-name">Daily<span class="setup-badge" id="now-badge" hidden>AVAILABLE NOW</span></span>
+              <span class="setup-amount" id="amount-day">—</span>
+              <p class="setup-desc">
+                A fresh share every day, refilled at midnight (Philippine time). Best if you
+                work a little every day.
+              </p>
+            </label>
+          </div>
+
+          <p class="setup-section">Optional</p>
+          <label class="setup-option setup-pace" id="opt-pace">
+            <span class="setup-paused-tag" id="pace-tag" hidden>PAUSED</span>
+            <input type="checkbox" id="pace" />
+            <span class="setup-name">Pace me</span>
+            <span class="setup-amount" id="amount-five">—</span>
+            <p class="setup-desc" id="pace-desc">
+              A 5-hour limit on top, so one long session can't use everything at once.
+              Leave it off to work as long as you like.
+            </p>
+          </label>
+
+          <p class="setup-note" id="setup-note">
+            You choose once per payment. Your next renewal or upgrade lets you choose again - or
+            message us any time and we'll change it for you.
+          </p>
+
+          <div class="setup-actions">
+            <button class="buy" type="submit" id="save">Save and continue</button>
+            <a class="setup-skip" href="account.html">Skip for now and keep my current setting</a>
+          </div>
+        </form>
+
+        <p class="auth-msg" id="msg" role="status" aria-live="polite"></p>
+        <div class="account-row setup-done" id="done" hidden>
+          <a class="buy" href="account.html">Go to my account</a>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { supabase } from "./auth.js?v=7";
+
+      const sub = document.getElementById("setup-sub");
+      const tag = document.getElementById("setup-tag");
+      const form = document.getElementById("setup-form");
+      const msg = document.getElementById("msg");
+      const done = document.getElementById("done");
+      const save = document.getElementById("save");
+
+      /** 560000000 -> "560M tokens". */
+      const tokens = (n) => {
+        const value = Number(n) || 0;
+        if (value >= 1e9) return `${(value / 1e9).toFixed(value % 1e9 ? 1 : 0)}B tokens`;
+        if (value >= 1e6) return `${Math.round(value / 1e6)}M tokens`;
+        return `${value.toLocaleString()} tokens`;
+      };
+
+      const { data: session } = await supabase.auth.getSession();
+      if (!session.session) {
+        location.replace("login.html");
+      } else {
+        const { data: setup, error } = await supabase.rpc("my_usage_setup");
+        if (error || !setup) {
+          sub.textContent = "Could not load your plan. Refresh the page, or open your account.";
+          done.hidden = false;
+        } else if (!setup.plan || setup.plan === "trial") {
+          sub.textContent = "This opens after you buy a plan.";
+          done.hidden = false;
+        } else if (!setup.pending) {
+          tag.textContent = "Already set";
+          sub.textContent = `Your ${setup.plan_label || setup.plan} plan refills ${
+            setup.window === "day" ? "daily at midnight" : setup.window === "month" ? "over a rolling month" : "weekly"
+          }${setup.pace ? ", with the 5-hour pace on" : ""}. Message us if you need it changed.`;
+          done.hidden = false;
+        } else {
+          sub.textContent = "Choose how your plan's tokens come back. You can skip this and keep your current setting.";
+          document.getElementById("paid-plan").textContent = `Your ${setup.plan_label || setup.plan} plan is active.`;
+          document.getElementById("setup-paid").hidden = false;
+          document.getElementById("setup-steps").hidden = false;
+          document.getElementById("amount-week").textContent = `${tokens(setup.week_tokens)} a week`;
+          document.getElementById("amount-day").textContent = `${tokens(setup.day_tokens)} a day`;
+          // The 5-hour pace is three fifths of the week on Weekly, but only half of one
+          // day's share on Daily - so the figure follows the option picked.
+          const paintPace = () => {
+            // Paused: the pace is not on offer, so the figure says so instead.
+            if (setup.pace_paused) {
+              document.getElementById("amount-five").textContent = "Unavailable for now";
+              return;
+            }
+            const daily = form.querySelector('input[name="window"]:checked')?.value === "day";
+            const five = daily ? Math.round(Number(setup.day_tokens) / 2) : setup.five_hour_tokens;
+            document.getElementById("amount-five").textContent = `up to ${tokens(five)} per 5 hours`;
+          };
+          form.addEventListener("change", paintPace);
+          if (setup.window === "day") form.querySelector('input[value="day"]').checked = true;
+          if (setup.weekly_paused) {
+            // Weekly is paused for this plan (new accounts only): shown crossed out,
+            // not selectable, and Daily is the choice on offer. The database refuses
+            // Weekly too, so this is a courtesy, not the lock.
+            document.getElementById("paused-note").hidden = false;
+            document.getElementById("paused-tag").hidden = false;
+            document.getElementById("rec-badge").hidden = true;
+            document.getElementById("now-badge").hidden = false;
+            const weekOption = document.getElementById("opt-week");
+            weekOption.classList.add("is-off");
+            weekOption.setAttribute("aria-disabled", "true");
+            weekOption.title = "Temporarily unavailable";
+            const weekInput = weekOption.querySelector("input");
+            weekInput.disabled = true;
+            weekInput.checked = false;
+            form.querySelector('input[value="day"]').checked = true;
+            document.getElementById("setup-note").textContent =
+              "You choose once per payment. Your next renewal or upgrade lets you choose again, and Weekly will be offered again as soon as it returns. Questions? Message us any time.";
+          }
+          // The 5-hour pace is paused for new purchases and renewals: shown crossed
+          // out, not selectable, and saved off. The database refuses it too, so this
+          // is the display, not the lock.
+          const paceBox = document.getElementById("pace");
+          if (setup.pace_paused) {
+            const paceOption = document.getElementById("opt-pace");
+            paceOption.classList.add("is-off");
+            paceOption.setAttribute("aria-disabled", "true");
+            paceOption.title = "Temporarily unavailable";
+            paceBox.disabled = true;
+            paceBox.checked = false;
+            document.getElementById("pace-tag").hidden = false;
+            document.getElementById("pace-desc").textContent =
+              "Temporarily unavailable for new purchases and renewals. Your full allowance is unchanged.";
+          } else {
+            paceBox.checked = Boolean(setup.pace);
+          }
+          paintPace();
+          form.hidden = false;
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        save.disabled = true;
+        msg.className = "auth-msg";
+        msg.textContent = "Saving…";
+        const mode = form.querySelector('input[name="window"]:checked')?.value ?? "week";
+        const pace = document.getElementById("pace").checked;
+        const { data, error } = await supabase.rpc("choose_usage_setup", { p_window: mode, p_pace: pace });
+        if (error || !data?.ok) {
+          save.disabled = false;
+          msg.className = "auth-msg bad";
+          msg.textContent = data?.detail || "Could not save - try again in a moment.";
+          return;
+        }
+        form.hidden = true;
+        document.getElementById("setup-steps").hidden = true;
+        tag.textContent = "All set";
+        sub.textContent = `Saved: ${mode === "day" ? "Daily" : "Weekly"}${pace ? " with the 5-hour pace" : ""}. Taking you to your account…`;
+        msg.textContent = "";
+        done.hidden = false;
+        setTimeout(() => location.replace("account.html?setup=done"), 1600);
+      });
+    </script>
+    <script src="fx.js?v=3" defer></script>
+    <script type="module" src="community.js?v=1"></script>
+  </body>
+</html>

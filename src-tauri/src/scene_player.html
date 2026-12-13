@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene</title>
+<style>
+:root { color-scheme: dark; --bg: #0d0e11; --panel: #16181d; --line: #2a2d35; --ink: #e8e9ec; --muted: #8b8f99; --accent: #7c9cff; --bad: #ff6b6b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 13px/1.4 system-ui, "Segoe UI", sans-serif; }
+body { display: grid; grid-template-rows: 1fr auto; }
+#stage { position: relative; overflow: hidden; min-height: 0; }
+#frame { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #000; box-shadow: 0 0 0 1px var(--line); }
+#note { position: absolute; left: 12px; right: 12px; top: 12px; padding: 8px 12px; border-radius: 8px; background: #2a1517; color: #ffd6d6; border: 1px solid #5a2a2e; white-space: pre-wrap; display: none; }
+#note.show { display: block; }
+#flash { position: absolute; right: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: var(--panel); color: var(--muted); border: 1px solid var(--line); opacity: 0; transition: opacity .3s; }
+#flash.show { opacity: 1; }
+#bar { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 12px 12px; background: var(--panel); border-top: 1px solid var(--line); }
+button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: #1f2229; color: var(--ink); cursor: pointer; font-size: 14px; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#track { position: relative; }
+#scrub { width: 100%; margin: 0; accent-color: var(--accent); }
+#ticks { position: relative; height: 6px; margin: 2px 0 0; }
+#ticks i { position: absolute; top: 0; width: 1px; height: 6px; background: var(--muted); }
+#time { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 92px; text-align: right; }
+#shot { grid-column: 1 / -1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 18px; }
+#shot b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <iframe id="frame" title="The scene" scrolling="no"></iframe>
+  <div id="note" role="alert"></div>
+  <div id="flash" aria-live="polite"></div>
+</div>
+<div id="bar">
+  <button id="play" type="button" aria-label="Play">&#9654;</button>
+  <div id="track">
+    <input id="scrub" type="range" min="0" max="10" step="0.0333" value="0" aria-label="Time in the scene">
+    <div id="ticks" aria-hidden="true"></div>
+  </div>
+  <div id="time">0.0s / 0.0s</div>
+  <div id="shot"></div>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+const scenePath = (params.get("scene") || "").replace(/^\/+/, "");
+const sceneUrl = "/" + scenePath.split("/").map(encodeURIComponent).join("/");
+const $ = (id) => document.getElementById(id);
+const frame = $("frame"), stage = $("stage"), scrub = $("scrub"), playBtn = $("play");
+document.title = scenePath.split("/").slice(-2).join("/") || "Scene";
+
+let width = Number(params.get("w")) || 1920, height = Number(params.get("h")) || 1080;
+let duration = Number(params.get("d")) || 10;
+let shots = [];
+let t = 0, playing = false, seeking = false, wanted = null, lastText = null, loadId = 0;
+
+function note(text) { $("note").textContent = text; $("note").classList.toggle("show", !!text); }
+function flash(text) { const f = $("flash"); f.textContent = text; f.classList.add("show"); clearTimeout(flash.timer); flash.timer = setTimeout(() => f.classList.remove("show"), 1600); }
+
+function fit() {
+  const box = stage.getBoundingClientRect();
+  const scale = Math.min((box.width - 24) / width, (box.height - 24) / height);
+  frame.style.width = width + "px";
+  frame.style.height = height + "px";
+  const left = (box.width - width * scale) / 2, top = (box.height - height * scale) / 2;
+  frame.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+}
+addEventListener("resize", fit);
+
+// What the scene says about itself: its FILM size and end, and its shots
+// (CUTS for the templates, SHOTS for darklight) - read in its own scope,
+// since a top-level const is not a property of its window.
+function readScene(win) {
+  const read = (expr) => { try { return win.eval(expr); } catch { return undefined; } };
+  const film = read("typeof FILM !== 'undefined' ? FILM : null");
+  if (film) {
+    width = Number(film.width) || width;
+    height = Number(film.height) || height;
+    duration = Number(film.end || film.duration) || duration;
+  }
+  const words = (s) => [s.title, s.big, s.caption, s.label, s.prompt, s.text, s.item && s.item.title].find((v) => typeof v === "string" && v.trim()) || "";
+  const cuts = read("typeof CUTS !== 'undefined' ? CUTS : null");
+  const list = read("typeof SHOTS !== 'undefined' ? SHOTS : null");
+  if (film && Array.isArray(film.shots) && Array.isArray(cuts)) {
+    shots = film.shots.map((s, i) => ({ t0: cuts[i], name: `shot ${i + 1}`, layout: s.layout || s.scene || "", words: words(s) }));
+  } else if (Array.isArray(list)) {
+    shots = list.map((s, i) => ({ t0: s.t0, name: `shot ${i + 1}`, layout: s.kind || "", words: words(s) }));
+  } else {
+    shots = [];
+  }
+  shots = shots.filter((s) => Number.isFinite(s.t0));
+}
+
+async function briefSize() {
+  // A block or a scene with no FILM: the run's brief knows the frame.
+  try {
+    const dir = sceneUrl.slice(0, sceneUrl.lastIndexOf("/") + 1);
+    const brief = await (await fetch(dir + "brief.json", { cache: "no-store" })).json();
+    if (brief.size) { width = Number(brief.size.width) || width; height = Number(brief.size.height) || height; }
+    const len = brief.slots && brief.slots.length && brief.slots.length.value;
+    if (Number(len) > 0) duration = Number(len);
+  } catch {}
+}
+
+function drawTicks() {
+  const ticks = $("ticks");
+  ticks.replaceChildren(...shots.slice(1).map((s) => {
+    const i = document.createElement("i");
+    i.style.left = (100 * s.t0 / duration) + "%";
+    return i;
+  }));
+  scrub.max = String(duration);
+}
+
+function showTime() {
+  $("time").textContent = `${t.toFixed(1)}s / ${duration.toFixed(1)}s`;
+  scrub.value = String(t);
+  const s = [...shots].reverse().find((s) => t >= s.t0 - 1e-6);
+  $("shot").innerHTML = "";
+  if (s) {
+    const b = document.createElement("b");
+    b.textContent = s.name;
+    $("shot").append(b, document.createTextNode(`${s.layout ? " · " + s.layout : ""}${s.words ? ` · "${s.words.slice(0, 60)}"` : ""}`));
+  }
+}
+
+// One seek at a time; a newer wish replaces one still waiting.
+async function seek(to) {
+  t = Math.max(0, Math.min(duration, to));
+  showTime();
+  wanted = t;
+  if (seeking) return;
+  seeking = true;
+  try {
+    while (wanted !== null) {
+      const at = wanted;
+      wanted = null;
+      const win = frame.contentWindow;
+      if (win && typeof win.seek === "function") await win.seek(at);
+    }
+  } catch (error) {
+    note(`seek(${t.toFixed(2)}) threw: ${error && error.message || error}`);
+  } finally {
+    seeking = false;
+  }
+}
+
+let last = 0;
+function tick(now) {
+  if (!playing) return;
+  const dt = last ? (now - last) / 1000 : 0;
+  last = now;
+  if (!seeking) {
+    let next = t + dt;
+    if (next >= duration) next = 0;
+    seek(next);
+  }
+  requestAnimationFrame(tick);
+}
+function setPlaying(on) {
+  playing = on;
+  playBtn.innerHTML = on ? "&#10074;&#10074;" : "&#9654;";
+  playBtn.setAttribute("aria-label", on ? "Pause" : "Play");
+  last = 0;
+  if (on) requestAnimationFrame(tick);
+}
+playBtn.addEventListener("click", () => setPlaying(!playing));
+scrub.addEventListener("input", () => { setPlaying(false); seek(Number(scrub.value)); });
+addEventListener("keydown", (e) => {
+  if (e.key === " " && e.target === document.body) { e.preventDefault(); setPlaying(!playing); }
+  if (e.key === "ArrowRight") { setPlaying(false); seek(t + (e.shiftKey ? 1 : 1 / 30)); }
+  if (e.key === "ArrowLeft") { setPlaying(false); seek(t - (e.shiftKey ? 1 : 1 / 30)); }
+});
+
+async function load(keepAt) {
+  const id = ++loadId;
+  note("");
+  const loaded = new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
+  frame.src = sceneUrl + "?v=" + Date.now();
+  await loaded;
+  if (id !== loadId) return;
+  const win = frame.contentWindow;
+  const errors = [];
+  win.addEventListener("error", (e) => { errors.push(e.message); note("The scene raised an error: " + e.message); });
+  win.addEventListener("unhandledrejection", (e) => note("The scene raised an error: " + (e.reason && e.reason.message || e.reason)));
+  if (typeof win.seek !== "function" || !win.ready) {
+    note("This page is not on the scene contract: it needs window.ready and window.seek(t).");
+  }
+  try { await win.ready; } catch (error) { note("window.ready failed: " + (error && error.message || error)); }
+  if (id !== loadId) return;
+  await briefSize();
+  readScene(win);
+  fit();
+  drawTicks();
+  await seek(keepAt);
+}
+
+// The scene is rewritten as the film is built: reload when its text changes.
+async function watch() {
+  try {
+    const text = await (await fetch(sceneUrl, { cache: "no-store" })).text();
+    if (lastText !== null && text !== lastText) {
+      await load(t);
+      flash("Updated " + new Date().toLocaleTimeString());
+    }
+    lastText = text;
+  } catch {}
+  setTimeout(watch, 1000);
+}
+
+if (!scenePath) {
+  note("No scene named: open /__scene-player?scene=video/run-<id>/scene.html");
+} else {
+  fit();
+  load(0).then(watch);
+}
+</script>
+</body>
+</html>

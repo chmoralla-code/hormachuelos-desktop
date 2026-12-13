@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>HORMACHUELOS for Linux</title>
+    <meta
+      name="description"
+      content="HORMACHUELOS for Linux: build websites, apps and games from one chat on Ubuntu, Debian, Fedora, Mint and more. Same account and plans as Windows."
+    />
+    <link rel="canonical" href="https://hormachuelos.com/linux" />
+    <meta property="og:image" content="https://hormachuelos.com/media/share-card.jpg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="auth.css?v=23c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <style>
+      .lx-card { max-width: 640px; }
+      .lx-tag {
+        display: inline-block;
+        margin: 0 0 10px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: #c2410c;
+        color: #ffffff;
+        font-family: "Inter", sans-serif;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+      }
+      .lx-card h2 { margin: 26px 0 10px; font-size: 20px; }
+      .lx-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; line-height: 1.55; }
+      .lx-list { margin: 0; padding-left: 22px; display: grid; gap: 6px; line-height: 1.55; }
+      .lx-note {
+        margin: 18px 0 0;
+        padding: 12px 14px;
+        border: 1px solid rgba(24, 24, 27, 0.3);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.8);
+        font-size: 14.5px;
+        line-height: 1.5;
+      }
+      .lx-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      .lx-actions .buy { flex: 1 1 220px; text-align: center; }
+      .lx-meta { margin: 8px 0 0; font-size: 13.5px; opacity: 0.8; }
+      code { font-family: "Consolas", "SF Mono", monospace; font-size: 0.92em; }
+    </style>
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+    <link rel="stylesheet" href="community.css?v=2" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+    <header class="nav nav-simple">
+      <a class="brand" href="index.html">
+        <span class="brand-name">Hormachuelos</span>
+      </a>
+      <a class="nav-back nav-cta" href="index.html">Back to site</a>
+    </header>
+    <main class="auth-main">
+      <section class="card auth-card lx-card">
+        <span class="lx-tag"><span data-linux-version>v0.2.133</span></span>
+        <h1>HORMACHUELOS for Linux.</h1>
+        <p class="auth-sub">
+          Build websites, apps and games from one chat - now on Linux. It uses the same account and
+          the same plans as Windows and Mac.
+        </p>
+        <div class="lx-actions">
+          <a class="buy" href="downloads/HORMACHUELOS-Linux.AppImage" download>AppImage - any distro</a>
+          <a class="buy btn-quiet" href="downloads/HORMACHUELOS-Linux.deb" download>.deb - Ubuntu, Debian, Mint</a>
+        </div>
+        <p class="lx-meta">
+          <span data-linux-version>v0.2.133</span> · 64-bit (x86_64) · Ubuntu 24.04 or newer, Linux Mint
+          22, Fedora 40, Debian 13 - or any distro from 2024 on. The AppImage updates itself; the .deb updates by downloading it again.
+        </p>
+
+        <h2>Install the AppImage (any distro)</h2>
+        <ol class="lx-steps">
+          <li>Make the downloaded file runnable: right-click it → <strong>Properties</strong> →
+            <strong>Allow executing file as program</strong>, or in a terminal:
+            <code>chmod +x HORMACHUELOS-Linux.AppImage</code></li>
+          <li>Double-click it, or run <code>./HORMACHUELOS-Linux.AppImage</code>.</li>
+          <li>If it does not open, install FUSE once: <code>sudo apt install libfuse2t64</code>
+            (on other distros the package is called <code>fuse2</code> or <code>fuse-libs</code>).</li>
+        </ol>
+
+        <h2>Or install the .deb (Ubuntu, Debian, Mint, Pop!_OS)</h2>
+        <ol class="lx-steps">
+          <li>In the folder you downloaded it to, run:
+            <code>sudo apt install ./HORMACHUELOS-Linux.deb</code></li>
+          <li>Open <strong>HORMACHUELOS</strong> from your app menu.</li>
+        </ol>
+
+        <h2>Then log in and choose a plan</h2>
+        <ol class="lx-steps">
+          <li>Click <strong>Log in</strong> in the app - your browser opens hormachuelos.com.</li>
+          <li>Log in (or create an account) and approve this computer.</li>
+          <li>Choose a plan, paid with QR Ph - GCash, Maya or any bank app. Already have a plan from
+            Windows or Mac? It works here too, with the same usage.</li>
+        </ol>
+
+        <h2>What it includes</h2>
+        <ul class="lx-list">
+          <li>Everything you build with on Windows: chat, websites, apps and games, files on your
+            computer, the built-in preview, web search, memory and the phone remote.</li>
+          <li>Commands run in your own shell (bash or zsh), with your tools and PATH.</li>
+          <li>Computer use across the whole computer: the AI moves your mouse and types in your other apps,
+            on X11 desktops and on GNOME 48+ or KDE Plasma 6, which ask you once. Esc stops it at once - on
+            GNOME and KDE, the stop shortcut the desktop asks you to set (Shift+Esc suggested).</li>
+        </ul>
+
+        <p class="lx-note">
+          <strong>Helpers.</strong> Copying an image uses <code>wl-clipboard</code> or
+          <code>xclip</code>, and the folder and file pickers may use <code>zenity</code>. If one says
+          it is missing: <code>sudo apt install zenity wl-clipboard xclip</code>
+        </p>
+        <p class="lx-note">
+          <strong>Something not right?</strong> If something doesn't work the way it does on Windows, tap the
+          bug button beside the menu (Send feedback) - or message us from the
+          <a href="about.html#contact">Support</a> page. Thank you for trying it early!
+        </p>
+      </section>
+    </main>
+    <footer class="site-foot">
+      <div class="foot-row">
+        <div class="foot-id">
+          <a class="foot-home" href="index.html"><span class="brand-name">Hormachuelos</span></a>
+          <span class="foot-copy">© 2026</span>
+        </div>
+        <nav class="foot-links" aria-label="Site">
+          <a href="about.html">About</a>
+          <a href="terms.html">Terms</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="about.html#contact">Support</a>
+          <a href="track.html">Track your order</a>
+          <a href="status.html">Status</a>
+          <a href="changelog.html">Changelog</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="fx.js?v=3" defer></script>
+    <script type="module" src="community.js?v=1"></script>
+  </body>
+</html>

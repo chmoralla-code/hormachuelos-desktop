@@ -1,0 +1,2460 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   HORMACHUELOS — landing page
+   One idea: a clear blue sky, monochrome blue, as little text as possible.
+
+   Performance: the page is built to paint once and then idle — nothing
+   animates on load, the sky is a still photo (standard displays get the
+   half-size copy), the glass surfaces are translucent white instead of
+   backdrop blur, and below-the-fold sections skip rasterizing until the
+   reader scrolls near them. Nothing loops — except the provider belt, which
+   drifts on purpose.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --ink: #06264f;
+  --ink-soft: #21518f;
+  --azure: #0e5fcb;
+  --azure-deep: #0a3d8f;
+  --white: #ffffff;
+
+  /* The one accent that is not blue: green means "free", and only the trial
+     offer and its button wear it. */
+  --leaf: #0f7a37;
+  --leaf-lit: #1fae5a;
+  --leaf-glow: 0 22px 48px -20px rgba(15, 122, 55, 0.85);
+  --leaf-glow-lit: 0 28px 60px -20px rgba(15, 122, 55, 0.95);
+
+  --font-display: "Inter", "Segoe UI", sans-serif;
+  --font-body: "Instrument Sans", "Segoe UI", sans-serif;
+
+  --glow: 0 24px 60px -22px rgba(4, 40, 100, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* The hidden attribute must beat a component's own display rule. Several
+   buttons and cards here set display themselves (.buy is block, .trial-card is
+   grid), and without this the claim button kept showing after the account had
+   already taken its free month. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-body);
+  background: #a8d2fb;
+  overflow-x: hidden;
+}
+
+/* ── The sky ────────────────────────────────────────────────────────────── */
+
+/* The sky is a still photograph on purpose. A slow drift here kept the whole
+   page compositing forever — and forced every glass element to re-blur. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  /* Standard-density screens (most cheap laptops) download and decode the
+     lighter 1920px copy; 2x screens keep the full-size photo. Browsers
+     without image-set fall back to the plain line first. */
+  background: #2e7fd9 url("assets/sky.jpg") center / cover no-repeat;
+  background-image: -webkit-image-set(
+    url("assets/sky-lite.jpg") 1x,
+    url("assets/sky.jpg") 2x
+  );
+  background-image: image-set(
+    url("assets/sky-lite.jpg") 1x,
+    url("assets/sky.jpg") 2x
+  );
+}
+
+.sky::before {
+  /* A soft scrim: a white wash up top keeps the nav readable, and a bright
+     glow sits behind the headline so the navy text stays crisp on the photo. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0) 30%
+    ),
+    radial-gradient(
+      60% 45% at 50% 42%,
+      rgba(255, 255, 255, 0.6),
+      rgba(255, 255, 255, 0) 72%
+    );
+}
+
+.sky::after {
+  /* A soft vignette keeps the eye on the middle. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    120% 90% at 50% 40%,
+    transparent 55%,
+    rgba(8, 40, 100, 0.22) 100%
+  );
+}
+
+/* The old 90-second sky drift lived here. Removed for a steady frame rate. */
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+}
+
+/* ── Nav ────────────────────────────────────────────────────────────────── */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: grid;
+  /* The last column carries the "?" that opens the plans page; a page without
+     it leaves the column empty and every other item sits exactly as before. */
+  grid-template-columns: 1fr auto 1fr auto;
+  align-items: center;
+  padding: 18px clamp(20px, 5vw, 56px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+}
+
+/* Brand and the About link share the left corner; the wrapper keeps them as
+   one grid cell so the centred Log in / Sign up pill stays centred. */
+.nav-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  justify-self: start;
+}
+
+.nav-about {
+  padding: 6px 2px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-soft);
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-about:hover {
+  color: var(--ink);
+  border-color: rgba(6, 38, 79, 0.4);
+}
+
+.nav-about[aria-current="page"] {
+  color: var(--ink);
+  border-color: rgba(6, 38, 79, 0.55);
+}
+
+.nav-cta {
+  justify-self: end;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.nav-cta:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
+}
+
+/* The log in / sign up / account pages carry a lighter bar: brand on the
+   left, one quiet link back to the site on the right. */
+.nav-back {
+  grid-column: 3;
+  padding: 9px 16px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* Log in / Sign up, parked in the exact centre of the top bar. */
+.nav-auth {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.nav-login,
+.nav-signup {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background 0.25s ease, filter 0.25s ease;
+}
+
+.nav-login:hover {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.nav-signup {
+  background: linear-gradient(180deg, #1667d8, #0b4ea2);
+  color: var(--white);
+  box-shadow: 0 12px 26px -12px rgba(4, 40, 100, 0.75);
+}
+
+.nav-signup:hover {
+  filter: brightness(1.06);
+}
+
+/* ── Hero ───────────────────────────────────────────────────────────────── */
+
+.hero {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 120px 0 60px;
+}
+
+/* The hero's own words keep the page gutter; the provider belt below them runs
+   the full width of the sky. */
+.hero > :not(.models) {
+  padding-inline: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  color: var(--ink-soft);
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(46px, 9.5vw, 112px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Sky shine: a band of sun-on-clouds light rests parked across the headline.
+   Frozen on purpose — it was the last animation on the page, and parking it
+   means the page truly idles. To bring the sweep back, restore the animation
+   line below:  animation: text-shine 6.5s ease-in-out 1.15s infinite; */
+.shine {
+  display: block;
+  background-image: linear-gradient(
+    110deg,
+    #0b2b5f 0%,
+    #0b2b5f 52%,
+    #2f7ae0 55%,
+    #eaf5ff 57%,
+    #2f7ae0 59%,
+    #0b2b5f 64%,
+    #0b2b5f 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: currentColor;
+  background-position: 64% 0;
+  animation: none;
+}
+
+/* Unused while the shine is parked — kept for the one-line re-enable. */
+@keyframes text-shine {
+  0% {
+    background-position: 0% 0;
+  }
+  55% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.hero h1 .thin {
+  color: var(--sanguine);
+  font-weight: 300;
+  
+}
+
+.lede {
+  margin: 26px 0 40px;
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 500;
+  color: var(--ink-soft);
+  /* A soft halo keeps small text readable over bright clouds. */
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.65);
+}
+
+.cta {
+  display: inline-block;
+  padding: 17px 40px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1667d8, #0b4ea2);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  box-shadow: var(--glow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 30px 70px -22px rgba(4, 40, 100, 0.7);
+}
+
+.cta:active {
+  transform: translateY(0);
+}
+
+/* The free month is the hero's primary action, so it wears the one non-blue
+   accent: green means "free" everywhere on the site. `.cta-plans` is the same
+   pill in blue, swapped in when the month is already spent. */
+.cta.cta-free {
+  border: 0;
+  background: linear-gradient(180deg, var(--leaf-lit), var(--leaf));
+  box-shadow: var(--leaf-glow);
+  cursor: pointer;
+}
+
+.cta.cta-free:hover {
+  box-shadow: var(--leaf-glow-lit);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* The installer button: same weight as the CTA, but glass instead of blue. */
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 30px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  box-shadow: 0 20px 44px -22px rgba(4, 40, 100, 0.6);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.download:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateY(-2px);
+}
+
+.download:active {
+  transform: translateY(0);
+}
+
+.download svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--azure-deep);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The version the button ships. publish-app.ps1 stamps this each release
+   via the data-app-version marker. */
+.download-version {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(11, 78, 162, 0.09);
+  color: var(--azure-deep);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* The Chrome extension's button: the same glass pill as the installer, so the
+   two sit side by side as one choice - the app, then the same app in your own
+   Chrome. Its hover and dark-mode colours are the installer's own. The mark is
+   a ring with a plus, drawn a little lighter so the ring stays a ring. */
+.download-ext svg {
+  stroke-width: 1.6;
+}
+
+.fine {
+  margin: 18px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  opacity: 0.95;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.75);
+}
+
+/* First-run SmartScreen guidance: quiet, but readable over the clouds. */
+.note {
+  margin: 16px 0 0;
+  max-width: 44ch;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.75);
+}
+
+.note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.note a {
+  display: inline-block;
+  color: var(--azure-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.note a:hover {
+  opacity: 0.75;
+}
+
+/* ── Computer use ───────────────────────────────────────────────────────── */
+
+.demo {
+  display: grid;
+  justify-items: center;
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 10vh 0;
+  text-align: center;
+}
+
+/* Cheap laptops: sections below the fold skip layout and paint until the
+   reader scrolls near them, so the first frame only covers the hero. */
+.price {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+.demo .kicker {
+  margin-bottom: 12px;
+}
+
+.demo-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(19px, 2.4vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.demo-lede {
+  margin: 12px 0 0;
+  max-width: 58ch;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+/* Four recordings in one tidy grid: two cards across, every card the same
+   size, the picture on top and its caption underneath. The picture is the
+   frame: a dark rounded block with its own control row inside a soft glass
+   card — no white ring around the video. Play and pause, zoom (buttons, or
+   drag inside a zoomed picture) and an expanded stage that fills the screen. */
+
+/* A jump from the hero's install note down to the recordings should not tuck
+   the heading under the fixed nav. */
+#computer-use {
+  scroll-margin-top: 84px;
+}
+
+.reels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 30px);
+  width: 100%;
+  margin: 46px 0 0;
+  text-align: left;
+}
+
+/* The picture stays first in the markup, so it is still the first thing a
+   screen reader meets; the words follow it. One row of picture, one row of
+   caption, and a caption that stretches to fill: four clips of four different
+   shapes come out level with each other instead of four different heights
+   down the page. */
+.reel {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 16px;
+  align-content: start;
+  margin: 0;
+  padding: 12px 12px 20px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 40px 84px -42px rgba(4, 40, 100, 0.6);
+}
+
+/* Tablet and phone: one card per row, so the picture keeps its size. */
+@media (max-width: 860px) {
+  .reels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+.reel-player {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0a0e14;
+  box-shadow: 0 44px 88px -46px rgba(4, 40, 100, 0.7);
+}
+
+.reel-stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.9 / 1;
+  background: #0a0e14;
+}
+
+/* Every recording is about 1.9:1, so one frame with a small crop gives all
+   four cards exactly the same picture size. */
+.reel-stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0a0e14;
+  transform-origin: 50% 50%;
+}
+
+/* Only a zoomed picture swallows the finger; at 100% the page still scrolls. */
+.reel.is-zoomed .reel-stage {
+  cursor: grab;
+  touch-action: none;
+}
+
+.reel.is-panning .reel-stage,
+.reel.is-panning .reel-stage video {
+  cursor: grabbing;
+}
+
+.reel-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #0a0e14;
+}
+
+.reel-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #dbe8f6;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.reel-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--white);
+}
+
+.reel-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reel-zoom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.reel-level {
+  min-width: 42px;
+  text-align: center;
+  color: #9fb6d0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.reel-sound {
+  margin-left: auto;
+}
+
+/* One icon pair per button; the reel's state class picks which one shows. */
+.reel-icon-play,
+.reel-icon-pause,
+.reel-icon-sound-on,
+.reel-icon-sound-off,
+.reel-icon-close {
+  display: none;
+}
+
+.reel:not(.is-playing) .reel-icon-play,
+.reel.is-playing .reel-icon-pause,
+.reel.is-sound .reel-icon-sound-on,
+.reel:not(.is-sound) .reel-icon-sound-off,
+.reel.is-theater .reel-icon-close {
+  display: block;
+}
+
+/* The pill offered when the browser refuses to start the music on its own:
+   one tap, and the sound comes in. It rides on the picture, bottom left. */
+.reel-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px 7px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(6, 20, 40, 0.74);
+  color: #eaf3ff;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.reel-hint:hover {
+  background: rgba(6, 20, 40, 0.9);
+}
+
+.reel-hint svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reel-caption {
+  margin: 0;
+  padding: 0 6px;
+}
+
+/* The small pill above each headline — the section's own kicker, one size
+   down, marking which recording a row is about. */
+.reel-kicker {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(14, 95, 203, 0.1);
+  color: var(--azure-deep);
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* The number at the head of the pill: the four recordings read as one set —
+   01 is the install, 02 to 04 are what the app does once it runs. */
+.reel-step {
+  margin-right: 8px;
+  color: var(--azure);
+  font-variant-numeric: tabular-nums;
+}
+
+.reel-caption h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.6vw, 21px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.reel-caption p {
+  margin: 7px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.reel-caption strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.reel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.reel-tags span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(14, 95, 203, 0.09);
+  color: var(--azure-deep);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Expanded: the same player becomes a full-screen stage over a dim backdrop.
+   The page behind stops scrolling while it is open. */
+html.theater-open {
+  overflow: hidden;
+}
+
+.reel.is-theater::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(4, 24, 52, 0.78);
+}
+
+.reel.is-theater .reel-player {
+  position: fixed;
+  inset: 2.5vmin;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+}
+
+.reel.is-theater .reel-stage {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+  display: grid;
+  place-items: center;
+}
+
+.reel.is-theater .reel-stage video {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.reel.is-theater .reel-bar {
+  flex: none;
+}
+
+.demo-note {
+  margin: 14px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  opacity: 0.85;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.75);
+}
+
+.demo-note-link a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.demo-note-link a:hover {
+  opacity: 0.75;
+}
+
+/* ── About ──────────────────────────────────────────────────────────────── */
+
+.about {
+  display: grid;
+  justify-items: center;
+  width: min(860px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 14vh 0 9vh;
+  text-align: center;
+}
+
+.about .kicker {
+  margin-bottom: 14px;
+}
+
+.about-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 7vw, 64px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* The same soft two-tone the landing hero uses. */
+.about-title .thin {
+  color: var(--sanguine);
+  font-weight: 300;
+  
+}
+
+.about-lede {
+  margin: 20px 0 0;
+  max-width: 56ch;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.75);
+}
+
+/* ── The fact band ──────────────────────────────────────────────────────── */
+
+/* Four facts in one glass strip under the hero: the quickest way to say what
+   the thing is without another paragraph. */
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  margin: 38px 0 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 26px 60px -40px rgba(4, 40, 100, 0.55);
+  overflow: hidden;
+}
+
+.about-stats li {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  padding: 18px 14px;
+}
+
+.about-stats li + li {
+  border-left: 1px solid rgba(6, 38, 79, 0.08);
+}
+
+.stat-label {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ── The founder ────────────────────────────────────────────────────────── */
+
+.about-story {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  margin: 26px 0 0;
+  padding: 26px 30px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 46px 90px -36px rgba(4, 40, 100, 0.55);
+  text-align: left;
+}
+
+.about-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.about-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #1667d8, #0b4ea2);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 16px 32px -16px rgba(4, 40, 100, 0.8);
+}
+
+.about-who-text {
+  display: grid;
+  gap: 1px;
+}
+
+.about-who-text strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.about-who-text span {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.about-story p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+/* ── The principles ─────────────────────────────────────────────────────── */
+
+.about-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.about-values li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 22px 24px 24px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 34px 70px -48px rgba(4, 40, 100, 0.65);
+}
+
+.value-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(11, 78, 162, 0.09);
+  color: var(--azure-deep);
+}
+
+.value-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about-values h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.about-values p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+/* ── Terms & Privacy ─────────────────────────────────────────────────────── */
+
+/* Long-form pages: a narrower measure than the About column, real headings,
+   and paragraphs that stay readable at 14.5px on a phone. The glass block is
+   the same surface the About story uses, so the legal pages read as part of
+   the site instead of a wall of unstyled text. */
+.legal {
+  display: grid;
+  justify-items: center;
+  width: min(760px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 14vh 0 9vh;
+}
+
+.legal-block {
+  width: 100%;
+  margin-top: 24px;
+  padding: 26px 30px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 46px 90px -36px rgba(4, 40, 100, 0.55);
+  text-align: left;
+}
+
+.legal-block h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.legal-block p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.legal-block p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-block ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.legal-block li {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.legal-block li::marker {
+  color: var(--azure);
+}
+
+@media (max-width: 720px) {
+  .legal {
+    padding: 12vh 0 8vh;
+  }
+
+  .legal-block {
+    padding: 22px;
+  }
+}
+
+/* ── Where to find him ──────────────────────────────────────────────────── */
+
+/* The support block, and the anchor the footer's Support link points at. */
+.about-reach {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  margin-top: 38px;
+}
+
+/* ── Where to find him ──────────────────────────────────────────────────── */
+
+/* Quiet cards instead of a table of raw handles: the channel on top, the
+   handle underneath, one tap to open. Four of them sit two by two. */
+.about-contact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-contact a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  text-decoration: none;
+  text-align: left;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.about-contact a:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
+}
+
+.contact-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(11, 78, 162, 0.09);
+  color: var(--azure-deep);
+}
+
+.contact-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.contact-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.contact-text .channel {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.contact-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--azure-deep);
+}
+
+.about .actions {
+  margin: 34px 0 0;
+}
+
+/* Narrow screens: the band folds to two rows, the contacts become one
+   column of comfortable rows (three chips in a row start clipping the
+   email address), and the principles stack on a phone. */
+@media (max-width: 840px) {
+  .about-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-stats li + li,
+  .about-stats li:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .about-stats li:nth-child(even) {
+    border-left: 1px solid rgba(6, 38, 79, 0.08);
+  }
+
+  .about-stats li:nth-child(n + 3) {
+    border-top: 1px solid rgba(6, 38, 79, 0.08);
+  }
+
+  .about-contact {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(420px, 100%);
+  }
+}
+
+@media (max-width: 720px) {
+  .about {
+    padding: 12vh 0 8vh;
+  }
+
+  .about-values {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-story {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 360px) {
+  .about-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-stats li:nth-child(even) {
+    border-left: 0;
+  }
+
+  .about-stats li + li {
+    border-top: 1px solid rgba(6, 38, 79, 0.08);
+  }
+}
+
+/* ── Models ─────────────────────────────────────────────────────────────── */
+
+.models {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  padding: 2vh 0 6vh;
+  text-align: center;
+}
+
+/* The belt runs edge to edge; the text above and below keeps the page gutter. */
+.models > :not(.belt) {
+  width: 100%;
+  padding-inline: 20px;
+}
+
+/* The lineup belt — one continuous left-to-right escalator of provider
+   cards. Two identical sets ride the track and the track slides exactly one
+   set width, so the loop never seams; hovering pauses it and reduced-motion
+   readers get a still, swipeable row. */
+
+.belt {
+  width: 100%;
+  margin: 26px 0 0;
+  overflow: hidden;
+  padding: 20px 0 24px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 58%, rgba(255, 255, 255, 0.3));
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.belt-track {
+  display: flex;
+  width: max-content;
+  background-image: none;
+  animation: belt-run 100s linear infinite;
+  will-change: transform;
+}
+
+.belt-set {
+  display: flex;
+  gap: 14px;
+  padding-right: 14px;
+}
+
+@keyframes belt-run {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+.belt:hover .belt-track {
+  animation-play-state: paused;
+}
+
+.provider {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 0 0 auto;
+  width: 232px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  text-align: left;
+  transition: background 0.25s ease;
+}
+
+.belt:hover .provider {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.provider-logo {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  background: var(--azure-deep);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+
+.provider-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.models-fine {
+  margin: 22px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  opacity: 0.95;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.75);
+}
+
+/* ── Price ──────────────────────────────────────────────────────────────── */
+
+.price {
+  display: grid;
+  justify-items: center;
+  padding: 12vh 20px 14vh;
+}
+
+.kicker {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  color: var(--ink-soft);
+}
+
+.card {
+  width: min(420px, 92vw);
+  padding: 36px 34px 30px;
+  border-radius: 28px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 46px 90px -36px rgba(4, 40, 100, 0.55);
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: min(1080px, calc(100% - 40px));
+}
+
+.plans .card {
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  padding: 30px 22px 26px;
+  border-radius: 26px;
+}
+
+.card.featured {
+  transform: translateY(-6px);
+  background: rgba(255, 255, 255, 0.96);
+  border-color: #ffffff;
+  box-shadow: 0 50px 100px -34px rgba(4, 40, 100, 0.7);
+}
+
+.card .tag {
+  align-self: center;
+  margin: 0 0 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1667d8, #0b4ea2);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.plans .card h2 {
+  font-size: 13px;
+  letter-spacing: 0.26em;
+}
+
+.plans .amount {
+  margin: 14px 0 4px;
+}
+
+.plans .amount-value {
+  font-size: clamp(34px, 3.6vw, 44px);
+}
+
+.plans .card .perks {
+  flex: 1;
+}
+
+.plans .card .buy {
+  margin-top: auto;
+}
+
+.card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--azure-deep);
+}
+
+.amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0 6px;
+}
+
+.amount-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(56px, 9vw, 74px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.amount-note {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.perks {
+  list-style: none;
+  margin: 22px 0 28px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.perks li {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.perks li::before {
+  content: "✓";
+  margin-right: 10px;
+  color: var(--azure);
+  font-weight: 700;
+}
+
+.buy {
+  display: block;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1667d8, #0b4ea2);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15.5px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--glow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.buy:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 30px 70px -22px rgba(4, 40, 100, 0.7);
+}
+
+/* ── The free month ─────────────────────────────────────────────────────── */
+
+/* Sits under the four cards, above the fine print: the one offer a new
+   visitor can take without paying anything. */
+.trial {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  width: min(460px, calc(100% - 40px));
+  text-align: center;
+}
+
+.trial-tag {
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--leaf-lit), var(--leaf));
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  box-shadow: 0 14px 30px -16px rgba(15, 122, 55, 0.9);
+}
+
+.trial .trial-btn {
+  padding: 18px 30px;
+  font-size: 16.5px;
+  background: linear-gradient(180deg, var(--leaf-lit), var(--leaf));
+  box-shadow: var(--leaf-glow);
+}
+
+.trial .trial-btn:hover {
+  box-shadow: var(--leaf-glow-lit);
+}
+
+.trial .trial-btn[disabled] {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--azure-deep);
+  box-shadow: none;
+}
+
+.trial-note {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* The same offer, small, on the Plus card itself. */
+.tag.tag-free {
+  background: linear-gradient(180deg, var(--leaf-lit), var(--leaf));
+}
+/* A signed-in plan holder: the active card steps back, the buttons speak. */
+.plans .card.is-current {
+  border-color: rgba(14, 95, 203, 0.4);
+}
+
+.buy.current,
+.buy.current:hover {
+  background: rgba(14, 95, 203, 0.08);
+  color: var(--azure-deep);
+  box-shadow: none;
+  transform: none;
+  cursor: default;
+}
+
+.card .fine {
+  margin-top: 16px;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+
+footer {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 20px 30px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  /* A quiet glass strip instead of text floating on the photo: the sky darkens
+     toward the bottom edge, and dark type over it can dip under 4.5:1, so the
+     row carries its own surface. */
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--ink-soft);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.6);
+}
+
+/* One row of quiet links: the pages a paid product owes a visitor. */
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+}
+
+footer a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(6, 38, 79, 0.28);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+footer a:hover {
+  color: var(--azure-deep);
+  border-color: rgba(10, 61, 143, 0.55);
+}
+
+/* ── Small screens ──────────────────────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(640px, calc(100% - 40px));
+  }
+
+  .card.featured {
+    transform: none;
+  }
+
+}
+
+@media (max-width: 720px) {
+  .nav-left {
+    gap: 12px;
+  }
+
+  .brand-name {
+    letter-spacing: 0.11em;
+  }
+
+  /* The hero's own button covers the call to action; auth stays visible. */
+  .nav {
+    grid-template-columns: auto 1fr;
+  }
+
+  .nav-cta {
+    display: none;
+  }
+
+  .nav-auth {
+    justify-self: end;
+  }
+
+  /* The auth pages' light bar keeps its one useful link, pushed right. */
+  .nav.nav-simple {
+    grid-template-columns: 1fr auto;
+  }
+
+  .nav-back {
+    display: inline-block;
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 560px) {
+  .plans {
+    grid-template-columns: 1fr;
+    width: min(400px, calc(100% - 40px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .belt-track {
+    animation: none;
+    transform: none;
+  }
+
+  .belt-dup {
+    display: none;
+  }
+
+  .belt {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}
+
+/* ── Mobile header fit ───────────────────────────────────────────────────── */
+/* Appended last so these win over the earlier rules: on a 360px phone the
+   brand + About + Log in / Sign up pill used to overflow, which wrapped the
+   button labels onto two lines. Slightly smaller type, tighter gaps and a
+   slimmer pill free up ~45px, so everything sits on one line with room left. */
+@media (max-width: 720px) {
+  .nav {
+    padding: 13px clamp(12px, 3.5vw, 22px);
+  }
+
+  .nav-left {
+    gap: 9px;
+  }
+
+  .brand-name {
+    font-size: 12px;
+    letter-spacing: 0.10em;
+  }
+
+  .nav-about {
+    font-size: 10px;
+    letter-spacing: 0.11em;
+    padding: 6px 0;
+  }
+
+  .nav-auth {
+    gap: 3px;
+    padding: 3px;
+  }
+
+  .nav-login,
+  .nav-signup {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .nav {
+    padding: 12px 11px;
+  }
+
+  .brand-name {
+    font-size: 11px;
+    letter-spacing: 0.07em;
+  }
+
+  .nav-left {
+    gap: 8px;
+  }
+
+  .nav-login,
+  .nav-signup {
+    padding: 6px 9px;
+    font-size: 11.5px;
+  }
+}
+
+/* ── The notice a navigation carries over ───────────────────────────────── */
+
+/* Signing in or out ends in a page change, so the news about it appears on the
+   page after. One line, bottom centre, gone on its own without being asked. */
+.flash {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 90;
+  max-width: min(92vw, 420px);
+  padding: 13px 20px;
+  border-radius: 999px;
+  background: rgba(9, 62, 133, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 24px 50px -20px rgba(4, 40, 100, 0.75);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  /* Nothing to click, and nothing under it should be blocked by it. */
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 14px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.flash.in {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Reserved for a notice about something that went wrong. */
+.flash.bad {
+  background: rgba(150, 30, 12, 0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    transition: none;
+  }
+}
+
+/* ── Focus ────────────────────────────────────────────────────────────────── */
+
+/* One designed ring for the whole site. The browser default is thin, and it can
+   all but vanish on a translucent white pill or on the dark reel bar. A navy
+   ring with a white halo reads on glass, on the sky and on the dark bar alike;
+   nothing here removes an outline, it only replaces it. Placed last so it wins
+   the tie against the per-component hover shadows. */
+:focus-visible {
+  outline: 2px solid var(--azure-deep);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.85);
+}
+
+/* The blue and green pills take a white ring: navy on navy is invisible, and
+   the halo alone would not read on the sky. */
+.cta:focus-visible,
+.buy:focus-visible,
+.nav-signup:focus-visible {
+  outline-color: var(--white);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Landing, second pass. Appended last so it wins over the rules above.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* ── A nav that holds its own over the page ──
+   Transparent over the hero, a solid glass bar once the page moves, so text
+   never slides under the brand and the buttons. The scroll timeline costs no
+   script; browsers without it get the solid bar from the start. */
+@keyframes nav-solidify {
+  to {
+    background: rgba(238, 246, 255, 0.92);
+    box-shadow: 0 4px 14px -10px rgba(24, 24, 27, 0.24), 0 18px 40px -30px rgba(4, 40, 100, 0.55);
+    padding-block: 11px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .nav {
+    animation: nav-solidify linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 140px;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .nav {
+    background: rgba(238, 246, 255, 0.9);
+    box-shadow: 0 4px 14px -10px rgba(24, 24, 27, 0.24);
+  }
+}
+
+/* ── Shared section heading ── */
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4.4vw, 46px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.section-title .thin {
+  color: var(--sanguine);
+  font-weight: 300;
+  
+}
+
+/* The recordings' heading steps up to the same scale. */
+.demo-title {
+  font-size: clamp(28px, 4.4vw, 46px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.demo-lede {
+  font-size: 15px;
+  color: var(--ink);
+  opacity: 0.85;
+}
+
+/* Small print on the photo sits on a glass pill, never straight on clouds. */
+.demo-note,
+.price > .fine,
+.models-fine {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  opacity: 1;
+  text-shadow: none;
+}
+
+.price > .fine {
+  max-width: min(760px, calc(100% - 20px));
+  border-radius: 16px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ── What it makes ── */
+
+.features,
+.faq {
+  display: grid;
+  justify-items: center;
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 10vh 0 4vh;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+.features .kicker,
+.faq .kicker {
+  margin-bottom: 14px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin-top: 40px;
+}
+
+.feature {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 26px 26px 28px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 36px 76px -48px rgba(4, 40, 100, 0.7);
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.feature:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.feature-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1667d8, #0b4ea2);
+  box-shadow: 0 14px 28px -14px rgba(4, 40, 100, 0.85);
+  color: var(--white);
+}
+
+.feature-icon svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feature h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.feature p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+/* ── Pricing ── */
+
+.plans {
+  width: min(1140px, calc(100% - 40px));
+  align-items: stretch;
+}
+
+.plans .card {
+  padding: 30px 24px 24px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+/* The tag rides above the plan name, and a card without one keeps the same
+   top line, so the four prices sit level. */
+.plans .card .tag {
+  align-self: flex-start;
+}
+
+.plans .card:not(:has(.tag)) h2 {
+  margin-top: 31px;
+}
+
+.plans .card h2 {
+  font-size: 12.5px;
+}
+
+.plans .amount {
+  justify-content: flex-start;
+  gap: 6px;
+  margin: 12px 0 2px;
+}
+
+.plans .card .perks {
+  margin: 18px 0 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(10, 61, 143, 0.1);
+  gap: 11px;
+  align-content: start;
+}
+
+.plans .card .perks li {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.plans .card .perks li::before {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  border-radius: 50%;
+  background: rgba(14, 95, 203, 0.12);
+  font-size: 10.5px;
+}
+
+.plans .card .buy {
+  text-align: center;
+}
+
+/* The popular plan: a ring and a deeper glow instead of a lift, so every
+   button stays on one line across the row. */
+.card.featured {
+  transform: none;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 0 0 2px #1667d8, 0 50px 100px -34px rgba(4, 40, 100, 0.75);
+}
+
+.card.featured .perks li::before {
+  background: linear-gradient(180deg, #1667d8, #0b4ea2);
+  color: var(--white);
+}
+
+/* The order tracker: a quiet glass pill, not a raw browser link. */
+.plan-track {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: var(--azure-deep);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.plan-track:hover {
+  background: rgba(255, 255, 255, 0.96);
+  transform: translateY(-1px);
+}
+
+/* ── Questions ── */
+
+.faq {
+  padding-bottom: 12vh;
+}
+
+.faq-list {
+  display: grid;
+  gap: 10px;
+  width: min(780px, 100%);
+  margin-top: 36px;
+}
+
+.faq details {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 24px 50px -40px rgba(4, 40, 100, 0.7);
+  transition: background 0.2s ease;
+}
+
+.faq details[open] {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus that turns into a minus. */
+.faq summary::after {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--azure-deep), var(--azure-deep)) center / 10px 1.8px no-repeat,
+    linear-gradient(var(--azure-deep), var(--azure-deep)) center / 1.8px 10px no-repeat,
+    rgba(14, 95, 203, 0.1);
+}
+
+.faq details[open] summary::after {
+  background:
+    linear-gradient(var(--azure-deep), var(--azure-deep)) center / 10px 1.8px no-repeat,
+    rgba(14, 95, 203, 0.1);
+}
+
+.faq details p {
+  margin: 0;
+  padding: 0 22px 20px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.faq details strong {
+  color: var(--ink);
+}
+
+.faq details a {
+  color: var(--azure-deep);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* ── Footer ── */
+
+footer {
+  gap: 8px;
+  padding: 40px 20px 34px;
+  background: rgba(255, 255, 255, 0.78);
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.foot-brand {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  color: var(--ink);
+}
+
+.foot-line {
+  margin: 0 0 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+
+.foot-links {
+  order: 1;
+}
+
+.foot-copy {
+  order: 2;
+  margin-top: 8px;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+/* ── Sizes ── */
+
+@media (max-width: 1080px) {
+  .plans .card:not(:has(.tag)) h2 {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .feature {
+    padding: 22px;
+  }
+
+  /* The provider belt is a garnish on a phone, not the headline. */
+  .provider {
+    width: 176px;
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .provider-logo {
+    width: 24px;
+    height: 24px;
+  }
+
+  .provider-name {
+    font-size: 13px;
+  }
+
+  .faq summary {
+    padding: 16px 18px;
+    font-size: 14.5px;
+  }
+
+  .faq details p {
+    padding: 0 18px 18px;
+  }
+}
+
+/* The belt's fine print is a pill, not a full-width strip. */
+.models > .models-fine {
+  width: auto;
+  padding: 7px 14px;
+}
+
+/* ── Text on the sky: always on a surface ──
+   Navy type straight on the photo drops out wherever a cloud or the deeper
+   blue sits behind it. Every line that rides on the sky gets a glass surface
+   of its own and full-strength ink. */
+.kicker,
+.eyebrow {
+  display: inline-block;
+  padding: 6px 10px 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.hero .note,
+.hero .fine {
+  padding: 9px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink);
+  opacity: 1;
+  text-shadow: none;
+}
+
+.hero .note {
+  max-width: min(46ch, calc(100% - 40px));
+}
+
+.hero .fine {
+  margin-top: 10px;
+}
+
+.demo-lede,
+.about-lede {
+  padding: 14px 22px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.76);
+  color: var(--ink);
+  opacity: 1;
+  text-shadow: none;
+}
+
+.demo-note-link a {
+  color: var(--azure-deep);
+}
+
+.models > .kicker {
+  width: auto;
+  padding: 6px 10px 6px 16px;
+}
+
+/* ── Tiers from the dashboard ──
+   Any number of cards: they share the row evenly and wrap, centred, once
+   there are more than fit. Each card may carry a "was" price, a saving, a
+   tagline, two tags and one of four looks. */
+.plans[data-plan-cards] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.plans[data-plan-cards] > .card {
+  flex: 1 1 230px;
+  max-width: 300px;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+
+.card-tags .tag {
+  margin: 0;
+}
+
+.plans .card:not(:has(.tag)) h2 {
+  margin-top: 31px;
+}
+
+.plan-tagline {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.amount-was {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  opacity: 0.8;
+}
+
+.amount-save {
+  align-self: flex-start;
+  margin: 4px 0 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 122, 55, 0.12);
+  color: var(--leaf);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Dark: a navy card that stands apart from the white ones. */
+.card.style-dark {
+  background: linear-gradient(180deg, #0d3572, #06264f);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #eaf3ff;
+}
+
+.card.style-dark h2,
+.card.style-dark .amount-value,
+.card.style-dark .perks li {
+  color: #ffffff;
+}
+
+.card.style-dark .amount-note,
+.card.style-dark .plan-tagline,
+.card.style-dark .amount-was {
+  color: #b9d3f3;
+}
+
+.card.style-dark .perks {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.card.style-dark .perks li::before {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.card.style-dark .buy {
+  background: #ffffff;
+  color: var(--azure-deep);
+}
+
+/* Green: the "free / best value" accent, the same green as the trial. */
+.card.style-green {
+  box-shadow: 0 0 0 2px var(--leaf-lit), 0 50px 100px -34px rgba(15, 122, 55, 0.55);
+}
+
+.card.style-green h2 {
+  color: var(--leaf);
+}
+
+.card.style-green .perks li::before {
+  background: rgba(15, 122, 55, 0.14);
+  color: var(--leaf);
+}
+
+.card.style-green .buy {
+  background: linear-gradient(180deg, var(--leaf-lit), var(--leaf));
+  box-shadow: var(--leaf-glow);
+}
+
+@media (max-width: 560px) {
+  .plans[data-plan-cards] > .card {
+    max-width: none;
+  }
+}
+
+/* The free-month note sits on glass like the rest of the small print. */
+.trial-note {
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.76);
+  color: var(--ink);
+}
+
+/* "Refer & earn" beside Account in the nav (signed in). */
+.nav-refer {
+  font-weight: 700;
+}

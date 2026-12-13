@@ -1,0 +1,1406 @@
+/* Balance + boosting (boosts.ts): the /boost card in the chat and the
+   Boosting / Balance sheets from the Account menu. Theme tokens only, so
+   every theme draws it. */
+.boost-card {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 12px 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.boost-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-tool);
+}
+
+.boost-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.boost-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.boost-title-words,
+.boost-balance-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.boost-title-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* "How it works": a quiet link beside the title that replays the Boost guide. */
+.boost-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.boost-guide:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.boost-guide:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.boost-title-sub,
+.boost-balance-label {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.boost-balance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.boost-balance-words {
+  align-items: flex-end;
+}
+
+.boost-balance-amount {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.boost-card .boost-topup {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.boost-card .boost-topup:hover {
+  filter: brightness(1.08);
+}
+
+/* Platform > Service > Details > Review */
+.boost-progress {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 14px;
+  list-style: none;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.boost-progress[hidden] {
+  display: none;
+}
+
+.boost-progress-step {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: max-content;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.boost-progress-step:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  min-width: 12px;
+  height: 1px;
+  margin: 0 4px;
+  background: var(--border);
+}
+
+.boost-progress-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-family: system-ui, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.boost-progress-step.now {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.boost-progress-step.now .boost-progress-num,
+.boost-progress-step.done .boost-progress-num {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.boost-progress-step.done::after {
+  background: var(--accent);
+}
+
+.boost-body,
+.boost-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.boost-body {
+  padding: 14px;
+}
+
+.boost-sheet {
+  width: min(680px, calc(100vw - 32px));
+}
+
+.boost-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.boost-step-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.boost-back,
+.boost-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  align-self: flex-start;
+}
+
+.boost-back svg {
+  transform: rotate(180deg);
+}
+
+.boost-back:hover,
+.boost-close:hover {
+  background: var(--bg-tool);
+  color: var(--text);
+}
+
+.boost-small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.boost-card .btn,
+.boost-sheet .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.boost-card .btn:disabled,
+.boost-sheet .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.boost-note,
+.boost-muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.boost-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 12.5px;
+}
+
+.boost-error:empty {
+  display: none;
+}
+
+.boost-ok {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.boost-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.boost-tile,
+.boost-service,
+.boost-order {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.boost-tile {
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.boost-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--bg-tool);
+  color: var(--text-muted);
+  overflow: hidden;
+}
+
+.boost-logo.has-img {
+  background: #fff;
+}
+
+.boost-logo-at {
+  color: #000;
+  font-family: system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.boost-logo img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.boost-tile-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.boost-tile-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boost-tile-count {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.boost-tile-arrow {
+  flex: none;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 0.12s, transform 0.12s;
+}
+
+.boost-tile:hover .boost-tile-arrow,
+.boost-tile:focus-visible .boost-tile-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+.boost-tile:hover,
+.boost-service:hover,
+.boost-order:hover,
+.boost-chip:hover {
+  border-color: color-mix(in srgb, var(--text) 28%, var(--bg));
+  background: color-mix(in srgb, var(--text) 4%, var(--bg));
+}
+
+.boost-rules {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.boost-rules svg {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boost-tile,
+  .boost-tile-arrow {
+    transition: none;
+  }
+}
+
+.boost-card button:focus-visible,
+.boost-sheet button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.boost-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.boost-label {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.boost-list,
+.boost-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.boost-card .boost-list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.boost-service {
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.boost-service-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.boost-service-price {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.boost-service-price strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.boost-service-price .boost-price-note {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.boost-service-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.boost-service-meta {
+  color: var(--text-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.boost-service-desc {
+  color: var(--text-muted);
+  font-size: 12px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.boost-pick {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* − 1,000 + as one joined control. */
+.boost-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  width: fit-content;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.boost-stepper:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.boost-stepper .text-input {
+  width: 96px;
+  height: 100%;
+  padding: 0 6px;
+  border: none;
+  border-inline: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.boost-stepper .text-input::-webkit-inner-spin-button,
+.boost-stepper .text-input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.boost-stepper .text-input:focus {
+  outline: none;
+}
+
+.boost-stepper .btn.boost-step-btn,
+.boost-stepper .btn.secondary.boost-step-btn {
+  width: 38px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 17px;
+}
+
+.boost-stepper .btn.boost-step-btn:hover:not(:disabled),
+.boost-stepper .btn.secondary.boost-step-btn:hover:not(:disabled) {
+  background: var(--bg-tool);
+  color: var(--text);
+}
+
+/* Quantity on the left; the total and Review on the right. */
+.boost-order-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-top: 4px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-tool);
+}
+
+.boost-order-buy {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.boost-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin: 0;
+  min-height: 38px;
+  text-align: right;
+}
+
+.boost-price > .boost-price-note {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.boost-price .boost-price-pair {
+  align-items: flex-end;
+}
+
+.boost-price .boost-price-now {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.boost-card .boost-review-btn,
+.boost-sheet .boost-review-btn {
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.boost-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.boost-facts dt {
+  color: var(--text-muted);
+}
+
+.boost-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.boost-id {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.boost-id code {
+  font-family: var(--font-code);
+}
+
+.boost-pay,
+.boost-body > .btn {
+  align-self: flex-start;
+}
+
+.boost-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.boost-balance-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-tool);
+}
+
+.boost-balance-label {
+  display: flex;
+  flex-direction: column;
+}
+
+.boost-balance-big {
+  font-size: 22px;
+}
+
+.boost-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.boost-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.boost-stat strong {
+  font-size: 16px;
+}
+
+.boost-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.boost-chip {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.boost-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.boost-order,
+.boost-entry {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+}
+
+.boost-entry {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.boost-order-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.boost-order-main .boost-service-meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boost-order-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+  text-align: right;
+}
+
+.boost-plus {
+  color: var(--accent);
+}
+
+/* Status tags: one colour per stage, with a dot (amber waiting, blue moving,
+   green done, red refunded). */
+.boost-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.boost-pill-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.boost-pill-placing,
+.boost-pill-pending {
+  background: color-mix(in srgb, #d97706 15%, transparent);
+  color: #b45309;
+}
+
+.boost-pill-processing {
+  background: color-mix(in srgb, #2563eb 14%, transparent);
+  color: #2563eb;
+}
+
+.boost-pill-processing .boost-pill-dot {
+  animation: boost-pulse 1.4s ease-in-out infinite;
+}
+
+.boost-pill-completed {
+  background: color-mix(in srgb, #16a34a 15%, transparent);
+  color: #15803d;
+}
+
+.boost-pill-cancelled,
+.boost-pill-failed {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .boost-pill-placing,
+  :root:not([data-theme="light"]) .boost-pill-pending {
+    color: #fbbf24;
+  }
+  :root:not([data-theme="light"]) .boost-pill-processing {
+    color: #60a5fa;
+  }
+  :root:not([data-theme="light"]) .boost-pill-completed {
+    color: #4ade80;
+  }
+}
+
+:root[data-theme="dark"] .boost-pill-placing,
+:root[data-theme="dark"] .boost-pill-pending {
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .boost-pill-processing {
+  color: #60a5fa;
+}
+
+:root[data-theme="dark"] .boost-pill-completed {
+  color: #4ade80;
+}
+
+/* Progress: the real % when the supplier reports it; otherwise the stage. */
+.boost-progress-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  max-width: 360px;
+}
+
+.boost-progress-bar.big {
+  max-width: none;
+  margin-top: 0;
+  flex: 1;
+  min-width: 180px;
+}
+
+.boost-bar-track {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  overflow: hidden;
+}
+
+.boost-progress-bar.big .boost-bar-track {
+  height: 8px;
+}
+
+.boost-bar-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #2563eb;
+  transition: width 0.4s ease;
+}
+
+.boost-progress-bar.completed .boost-bar-fill {
+  width: 100%;
+  background: #16a34a;
+}
+
+.boost-progress-bar.moving .boost-bar-fill {
+  width: 35%;
+  animation: boost-slide 1.6s ease-in-out infinite;
+}
+
+.boost-bar-label {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.boost-bar-label strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.boost-detail-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+@keyframes boost-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(290%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boost-progress-bar.moving .boost-bar-fill,
+  .boost-pill-processing .boost-pill-dot {
+    animation: none;
+  }
+}
+
+.boost-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.boost-list-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.boost-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+}
+
+.boost-timeline li::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.boost-timeline li.done {
+  color: var(--text);
+}
+
+.boost-timeline li.done::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.boost-limit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.boost-limit-row {
+  display: flex;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.boost-rules ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 520px) {
+  .boost-order,
+  .boost-entry {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .boost-order-side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    text-align: left;
+  }
+
+  .boost-facts {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .boost-facts dd {
+    margin-bottom: 6px;
+  }
+}
+
+/* The display rules above must not show what the code hid. */
+.boost-card [hidden],
+.boost-sheet [hidden] {
+  display: none !important;
+}
+
+/* The page behind a pasted link: one row, a small picture, the page's name
+   and a "Link found" tag, like a link card in a chat. */
+.boost-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-tool);
+}
+
+.boost-preview[hidden] {
+  display: none;
+}
+
+.boost-preview-img {
+  display: block;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--bg);
+}
+
+.boost-preview-caption {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.boost-preview.no-image {
+  padding: 12px 14px;
+}
+
+.boost-preview-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.boost-preview-host {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.boost-preview-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boost-preview-live {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #16a34a 14%, transparent);
+  color: #16a34a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.boost-preview-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.boost-preview.loading,
+.boost-preview.missing {
+  padding: 12px;
+}
+
+.boost-preview-wait {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.boost-preview.loading .boost-preview-wait {
+  animation: boost-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes boost-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boost-preview.loading .boost-preview-wait {
+    animation: none;
+  }
+}
+
+/* A platform's best sellers: one row per kind, then "View all other services". */
+.boost-best-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.boost-badge-word {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-tool);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.boost-badge-word.pick,
+.boost-badge-word.best_seller {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.boost-card .boost-best {
+  max-height: none;
+}
+
+.boost-best-row {
+  padding: 12px 14px;
+}
+
+.boost-view-all {
+  align-self: flex-start;
+}
+
+/* Crossed-out "regular" price above the real one (marketing scale, boosts.ts). */
+.boost-price-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.boost-price-was {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+/* In a row the struck price sits above a bigger real one: keep both legible. */
+.boost-has-strike .boost-service-price .boost-price-was {
+  color: color-mix(in srgb, var(--text) 62%, var(--bg));
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.boost-has-strike .boost-service-price .boost-price-now {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.boost-price-now {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.boost-price-save {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #16a34a 16%, transparent);
+  color: #16a34a;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.boost-service-price .boost-price-now {
+  justify-content: flex-end;
+}
+
+.boost-service-price .boost-price-save,
+.boost-service-price .boost-price-note {
+  font-size: 10px;
+}
+
+.boost-price .boost-price-pair {
+  margin-top: 2px;
+}
+
+.boost-price-fact {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* A row with a crossed-out price needs room for it above the real one. */
+.boost-has-strike {
+  padding-right: 14px;
+}
+
+.boost-has-strike .boost-service-price {
+  min-width: 104px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+/* Order placed: outcome, receipt, next steps. */
+.boost-done {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.boost-done-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.boost-done-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, #16a34a 15%, transparent);
+  color: #16a34a;
+}
+
+.boost-done.failed .boost-done-mark {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
+}
+
+.boost-done-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.boost-done-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.boost-done-sub {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.boost-receipt {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.boost-receipt-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.boost-receipt-row + .boost-receipt-row {
+  border-top: 1px solid var(--border);
+}
+
+.boost-receipt-row dt {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.boost-receipt-row dd {
+  margin: 0;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.boost-receipt-row.service dd {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.boost-receipt-link {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+
+.boost-receipt-row.total {
+  background: var(--bg-tool);
+}
+
+.boost-receipt-row.total dt {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.boost-receipt-row.total dd {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.boost-receipt-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.boost-receipt-id code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-tool);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+
+.boost-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.boost-icon-btn:hover {
+  border-color: var(--border);
+  background: var(--bg-tool);
+  color: var(--text);
+}
+
+.boost-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #d97706 14%, transparent);
+  color: #b45309;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.boost-status-pill .boost-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.boost-status-pill.bad {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.boost-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .boost-receipt-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .boost-done-actions {
+    justify-content: stretch;
+  }
+
+  .boost-done-actions .btn {
+    flex: 1;
+  }
+}

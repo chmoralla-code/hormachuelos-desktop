@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "HORMACHUELOS",
+  "version": "0.2.133",
+  "identifier": "com.chmoralla.hormachuelos",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "HORMACHUELOS",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true,
+        "visible": false,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "headers": {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "credentialless"
+      },
+      "csp": "default-src 'self'; img-src 'self' data: blob: asset: http://asset.localhost https://hormachuelos.com https://www.hormachuelos.com https://hormachuelos.vercel.app; media-src 'self' data: blob: asset: http://asset.localhost https://hormachuelos.com https://www.hormachuelos.com https://hormachuelos.vercel.app; style-src 'self' 'unsafe-inline'; frame-src http: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://hormachuelos-speech.chmoralla.workers.dev wss://hormachuelos-speech.chmoralla.workers.dev http://127.0.0.1:* ws://127.0.0.1:*",
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi", "nsis"],
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "nsis/header.bmp",
+        "sidebarImage": "nsis/sidebar.bmp",
+        "installerHooks": "nsis/hooks.nsh"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNFNTMzNDA0RURGQ0E4NjcKUldSbnFQenRCRFJUUGc4djhoRHdEa09vR3BZNkFyWDN2a2Q0N0NOWlFBby9RM2pTRUkzcERKWGIK",
+      "endpoints": ["https://hormachuelos.vercel.app/downloads/latest.json"],
+      "windows": {
+        "installMode": "quiet"
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HORMACHUELOS</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <!-- If startup fails (an older WebKit missing something the app uses), show
+         what broke instead of a blank white window. Plain ES5 on purpose, so it
+         runs on any WebKit even when the main script can't. -->
+    <script>
+      (function () {
+        // main.ts names each startup step in __hormaStage and sets __hormaReady
+        // once all of its top-level code has run. Anything short of that is a
+        // failed start, even when part of the app is already on the page - an
+        // early check for an empty #app missed exactly that case on a client's Mac.
+        window.__hormaStage = "page";
+        var first = null;
+        function report(detail) {
+          var tauri = window.__TAURI_INTERNALS__;
+          try { if (tauri) tauri.invoke("debug_log", { message: "boot: " + detail })["catch"](function () {}); } catch (e) {}
+        }
+        function note(detail) {
+          if (first !== null || window.__hormaReady) return;
+          first = String(detail || "unknown error");
+          report(first + " (at " + window.__hormaStage + ")");
+          setTimeout(show, 4000);
+        }
+        // Which WebKit this is: the Mac webview's user agent is frozen, so ask what it can do.
+        function engine() {
+          if (window.Set && Set.prototype.union) return "Safari 17+";
+          if ([].toSorted) return "Safari 16";
+          if ([].at) return "Safari 15.4";
+          if (window.Intl && Intl.Segmenter) return "Safari 14.1-15.3";
+          return "Safari 14 or older";
+        }
+        function show() {
+          if (window.__hormaReady || document.getElementById("boot-error")) return;
+          var detail = (first || "Startup did not finish") + "\nStopped at: " + window.__hormaStage +
+            "\n" + engine() + "\n" + navigator.userAgent;
+          report("window still blank - " + detail.replace(/\n/g, " | "));
+          var box = document.createElement("div");
+          box.id = "boot-error";
+          box.style.cssText = "font:14px -apple-system,Segoe UI,sans-serif;color:#2a2016;background:#f6ecd6;" +
+            "position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;padding:40px 28px;overflow:auto;" +
+            "line-height:1.5;-webkit-user-select:text;user-select:text";
+          box.innerHTML = "<h2 style='margin:0 0 8px'>HORMACHUELOS couldn't start</h2>" +
+            "<p style='margin:0 0 12px'>Send a screenshot of this window to support.</p>" +
+            "<button type='button' style='font:inherit;color:inherit;background:none;border:1px solid;" +
+            "border-radius:6px;padding:6px 14px;margin-bottom:16px;cursor:pointer'>Try again</button>" +
+            "<pre style='white-space:pre-wrap;font-size:12px;opacity:.8;margin:0'></pre>";
+          box.querySelector("pre").textContent = detail;
+          box.querySelector("button").onclick = function () { location.reload(); };
+          document.body.appendChild(box);
+        }
+        // Capture phase: a script or stylesheet that fails to load fires its
+        // error on the element, and it never reaches a bubbling listener.
+        window.addEventListener("error", function (event) {
+          var target = event.target;
+          if (target && target !== window) {
+            if (target.tagName === "SCRIPT" || target.tagName === "LINK") note("Could not load " + (target.src || target.href));
+            return;
+          }
+          note(event.message + (event.filename ? " (" + event.filename + ":" + event.lineno + ")" : ""));
+        }, true);
+        window.addEventListener("unhandledrejection", function (event) {
+          var reason = event.reason;
+          note(reason && reason.stack ? reason.stack : reason);
+        });
+        // No error at all, yet the app never finished starting: say so too.
+        setTimeout(show, 15000);
+      })();
+    </script>
+    <script type="module" src="/src/dev-mock.ts"></script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

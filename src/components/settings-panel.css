@@ -1,0 +1,856 @@
+/* Settings: a title bar across the top, the section list on the left and the
+   chosen section on the right. Each section is a run of plain rows - the words
+   on the left, the control on the right, a quiet line between rows - under a
+   bold heading, the way system settings read. Built on the app's own tokens,
+   so it follows every theme. */
+
+/* As wide as the section list (232px) plus the reading column; the Providers
+   page's two panes widen it. */
+.modal.settings-window {
+  display: flex;
+  flex-direction: column;
+  width: min(1000px, calc(100vw - 32px));
+  height: min(780px, calc(100vh - 48px));
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-modal);
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #000 30%, transparent),
+    0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.settings-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--settings-line);
+}
+
+.settings-heading {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.settings-close {
+  flex: none;
+}
+
+.settings-frame {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* One quiet line for every divider in the window. */
+.modal.settings-window {
+  --settings-line: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.settings-nav {
+  flex: none;
+  width: 232px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-right: 1px solid var(--settings-line);
+  overflow-y: auto;
+}
+
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0 10px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text-muted);
+  cursor: text;
+}
+
+.settings-search:focus-within {
+  border-color: var(--accent);
+}
+
+.settings-search svg {
+  flex: none;
+}
+
+.settings-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.settings-search input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.settings-search input::placeholder {
+  color: var(--text-muted);
+}
+
+.settings-search-empty {
+  margin: 6px 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* The section a search led to: a short wash in the theme colour. */
+.settings-card.settings-hit {
+  animation: settings-hit 1.6s ease-out;
+}
+
+@keyframes settings-hit {
+  0%,
+  35% {
+    background: var(--accent-soft);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.settings-nav-item[hidden] {
+  display: none;
+}
+
+.settings-nav-item svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.settings-nav-item:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.settings-nav-item.active {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+
+.settings-nav-item.active svg {
+  color: var(--text);
+}
+
+.settings-nav-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.settings-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.settings-body {
+  max-width: 760px;
+  padding: 24px 32px 40px;
+}
+
+/* The page's name and what it is for, above its sections. */
+.settings-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.settings-lead {
+  margin: 0 0 28px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* A section: a bold heading over its rows, no box around it. */
+.settings-card {
+  margin: 0 0 36px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.settings-card:last-child {
+  margin-bottom: 0;
+}
+
+.settings-card-quiet {
+  background: transparent;
+}
+
+.settings-card-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.settings-card-note {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.settings-card-note:last-child {
+  margin-bottom: 0;
+}
+
+/* One radio choice, as a row: the radio, the label with its icon, the hint. */
+.settings-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--settings-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.settings-choice:last-of-type {
+  border-bottom: 0;
+}
+
+.settings-choice:hover {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.settings-choice:has(input:disabled) {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.settings-choice input {
+  flex: none;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.settings-choice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.settings-choice-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.settings-choice-label svg {
+  color: var(--text-muted);
+}
+
+.settings-choice-hint {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* A switch row: words on the left, the switch on the right, a line under it. */
+.settings-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--settings-line);
+}
+
+.settings-toggle:last-child {
+  border-bottom: 0;
+}
+
+.settings-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.settings-toggle-label {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.settings-switch {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.settings-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+/* On: a neutral dark grey track with the knob in the text colour - no theme
+   colour, like the filled buttons below. */
+.settings-switch[aria-checked="true"] {
+  background: color-mix(in srgb, var(--text) 30%, var(--bg-modal, var(--bg)));
+}
+
+.settings-switch[aria-checked="true"]::after {
+  transform: translateX(16px);
+  background: var(--text);
+}
+
+/* Filled buttons in Settings ("Ask Windows", "Add to Chrome") are a neutral
+   dark grey, not the theme colour. */
+.settings-window .btn.primary {
+  background: color-mix(in srgb, var(--text) 12%, var(--bg-modal));
+  color: var(--text);
+}
+
+.settings-window .btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 18%, var(--bg-modal));
+}
+
+.settings-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-status {
+  min-height: 1em;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.settings-status:empty {
+  display: none;
+}
+
+.settings-bullet {
+  position: relative;
+  margin: 0 0 6px;
+  padding-left: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.settings-bullet::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.settings-bullet:last-child {
+  margin-bottom: 0;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.settings-actions:first-child {
+  margin-top: 0;
+}
+
+/* Providers: one row per provider - mark, name and tag, and its button. */
+.settings-provider-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-provider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+}
+
+.settings-provider-row:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.settings-provider-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--bg-sidebar);
+  color: var(--text-muted);
+}
+
+.settings-provider-mark svg,
+.settings-provider-mark .provider-mark-img {
+  width: 15px;
+  height: 15px;
+}
+
+.settings-provider-words {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.settings-provider-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.settings-provider-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-provider-tag {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.settings-provider-note {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.settings-provider-hint {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.settings-provider-row .btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* A connected provider's models, opened from its row. */
+.settings-provider-models {
+  max-height: 240px;
+  margin: 0 0 8px 38px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.settings-provider-models[hidden] {
+  display: none;
+}
+
+.settings-provider-models .settings-card-note {
+  margin: 0;
+  padding: 8px 10px;
+}
+
+.settings-provider-model {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.settings-provider-model:first-child {
+  border-top: 0;
+}
+
+.settings-provider-model-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-provider-model-id {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-muted);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-provider-model-context {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.settings-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 18px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.settings-facts dt {
+  color: var(--text-muted);
+}
+
+.settings-voice-label {
+  display: block;
+  margin: 14px 0 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.settings-voice-textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-sidebar);
+  color: var(--text);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.settings-voice-textarea:focus {
+  border-color: var(--accent);
+}
+
+.settings-facts dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* The shortcuts page: the keys stand out, what each does reads plainly. One
+   key column for every card, so the cards line up. */
+.settings-keys {
+  grid-template-columns: 170px minmax(0, 1fr);
+}
+
+
+.settings-keys dt {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.settings-keys dd {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* The free models' facts are sentences, not values: plain weight, room to read. */
+.settings-free-facts {
+  gap: 8px 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.settings-free-facts dd {
+  font-weight: 400;
+}
+
+.settings-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.settings-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.settings-dot.on {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Customize keeps its own tabs and lists; inside Settings it simply fills the
+   section instead of floating in its own window. */
+.settings-customize .customize-tabs {
+  margin-top: 0;
+}
+
+/* ── Account ── the profile header: initial, email and plan, then actions. */
+.settings-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.settings-profile-text {
+  min-width: 0;
+}
+
+.settings-profile-email {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-profile-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.settings-plan-badge {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.settings-plan-badge.none {
+  background: var(--bg-sidebar-hover);
+  color: var(--text-muted);
+}
+
+.settings-profile-actions {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* Log out is quieter than the plan buttons and sits at the far end. */
+.settings-logout {
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: #d0453d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-logout:hover {
+  background: rgba(208, 69, 61, 0.1);
+}
+
+/* Usage reset cards: one row - the name and count on the left, the button on
+   the right. */
+.settings-reset-cards {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.settings-reset-cards[hidden] {
+  display: none;
+}
+
+.settings-cards-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.settings-cards-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.settings-cards-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.settings-cards-emoji {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.settings-cards-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-reset-cards .settings-status {
+  margin-top: 6px;
+}
+
+/* The usage panel inside Account: always open, no folding header of its own,
+   and no plan row (the profile above already says it). */
+.settings-usage .usage-head,
+.settings-usage .usage-plan-name {
+  display: none;
+}
+
+.settings-usage .usage-panel.collapsed .usage-body {
+  display: flex;
+}
+
+.settings-usage .usage-body {
+  gap: 10px;
+}
+
+.settings-usage .usage-window {
+  background: var(--bg-sidebar-hover);
+}
+
+.settings-usage .usage-section {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-usage .usage-models {
+  gap: 4px;
+}
+
+.settings-usage .usage-model {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-usage .usage-model:last-child {
+  border-bottom: 0;
+}
+
+/* Narrow windows: the section list becomes a scrolling strip on top. */
+@media (max-width: 720px) {
+  .settings-frame {
+    flex-direction: column;
+  }
+
+  .settings-nav {
+    width: auto;
+    flex-direction: row;
+    padding: 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--settings-line);
+    overflow-x: auto;
+  }
+
+  .settings-search {
+    flex: none;
+    width: 170px;
+    margin: 0 6px 0 0;
+  }
+
+  .settings-nav-item {
+    width: auto;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .settings-body {
+    padding: 20px;
+  }
+}

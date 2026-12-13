@@ -1,0 +1,210 @@
+/* The main chat's empty screen: the name, the box under it, then a row of
+   starter websites - one centred group, like a start page. It lasts until the
+   first message (chat.ts puts .is-welcome on the chat only while it is empty). */
+.chat.is-welcome {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* The leaf name never outgrows its column (the cover's 92vw cap is for a whole window). */
+.chat.is-welcome .welcome .leaf-word {
+  max-width: 100%;
+}
+
+/* Two spacers stand either side of the group; the lower one is a little
+   heavier, so the group sits just above the middle. On a short window they
+   collapse and the page scrolls instead. */
+.chat.is-welcome::before,
+.chat.is-welcome::after {
+  content: "";
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.chat.is-welcome::after {
+  flex-grow: 1.25;
+}
+
+.chat.is-welcome > .transcript {
+  flex: 0 0 auto;
+  overflow: visible;
+  padding: 0 32px;
+}
+
+.chat.is-welcome .welcome {
+  margin-top: 0;
+}
+
+.chat.is-welcome > .composer {
+  flex: 0 0 auto;
+  padding-top: 26px;
+  padding-bottom: 6px;
+}
+
+/* A little more room to type than a reply column gives. */
+.chat.is-welcome > .composer .composer-inner {
+  max-width: 792px;
+}
+
+/* ---- The template row ---- */
+.tpl {
+  --tpl-w: 190px;
+  --tpl-gap: 10px;
+  /* The page is laid out 1280 wide and scaled to the card. */
+  --tpl-scale: 0.1484375;
+  flex: 0 0 auto;
+  width: min(840px, 100%);
+  margin: 26px auto 0;
+  padding: 0 24px;
+  animation: tpl-in 420ms ease backwards;
+}
+
+.tpl[hidden] {
+  display: none;
+}
+
+@keyframes tpl-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.tpl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.tpl-head h2 {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.tpl-nav {
+  display: flex;
+  gap: 2px;
+}
+
+.tpl-arrow {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.tpl-arrow.is-flipped svg {
+  transform: scaleX(-1);
+}
+
+.tpl-arrow:hover:not(:disabled) {
+  background: var(--bg-sidebar-hover);
+  color: var(--text);
+}
+
+.tpl-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.tpl-track {
+  display: flex;
+  gap: var(--tpl-gap);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  /* Room for the lift on hover, which would be clipped by the scroller. */
+  padding: 4px 2px 8px;
+  margin: -4px -2px 0;
+}
+
+.tpl-track::-webkit-scrollbar {
+  display: none;
+}
+
+.tpl-card {
+  flex: 0 0 var(--tpl-w);
+  width: var(--tpl-w);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.tpl-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-tool);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.tpl-card:hover .tpl-shot,
+.tpl-card:focus-visible .tpl-shot {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+}
+
+.tpl-card:focus-visible {
+  outline: none;
+}
+
+.tpl-shot iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 800px;
+  border: 0;
+  background: #fff;
+  transform: scale(var(--tpl-scale));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.tpl-name {
+  display: block;
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+/* While a project is being made from one, the others wait. */
+.tpl.is-busy .tpl-card {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.tpl.is-busy .tpl-card.is-picked {
+  opacity: 1;
+}
+
+.tpl.is-busy .tpl-card.is-picked .tpl-shot {
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl {
+    animation: none;
+  }
+  .tpl-shot {
+    transition: none;
+  }
+}

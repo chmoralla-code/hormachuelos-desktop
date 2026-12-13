@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.hormachuelos.remote",
+      "sha256_cert_fingerprints": ["FC:45:26:00:4F:64:E0:22:A3:45:19:FE:6F:97:87:60:38:85:1D:0B:20:59:80:70:5C:03:57:82:2D:2B:1D:53"]
+    }
+  }
+]

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Your receipt — HORMACHUELOS</title>
+    <!-- A receipt link carries a private token: it must never be indexed. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#18181b" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="receipt.css?v=1c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <header class="nav nav-simple">
+      <a class="brand" href="index.html">
+        <span class="brand-name">Hormachuelos</span>
+      </a>
+      <a class="nav-back nav-cta" href="account.html">My account</a>
+    </header>
+
+    <main class="rc-main">
+      <p class="kicker rc-kicker">THANK YOU</p>
+      <h1 class="rc-title" id="rc-title">Printing your receipt…</h1>
+
+      <!-- The printer: a body with a slot, and the paper that feeds out of it.
+           receipt.js fills the paper, then starts the feed. -->
+      <div class="printer" id="printer" aria-hidden="true">
+        <div class="printer-top">
+          <span class="printer-light" id="printer-light"></span>
+          <span class="printer-label">HORMACHUELOS</span>
+        </div>
+        <div class="printer-slot"></div>
+      </div>
+
+      <div class="paper-feed" id="paper-feed">
+        <article class="paper" id="paper" aria-live="polite">
+          <p class="paper-loading" id="paper-loading">Loading your receipt…</p>
+        </article>
+      </div>
+
+      <div class="rc-actions" id="rc-actions" hidden>
+        <button class="buy rc-print" type="button" id="rc-print">Print or save as PDF</button>
+        <a class="download rc-account" href="account.html">Open my account</a>
+      </div>
+
+      <p class="rc-error" id="rc-error" hidden></p>
+    </main>
+
+    <script src="receipt.js?v=2"></script>
+    <script src="fx.js?v=3" defer></script>
+  </body>
+</html>

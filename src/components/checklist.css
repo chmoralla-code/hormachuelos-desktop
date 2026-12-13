@@ -1,0 +1,346 @@
+/* The Checklist page: the sidebar's second view. Lists open like workspaces
+   do (their head rows reuse sidebar.css), each to-do a round tick, its words,
+   a due chip, and hover tools; a colour shows as a bar down its left edge. */
+
+:root {
+  --cl-red: #e5484d;
+  --cl-orange: #f2811d;
+  --cl-yellow: #e2b203;
+  --cl-green: #30a46c;
+  --cl-blue: #3e7bfa;
+  --cl-purple: #8e4ec6;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.checklist[hidden] {
+  display: none;
+}
+
+/* ── list heads ─────────────────────────────────────────────────────────── */
+
+.checklist .cl-count {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-sidebar-muted);
+}
+
+.checklist .cl-count.all-done {
+  color: var(--cl-green);
+}
+
+.checklist .cl-progress {
+  height: 2px;
+  margin: 0 10px 3px 35px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text-sidebar-muted) 16%, transparent);
+  overflow: hidden;
+}
+
+.checklist .cl-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cl-green);
+  transition: width 0.25s ease;
+}
+
+.checklist .cl-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 1px 0 6px;
+}
+
+/* ── one to-do ──────────────────────────────────────────────────────────── */
+
+.checklist .cl-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px 6px 33px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--text-sidebar);
+  cursor: default;
+}
+
+.checklist .cl-item:hover {
+  background: var(--bg-sidebar-hover);
+}
+
+/* The colour: a short bar down the row's left, beside the tick. */
+.checklist .cl-item:is(.cl-red, .cl-orange, .cl-yellow, .cl-green, .cl-blue, .cl-purple)::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--cl-color);
+}
+
+.checklist .cl-red { --cl-color: var(--cl-red); }
+.checklist .cl-orange { --cl-color: var(--cl-orange); }
+.checklist .cl-yellow { --cl-color: var(--cl-yellow); }
+.checklist .cl-green { --cl-color: var(--cl-green); }
+.checklist .cl-blue { --cl-color: var(--cl-blue); }
+.checklist .cl-purple { --cl-color: var(--cl-purple); }
+.checklist .cl-none { --cl-color: transparent; }
+
+.checklist .cl-check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--cl-color, var(--text-sidebar-muted)) 80%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.checklist .cl-check:hover {
+  background: color-mix(in srgb, var(--cl-color, var(--accent)) 14%, transparent);
+}
+
+.checklist .cl-item.done .cl-check {
+  border-color: transparent;
+  background: var(--cl-color, var(--cl-green));
+}
+
+.checklist .cl-item.done .cl-check svg {
+  stroke-width: 3;
+}
+
+.checklist .cl-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.checklist .cl-text {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.checklist .cl-item.done .cl-text {
+  color: var(--text-sidebar-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--text-sidebar-muted) 60%, transparent);
+}
+
+.checklist .cl-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--text-sidebar-muted);
+  white-space: nowrap;
+}
+
+.checklist .cl-due.today {
+  color: var(--cl-orange);
+}
+
+.checklist .cl-due.overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Hover tools, as on a session row. */
+.checklist .cl-actions {
+  position: static;
+  display: none;
+  flex: none;
+  gap: 0;
+  margin: -3px -4px -3px 0;
+}
+
+.checklist .cl-item:hover .cl-actions,
+.checklist .cl-item:focus-within .cl-actions {
+  display: inline-flex;
+}
+
+.checklist .cl-actions .ws-row-tool {
+  width: 24px;
+  height: 24px;
+}
+
+.checklist .cl-date {
+  position: absolute;
+  right: 8px;
+  top: 4px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Dragged to a new place in its list. */
+.checklist .cl-item.dragging {
+  opacity: 0.45;
+}
+
+.checklist .cl-item.drop-before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.checklist .cl-item.drop-after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* ── colour strip ───────────────────────────────────────────────────────── */
+
+.checklist .cl-swatches {
+  display: flex;
+  gap: 6px;
+  padding: 4px 8px 6px 33px;
+}
+
+.cl-swatch {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cl-color);
+  cursor: pointer;
+}
+
+.checklist .cl-swatches .cl-swatch {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.checklist .cl-swatches .cl-swatch.picked,
+.checklist .cl-swatches .cl-swatch:focus-visible {
+  outline-color: var(--text-sidebar-muted);
+}
+
+.checklist .cl-swatch.cl-none {
+  border: 1.5px dashed var(--text-sidebar-muted);
+}
+
+.cl-filter-bar .cl-swatch {
+  width: 9px;
+  height: 9px;
+}
+
+/* ── adding and editing ─────────────────────────────────────────────────── */
+
+.checklist .cl-add {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 8px 3px 35px;
+  color: var(--text-sidebar-muted);
+}
+
+.checklist .cl-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  margin-left: -6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-sidebar);
+  font: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.checklist .cl-input::placeholder {
+  color: var(--text-sidebar-muted);
+}
+
+.checklist .cl-input:focus {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--bg-elevated, var(--bg));
+}
+
+.checklist .cl-edit {
+  margin: -4px 0 -4px -6px;
+}
+
+.checklist .cl-empty {
+  padding: 4px 8px 4px 35px;
+  font-size: 12.5px;
+  color: var(--text-sidebar-muted);
+}
+
+/* ── filter line ────────────────────────────────────────────────────────── */
+
+.checklist .cl-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 2px 6px 6px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--accent-soft, var(--bg-sidebar-hover));
+  font-size: 12px;
+  color: var(--text-sidebar);
+}
+
+.checklist .cl-filter-clear {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ── the switch in the sidebar header ───────────────────────────────────── */
+
+.sidebar-workspaces .ws-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -6px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sidebar-workspaces .ws-switch:hover,
+.sidebar-workspaces .ws-switch[aria-expanded="true"] {
+  background: var(--bg-sidebar-hover);
+  color: var(--text-sidebar);
+}
+
+/* Each page shows only its own header tools; the Chat side hides the switch. */
+.sidebar-workspaces .ws-switch[hidden],
+.sidebar-workspaces .ws-tool[hidden],
+.sidebar-workspaces .projects-list[hidden] {
+  display: none;
+}
+
+.sidebar-workspaces .ws-switch > svg {
+  opacity: 0.75;
+}

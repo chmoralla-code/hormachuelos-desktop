@@ -1,0 +1,248 @@
+/* The paying view as a split checkout: what is being paid for on a dark panel
+   at the left, how to pay on white at the right. Loaded last on pay.html, so
+   it only reshapes the layout and the summary; the payment parts keep their
+   own styles from pay.css. The other views (done, sign-in, switch) keep the
+   plain card. */
+
+body .pay-page:has(> .pay-view[data-view="pay"]:not([hidden])) {
+  width: min(1080px, 100%);
+  padding: 0;
+  overflow: hidden;
+}
+
+body .pay-page:has(> .pay-view[data-view="pay"]:not([hidden])) > .pay-head {
+  display: none;
+}
+
+body .pay-page .pay-view[data-view="pay"] .pay-grid {
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+body .pay-page .pay-view[data-view="pay"] .pay-body {
+  padding: 40px 44px 44px;
+}
+
+body .pay-page .pay-view[data-view="pay"] .pay-steps {
+  margin: 0 0 26px;
+}
+
+/* ── The dark summary ─────────────────────────────────────────────────── */
+body .pay-page .pay-view[data-view="pay"] .pay-summary {
+  --pay-line: rgba(255, 255, 255, 0.12);
+  --pay-muted: #a1a1aa;
+  order: -1;
+  position: static;
+  padding: 40px 40px 44px;
+  border: 0;
+  border-radius: 0;
+  background: #0c0c0e;
+  color: #f4f4f5;
+}
+
+.sum-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 14px/1 "Inter", system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  color: #f4f4f5;
+}
+
+.sum-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: #ea580c;
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.sum-pay-to {
+  margin: 34px 0 6px;
+  font-size: 15px;
+  color: #a1a1aa;
+}
+
+.sum-big {
+  margin: 0;
+  font: 700 38px/1.1 "Inter", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.sum-usd {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #a1a1aa;
+}
+
+.sum-usd[hidden] {
+  display: none;
+}
+
+body .pay-page .pay-view[data-view="pay"] .pay-summary .pay-sub {
+  margin-top: 34px;
+  color: #71717a;
+}
+
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-plan-name,
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-total,
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-total strong {
+  color: #fff;
+}
+
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-line,
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-features li,
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-trust li {
+  color: #d4d4d8;
+}
+
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-plan-term,
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-fine {
+  color: #a1a1aa;
+}
+
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-change,
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-link,
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-trust svg,
+body .pay-page .pay-view[data-view="pay"] .pay-summary .sum-features li::before {
+  color: #fb923c;
+}
+
+/* ── Card first ───────────────────────────────────────────────────────── */
+.pay-card-pick {
+  margin-bottom: 4px;
+}
+
+.pay-card-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 18px;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 12px;
+  background: #fff;
+  color: #18181b;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.pay-card-row[hidden] {
+  display: none;
+}
+
+.pay-card-row:hover {
+  border-color: #a1a1aa;
+}
+
+.pay-card-row.on {
+  border-color: #ea580c;
+  background: #fffaf5;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+}
+
+.pay-card-row:focus-visible {
+  outline: 2px solid #ea580c;
+  outline-offset: 2px;
+}
+
+.pcr-radio {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #a1a1aa;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.pay-card-row.on .pcr-radio {
+  border: 5px solid #ea580c;
+}
+
+.pcr-text {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pcr-name {
+  font: 600 15.5px/1.3 "Inter", system-ui, sans-serif;
+}
+
+.pcr-sub {
+  font-size: 13px;
+  color: #71717a;
+}
+
+.card-logos {
+  display: flex;
+  flex: none;
+  gap: 5px;
+}
+
+.card-logos svg {
+  width: 38px;
+  height: 24px;
+  display: block;
+}
+
+.pay-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+
+.pay-or[hidden] {
+  display: none;
+}
+
+.pay-or::before,
+.pay-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e4e4e7;
+}
+
+/* ── Phones: summary on top, compact ──────────────────────────────────── */
+@media (max-width: 860px) {
+  body .pay-page .pay-view[data-view="pay"] .pay-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .pay-page .pay-view[data-view="pay"] .pay-summary {
+    padding: 24px 22px 22px;
+  }
+
+  body .pay-page .pay-view[data-view="pay"] .pay-body {
+    padding: 24px 20px 28px;
+  }
+
+  .sum-pay-to {
+    margin-top: 20px;
+  }
+
+  .sum-big {
+    font-size: 32px;
+  }
+
+  body .pay-page .pay-view[data-view="pay"] .pay-summary .pay-sub {
+    margin-top: 22px;
+  }
+}

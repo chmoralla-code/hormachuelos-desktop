@@ -1,0 +1,534 @@
+/* The account page's Balance and Boosting tabs (wallet.js). Colours come from
+   the site's tokens, so night mode follows on its own. */
+
+.wl {
+  --wl-plus: var(--leaf, #15803d);
+  --wl-minus: #dc2626;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+html[data-theme="dark"] .wl {
+  --wl-minus: #f87171;
+}
+
+.wl-hero {
+  display: grid;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.wl-hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wl-hero-tag {
+  display: block;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.wl-big {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.wl-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.wl-card[hidden],
+.wl-pending[hidden],
+.wl-ok[hidden] {
+  display: none;
+}
+
+.wl-h {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.wl-card .wl-h {
+  margin: 0;
+}
+
+.wl-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wl-chip {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wl-chip:hover {
+  background: var(--paper-deep);
+}
+
+.wl-chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.wl-chip:focus-visible,
+.wl-input:focus-visible,
+.wl-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wl-label {
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.wl-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wl-input {
+  flex: 1 1 160px;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+textarea.wl-input {
+  resize: vertical;
+}
+
+.wl-msg {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--wl-minus);
+}
+
+.wl-msg:empty {
+  display: none;
+}
+
+.wl-msg.is-good {
+  color: var(--ink-soft);
+}
+
+.wl-ok {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--wl-plus);
+  border-radius: 12px;
+  color: var(--wl-plus);
+  font-weight: 600;
+}
+
+.wl-fine {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* ── the QR Ph code ── */
+
+.wl-qr {
+  justify-items: center;
+  text-align: center;
+}
+
+.wl-qr-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.wl-qr-amount {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* The code itself stays on white in night mode too, so phones can read it. */
+.wl-qr-frame {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.wl-qr-frame.is-expired {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.wl-qr-img {
+  display: block;
+  width: 220px;
+  height: 220px;
+  max-width: 60vw;
+  max-height: 60vw;
+  object-fit: contain;
+}
+
+.wl-qr-timer {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.wl-qr-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wl-qr-actions [hidden] {
+  display: none;
+}
+
+/* ── lists ── */
+
+.wl-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wl-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.wl-order {
+  cursor: pointer;
+}
+
+.wl-order:hover {
+  border-color: var(--line-strong);
+}
+
+.wl-line-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.wl-line-main strong {
+  overflow-wrap: anywhere;
+}
+
+.wl-line-side {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  flex: none;
+  text-align: right;
+}
+
+.wl-sub {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.wl-link {
+  color: var(--accent-deep);
+}
+
+.wl-plus {
+  color: var(--wl-plus);
+}
+
+.wl-minus {
+  color: var(--wl-minus);
+}
+
+.wl-small {
+  font-size: 13px;
+}
+
+.wl-small-btn {
+  padding: 5px 12px;
+  font-size: 13.5px;
+}
+
+.wl-empty {
+  padding: 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.wl-more {
+  justify-self: center;
+}
+
+.wl-more[hidden] {
+  display: none;
+}
+
+.wl-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wl-pill.is-wait {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.wl-pill.is-done {
+  background: color-mix(in srgb, var(--wl-plus) 15%, transparent);
+  color: var(--wl-plus);
+}
+
+.wl-pill.is-off {
+  background: var(--paper-deep);
+  color: var(--ink-soft);
+}
+
+/* ── Boosting ── */
+
+.wl-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wl-tile {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.wl-tile strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.wl-filters {
+  display: grid;
+  gap: 8px;
+}
+
+.wl-note {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--paper-deep);
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.wl-note strong {
+  color: var(--ink);
+}
+
+.wl-note ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.wl-dialog {
+  width: min(480px, calc(100vw - 32px));
+}
+
+.wl-dialog-body {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+}
+
+.wl-dialog-body .api-dialog-actions {
+  flex-wrap: wrap;
+}
+
+.wl-dialog .api-setup-value {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wl-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wl-steps li {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.wl-steps li.is-done {
+  border-color: var(--wl-plus);
+  color: var(--wl-plus);
+}
+
+.wl-steps li.is-done::before {
+  content: "✓ ";
+}
+
+.wl-steps li[aria-current="step"] {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .wl-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wl-big {
+    font-size: 32px;
+  }
+
+  .wl-line {
+    flex-wrap: wrap;
+  }
+
+  .wl-line-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    text-align: left;
+  }
+}
+
+/* ── ways to pay a top-up: small tiles, the picked one outlined ── */
+
+.wl-pay-with {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.wl-pay-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 7px 12px 7px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wl-pay-tile:hover {
+  background: var(--paper-deep);
+}
+
+.wl-pay-tile.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.wl-pay-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Each app's own logo on a small white badge, so it reads in night mode too. */
+.wl-pay-tile .pc-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 30px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: #334155;
+}
+
+.wl-pay-tile .pc-mark img,
+.wl-pay-tile .pc-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.wl-pay-tile .pc-mark svg {
+  width: 18px;
+  height: 18px;
+}

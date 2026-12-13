@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pen &amp; Bucket — Basketball</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px;
+    background: #eef0f2;
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #d7dbe0;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tool {
+    font: inherit;
+    font-size: 14px;
+    padding: 6px 14px;
+    border: 1px solid #cfd4da;
+    border-radius: 6px;
+    background: #fff;
+    color: #111827;
+    cursor: pointer;
+  }
+  .tool:hover { background: #f6f8fa; }
+  .tool.active {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 1px #3b82f6 inset;
+    background: #eef5ff;
+    color: #1d4ed8;
+  }
+  .hint { font-size: 13px; color: #4b5563; }
+  #board {
+    display: block;
+    width: min(640px, 88vw);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  #cursor {
+    position: fixed;
+    left: 0; top: 0;
+    width: 14px; height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 2px solid rgba(17, 24, 39, 0.55);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+    z-index: 10;
+  }
+  #cursor::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 4px; height: 4px;
+    margin: -2px 0 0 -2px;
+    border-radius: 50%;
+    background: rgba(17, 24, 39, 0.55);
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="toolbar">
+      <button id="pen" class="tool active" data-tool="pen">Pen</button>
+      <button id="bucket" class="tool" data-tool="bucket">Bucket</button>
+      <button id="redraw" class="tool">Redraw</button>
+      <button id="clear" class="tool">Clear</button>
+      <span class="hint">Pen draws black. Bucket fills the area you click with orange.</span>
+    </div>
+    <canvas id="board" width="640" height="640" aria-label="Paint canvas"></canvas>
+  </div>
+  <div id="cursor"></div>
+  <pre id="metrics" hidden></pre>
+
+<script>
+(() => {
+  "use strict";
+
+  window.addEventListener("error", (e) => { document.title = "ERR: " + e.message; });
+  window.addEventListener("unhandledrejection", (e) => {
+    document.title = "ERR: " + ((e.reason && e.reason.message) || String(e.reason));
+  });
+
+  // ---------------------------------------------------------------- canvas setup
+  const canvas = document.getElementById("board");
+  const ctx = canvas.getContext("2d");
+  const cursorDot = document.getElementById("cursor");
+  const metricsEl = document.getElementById("metrics");
+
+  const LOGICAL = 640;                        // coordinate space used by all drawing code
+  const DPR = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const INK = "#111";                         // pen colour
+  const FILL = [232, 132, 44];                // bucket orange, rgb
+  const PEN_WIDTH = 3.5;                      // css px
+  const OUTLINE_WIDTH = 4;                    // css px
+
+  canvas.width = LOGICAL * DPR;
+  canvas.height = LOGICAL * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  let tool = "pen";                           // "pen" | "bucket"
+  let drawing = false;
+  let last = null;
+  let penWidth = PEN_WIDTH;                   // current pen width (driven by the drawing engine)
+  let lastFill = null;                        // result of the most recent bucket fill
+  let pendingFillOpts = null;                 // options for the next bucket click
+
+  // ---------------------------------------------------------------- pointer plumbing
+  function toLogical(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - r.left) / r.width) * LOGICAL,
+      y: ((e.clientY - r.top) / r.height) * LOGICAL,
+    };
+  }
+
+  function showCursor(e) {
+    cursorDot.style.opacity = "1";
+    cursorDot.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+  }
+
+  function strokeSegment(from, to) {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = penWidth;
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.stroke();
+  }
+
+  function onPointerDown(e) {
+    showCursor(e);
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const p = toLogical(e);
+    if (tool === "bucket") {
+      const opts = pendingFillOpts ?? {};
+      pendingFillOpts = null;
+      bucketFill(p.x, p.y, opts);
+      return;
+    }
+    drawing = true;
+    last = p;
+    ctx.beginPath();                          // dot so single taps leave a mark
+    ctx.arc(p.x, p.y, penWidth / 2, 0, Math.PI * 2);
+    ctx.fillStyle = INK;
+    ctx.fill();
+  }
+
+  function onPointerMove(e) {
+    showCursor(e);
+    if (!drawing) return;
+    const p = toLogical(e);
+    strokeSegment(last, p);
+    last = p;
+  }
+
+  function onPointerUp() { drawing = false; last = null; }
+
+  canvas.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerUp);
+  document.addEventListener("pointerleave", () => { cursorDot.style.opacity = "0"; });
+
+  // ---------------------------------------------------------------- tools
+  function clearCanvas() {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, LOGICAL, LOGICAL);
+  }
+
+  // Scanline flood fill, 4-connected, tolerance against the clicked colour.
+  function bucketFill(cssX, cssY, opts = {}) {
+    const tol = opts.tolerance ?? 20;
+    const rgb = opts.rgb ?? FILL;
+    lastFill = { x: +cssX.toFixed(1), y: +cssY.toFixed(1) };
+    const w = canvas.width, h = canvas.height;
+    const sx = Math.round(cssX * DPR), sy = Math.round(cssY * DPR);
+    if (sx < 0 || sy < 0 || sx >= w || sy >= h) return { area: 0, restored: false, outOfRange: true };
+
+    const snapshot = ctx.getImageData(0, 0, w, h);      // restore point in case of leaks
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+    const at = (x, y) => (y * w + x) * 4;
+    const i0 = at(sx, sy);
+    const tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
+    const targetLum = tr * 0.299 + tg * 0.587 + tb * 0.114;
+    if (targetLum < 200) {                      // never repaint the ink itself
+      return { area: 0, skipped: "ink", target: [tr, tg, tb] };
+    }
+    if (Math.abs(tr - rgb[0]) + Math.abs(tg - rgb[1]) + Math.abs(tb - rgb[2]) < 24) {
+      return { area: 0, restored: false, alreadyFilled: true };
+    }
+
+    const matches = (i) =>
+      Math.abs(d[i] - tr) <= tol &&
+      Math.abs(d[i + 1] - tg) <= tol &&
+      Math.abs(d[i + 2] - tb) <= tol;
+
+    let filled = 0;
+    const stack = [[sx, sy]];
+    while (stack.length) {
+      const [x, y] = stack.pop();
+      if (!matches(at(x, y))) continue;
+      let xl = x;
+      while (xl > 0 && matches(at(xl - 1, y))) xl--;
+      let xr = x;
+      while (xr < w - 1 && matches(at(xr + 1, y))) xr++;
+      for (let xx = xl; xx <= xr; xx++) {
+        const ii = at(xx, y);
+        d[ii] = rgb[0]; d[ii + 1] = rgb[1]; d[ii + 2] = rgb[2]; d[ii + 3] = 255;
+        filled++;
+        if (y > 0 && matches(at(xx, y - 1))) stack.push([xx, y - 1]);
+        if (y < h - 1 && matches(at(xx, y + 1))) stack.push([xx, y + 1]);
+      }
+    }
+
+    // Leak guard: if the fill reached the canvas corner it escaped the ball.
+    const leaked = d[at(2, 2)] === rgb[0] && d[at(2, 2) + 1] === rgb[1] && tr > 200;
+    if (leaked) {
+      ctx.putImageData(snapshot, 0, 0);
+      lastFill = { ...lastFill, area: 0, restored: true, target: [tr, tg, tb] };
+      return lastFill;
+    }
+    ctx.putImageData(img, 0, 0);
+    lastFill = { ...lastFill, area: filled, restored: false, target: [tr, tg, tb] };
+    return lastFill;
+  }
+
+  document.querySelectorAll("[data-tool]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tool = btn.dataset.tool;
+      document.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+  document.getElementById("clear").addEventListener("click", clearCanvas);
+  document.getElementById("redraw").addEventListener("click", () => autodraw());
+
+  // ---------------------------------------------------------------- synthetic pointer driver
+  // Wait one animation frame, but never hang: some environments (headless DOM
+  // dump, background tabs) never deliver rAF, so a timer fallback keeps the
+  // drawing moving either way.
+  const frame = () => new Promise((resolve) => {
+    let done = false;
+    const fin = () => { if (!done) { done = true; resolve(); } };
+    requestAnimationFrame(fin);
+    setTimeout(fin, 50);
+  });
+
+  function pointerEvent(type, clientX, clientY) {
+    return new PointerEvent(type, {
+      bubbles: true, cancelable: true, composed: true,
+      pointerId: 7, pointerType: "pen", isPrimary: true,
+      button: 0, buttons: type === "pointerup" ? 0 : 1,
+      pressure: type === "pointerup" ? 0 : 0.5,
+      clientX, clientY,
+    });
+  }
+
+  // Stroke a path through the page's real pen pipeline, point by point.
+  async function strokeWithPointer(points, pace) {
+    const r = canvas.getBoundingClientRect();
+    const toClient = (p) => ({
+      x: r.left + (p.x / LOGICAL) * r.width,
+      y: r.top + (p.y / LOGICAL) * r.height,
+    });
+
+    let c = toClient(points[0]);
+    canvas.dispatchEvent(pointerEvent("pointerdown", c.x, c.y));
+    for (let i = 1; i < points.length; i++) {
+      c = toClient(points[i]);
+      window.dispatchEvent(pointerEvent("pointermove", c.x, c.y));
+      if (i % pace === 0) await frame();
+    }
+    window.dispatchEvent(pointerEvent("pointerup", c.x, c.y));
+    window.dispatchEvent(pointerEvent("pointermove", c.x, c.y));
+    await frame();
+  }
+
+  async function bucketClickAt(point, pace, opts) {
+    const r = canvas.getBoundingClientRect();
+    const c = {
+      x: r.left + (point.x / LOGICAL) * r.width,
+      y: r.top + (point.y / LOGICAL) * r.height,
+    };
+    const wasFilled = lastFill;
+    lastFill = null;
+    pendingFillOpts = opts ?? null;
+    canvas.dispatchEvent(pointerEvent("pointerdown", c.x, c.y));
+    pendingFillOpts = null;
+    window.dispatchEvent(pointerEvent("pointerup", c.x, c.y));
+    showCursor(c);
+    if (pace) await frame();
+    return lastFill ?? { missed: true, previous: wasFilled };
+  }
+
+  function clearCursor() { cursorDot.style.opacity = "0"; }
+
+  // ---------------------------------------------------------------- basketball geometry
+  // Real 8-panel construction: four great circles through the two poles
+  // (azimuths 0, 45, 90, 135 degrees), the sphere rotated a little in space so
+  // every seam projects as a curve and no line runs straight through the ball.
+  function rotate3(p, pitch, yaw) {
+    const pR = (pitch * Math.PI) / 180, yR = (yaw * Math.PI) / 180;
+    const { x, y, z } = p;
+    const y1 = y * Math.cos(pR) - z * Math.sin(pR);
+    const z1 = y * Math.sin(pR) + z * Math.cos(pR);
+    const x2 = x * Math.cos(yR) + z1 * Math.sin(yR);
+    const z2 = -x * Math.sin(yR) + z1 * Math.cos(yR);
+    return { x: x2, y: y1, z: z2 };
+  }
+
+  function buildBasketball(cfg) {
+    const { cx, cy, R } = cfg;
+    const spin2d = (cfg.rotate2d * Math.PI) / 180;
+    const project = (phi, t) => {
+      // unit sphere, pole on +z; t = 0 at the top pole
+      const p = {
+        x: Math.sin(t) * Math.cos(phi),
+        y: Math.sin(t) * Math.sin(phi),
+        z: Math.cos(t),
+      };
+      const q = rotate3(p, cfg.pitch, cfg.yaw);
+      let sx = q.x * R, sy = -q.y * R;               // orthographic, screen y is down
+      const cR = Math.cos(spin2d), sR = Math.sin(spin2d);
+      const rx = sx * cR - sy * sR, ry = sx * sR + sy * cR;
+      return { x: cx + rx, y: cy + ry };
+    };
+
+    const paths = [];
+
+    // Ball outline: the sphere silhouette is exactly a circle under orthographic projection.
+    const outline = [];
+    const steps = Math.max(720, Math.ceil((2 * Math.PI * R) / cfg.spacing));
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      outline.push({ x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) });
+    }
+    paths.push({ points: outline, width: OUTLINE_WIDTH });
+
+    // Seams: azimuths 0, 45, 90, 135 degrees, pole to pole.
+    const seamSteps = Math.max(360, Math.ceil((Math.PI * R) / cfg.spacing));
+    for (const az of [0, 45, 90, 135]) {
+      const phi = (az * Math.PI) / 180;
+      const pts = [];
+      for (let i = 0; i <= seamSteps; i++) {
+        const t = (i / seamSteps) * Math.PI;
+        pts.push(project(phi, t));
+      }
+      paths.push({ points: pts, width: PEN_WIDTH });
+    }
+    return paths;
+  }
+
+  // Every light region fully enclosed by ink is a ball panel: bucket-clicking one
+  // point inside it is exactly what a user would do, and it cannot leak outside
+  // because the outer region is the one that touches the canvas border.
+  // The ink barrier is dilated first: anti-aliased sub-pixel gaps where a seam
+  // meets the outline would otherwise connect a panel to the outside.
+  function enclosedRegions(minArea) {
+    const w = canvas.width, h = canvas.height;
+    const d = ctx.getImageData(0, 0, w, h).data;
+    const lum = (i) => d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+    const blocked = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) blocked[i] = lum(i * 4) < 200 ? 1 : 0;
+    for (let pass = 0; pass < 2; pass++) {
+      const next = blocked.slice();
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = y * w + x;
+          if (blocked[i]) continue;
+          if ((x > 0 && blocked[i - 1]) || (x < w - 1 && blocked[i + 1]) ||
+              (y > 0 && blocked[i - w]) || (y < h - 1 && blocked[i + w])) next[i] = 1;
+        }
+      }
+      blocked.set(next);
+    }
+
+    const seen = new Uint8Array(w * h);
+    const regions = [];
+    const stack = [];
+    for (let y0 = 0; y0 < h; y0++) {
+      for (let x0 = 0; x0 < w; x0++) {
+        const p0 = y0 * w + x0;
+        if (seen[p0] || blocked[p0]) continue;
+        let touchesBorder = false, count = 0;
+        let best = { x: x0, y: y0, lum: -1 };
+        seen[p0] = 1;
+        stack.push([x0, y0]);
+        while (stack.length) {
+          const [x, y] = stack.pop();
+          const i = y * w + x;
+          count++;
+          if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touchesBorder = true;
+          const l = lum(i * 4);
+          if (l > best.lum) best = { x, y, lum: l };
+          if (x > 0 && !seen[i - 1] && !blocked[i - 1]) { seen[i - 1] = 1; stack.push([x - 1, y]); }
+          if (x < w - 1 && !seen[i + 1] && !blocked[i + 1]) { seen[i + 1] = 1; stack.push([x + 1, y]); }
+          if (y > 0 && !seen[i - w] && !blocked[i - w]) { seen[i - w] = 1; stack.push([x, y - 1]); }
+          if (y < h - 1 && !seen[i + w] && !blocked[i + w]) { seen[i + w] = 1; stack.push([x, y + 1]); }
+        }
+        if (!touchesBorder && count >= minArea) {
+          regions.push({ x: best.x / DPR, y: best.y / DPR, pixels: count, ink: Math.round(best.lum) });
+        }
+      }
+    }
+    return regions;
+  }
+
+  // ---------------------------------------------------------------- verification metrics
+  function computeMetrics(cfg) {
+    const w = canvas.width, h = canvas.height;
+    const raw = ctx.getImageData(0, 0, w, h).data;
+    const cx = cfg.cx * DPR, cy = cfg.cy * DPR, R = cfg.R * DPR;
+    const dark = (x, y) => {
+      if (x < 0 || y < 0 || x >= w || y >= h) return false;
+      const i = (y * w + x) * 4;
+      return raw[i] * 0.299 + raw[i + 1] * 0.587 + raw[i + 2] * 0.114 < 128;
+    };
+
+    // Outline roundness: outermost dark pixel along each ray vs the stroke's
+    // nominal outer edge (centreline radius plus half the outline width).
+    const expected = R + (OUTLINE_WIDTH / 2) * DPR;
+    let maxDev = 0;
+    for (let a = 0; a < 360; a += 2) {
+      const rad = (a * Math.PI) / 180;
+      const dx = Math.cos(rad), dy = Math.sin(rad);
+      let rOut = 0;
+      for (let r = R * 0.75; r <= expected + 10; r += 0.5) {
+        if (dark(Math.round(cx + dx * r), Math.round(cy + dy * r))) rOut = r;
+      }
+      if (rOut > 0) maxDev = Math.max(maxDev, Math.abs(rOut - expected));
+    }
+
+    // Strays: any ink well outside the ball.
+    let strays = 0;
+    for (let y = 0; y < h; y += 2) {
+      for (let x = 0; x < w; x += 2) {
+        const dx = x - cx, dy = y - cy;
+        if (Math.hypot(dx, dy) > R + 4 * DPR && dark(x, y)) strays++;
+      }
+    }
+
+    const result = {
+      outlineMaxDeviationPx: +(maxDev / DPR).toFixed(2),
+      strayInkSamples: strays,
+      passesRoundness: maxDev / DPR <= 1.5,
+      passesNoStrays: strays === 0,
+    };
+    metricsEl.textContent = JSON.stringify(result, null, 2);
+    window.__metrics = result;
+    return result;
+  }
+
+  // ---------------------------------------------------------------- the whole drawing run
+  const BASE_CFG = {
+    cx: LOGICAL / 2,
+    cy: LOGICAL / 2,
+    R: LOGICAL * 0.44,
+    spacing: 1.25,          // px between sampled points
+    pitch: -46,             // sphere tilt: top pole at roughly (0.42R, -0.72R)
+    yaw: 37,                // sphere turn about the vertical axis, degrees
+    rotate2d: 0,            // final flat rotation of the whole drawing, degrees
+    pace: 22,               // points per animation frame while drawing
+    fill: true,
+  };
+
+  async function autodraw(userCfg = {}) {
+    const cfg = { ...BASE_CFG, ...userCfg };
+    clearCursor();
+    clearCanvas();
+    const started = performance.now();
+
+    const paths = buildBasketball(cfg);
+    let pointCount = 0;
+    for (const path of paths) {
+      penWidth = path.width;
+      pointCount += path.points.length;
+      await strokeWithPointer(path.points, cfg.pace);
+    }
+
+    const fillResults = [];
+    if (cfg.fill) {
+      tool = "bucket";
+      document.querySelectorAll("[data-tool]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.tool === "bucket"));
+      const regions = enclosedRegions(cfg.minRegionPixels ?? 400);
+      for (const region of regions) {
+        fillResults.push(await bucketClickAt(region, cfg.fast ? 0 : 2, { tolerance: 40 }));
+      }
+    }
+
+    const metrics = computeMetrics(cfg);
+    const out = {
+      points: pointCount,
+      durationMs: Math.round(performance.now() - started),
+      pathCount: paths.length,
+      fills: fillResults,
+      ...metrics,
+    };
+    console.log("[autodraw]", out);
+    metricsEl.textContent = JSON.stringify(out, null, 2);
+    document.title = "Pen & Bucket — Basketball | " + JSON.stringify(out);
+    if (params.get("debug") === "1") metricsEl.hidden = false;
+    clearCursor();
+    tool = "pen";
+    document.querySelectorAll("[data-tool]").forEach((b) =>
+      b.classList.toggle("active", b.dataset.tool === "pen"));
+    return out;
+  }
+
+  window.autodraw = autodraw;
+  window.clearCanvas = clearCanvas;
+
+  // ---------------------------------------------------------------- boot
+  const params = new URLSearchParams(location.search);
+  if (params.get("manual") !== "1") {
+    window.addEventListener("load", () => {
+      const cfg = {};
+      if (params.get("fast") === "1") { cfg.pace = 1e6; cfg.fast = true; }
+      autodraw(cfg);
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Your orders — HORMACHUELOS</title>
+    <meta name="robots" content="noindex" />
+    <meta
+      name="description"
+      content="Track your Hormachuelos orders: what was sent, what is pending, and what has been approved."
+    />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="auth.css?v=23c" />
+    <link rel="stylesheet" href="checkout.css?v=13c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <link rel="stylesheet" href="nav-menu.css?v=3d" />
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=9" />
+    <link rel="stylesheet" href="community.css?v=2" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <header class="nav">
+      <div class="nav-left">
+        <a class="brand" href="index.html">
+          <span class="brand-name">Hormachuelos</span>
+        </a>
+        <a class="nav-about" href="about.html">About</a>
+      </div>
+      <div class="nav-auth" data-nav-auth>
+        <a class="nav-login" href="login.html">Log in</a>
+        <a class="nav-signup" href="register.html">Get started</a>
+      </div>
+      <a class="nav-help" href="plans.html" title="How plans and usage work" aria-label="How plans and usage work">?</a>
+      <a class="nav-cta" href="index.html#pricing">Pricing</a>
+    </header>
+
+    <main class="auth-main pay-main">
+      <!-- Every order this browser sent, plus every order the signed-in account
+           has. Left un-hidden so a browser without the script still shows the
+           lookup form. -->
+      <section class="pay-page" data-track-page>
+        <header class="pay-head">
+          <p class="pay-step" data-step>Your orders</p>
+          <h1 data-title>Order status</h1>
+        </header>
+
+        <div class="pay-view" data-view="track">
+          <div class="pay-orders" data-orders>
+            <p class="pay-empty">Loading...</p>
+          </div>
+
+          <form class="pay-lookup" data-lookup>
+            <label>
+              Order id
+              <input
+                type="text"
+                placeholder="HM-XXXXXXXX"
+                autocomplete="off"
+                spellcheck="false"
+                data-find-id
+              />
+            </label>
+            <label>
+              Email
+              <input type="email" placeholder="you@email.com" autocomplete="email" data-find-email />
+            </label>
+            <button class="buy" type="submit">Find</button>
+          </form>
+
+          <p class="pay-error" role="status" aria-live="polite" data-track-error></p>
+
+          <div class="pay-foot">
+            <button class="pay-link" type="button" data-refresh>Refresh</button>
+            <a class="pay-link" href="index.html#pricing">Choose a plan</a>
+          </div>
+
+          <aside class="pay-note">
+            <h2>Something not right?</h2>
+            <p class="pay-note-lead">
+              Orders are confirmed by hand, usually within 5 minutes. If yours is still
+              pending after that, or the order looks wrong, message
+              <a
+                href="https://www.facebook.com/profile.php?id=61584774638218"
+                target="_blank"
+                rel="noopener"
+                >Cyrhiel Moralla</a
+              >
+              on Facebook with the order id above.
+            </p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-row">
+        <div class="foot-id">
+          <a class="foot-home" href="index.html"><span class="brand-name">Hormachuelos</span></a>
+          <span class="foot-copy">© 2026</span>
+        </div>
+        <nav class="foot-links" aria-label="Site">
+          <a href="about.html">About</a>
+          <a href="terms.html">Terms</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="about.html#contact">Support</a>
+          <a href="track.html">Track your order</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="checkout.js?v=22"></script>
+    <script src="nav-menu.js?v=12" defer></script>
+    <script src="win-install.js?v=2" defer></script>
+    <script src="fx.js?v=3" defer></script>
+    <script type="module" src="community.js?v=1"></script>
+  </body>
+</html>

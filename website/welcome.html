@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Welcome — HORMACHUELOS</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="auth.css?v=23c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <header class="nav nav-simple">
+      <a class="brand" href="index.html">
+        <span class="brand-name">Hormachuelos</span>
+      </a>
+      <a class="nav-back nav-cta" href="index.html">Back to site</a>
+    </header>
+
+    <main class="auth-main">
+      <section class="card auth-card welcome-card">
+        <p class="welcome-tag" id="welcome-tag">Account confirmed</p>
+        <h1 id="welcome-title">Successfully registered!</h1>
+        <p class="auth-sub" id="welcome-sub">
+          Choose a plan to start building — pay with QR Ph from GCash, Maya or any bank app.
+        </p>
+
+        <div class="welcome-gift" id="welcome-gift" hidden>
+          <div class="usage-line"><span>Your plan</span><strong id="gift-plan">Plus - free trial</strong></div>
+          <div class="usage-line"><span>Free month ends</span><strong id="gift-ends">—</strong></div>
+        </div>
+
+        <p class="auth-msg" id="msg" role="status" aria-live="polite"></p>
+        <!-- The Pro offer, for a trial account or one with no plan yet. Buying
+             starts a fresh, empty week at once, so it is the way to keep going
+             when the trial's week runs dry. -->
+        <div class="install-card plan-offer" id="plan-offer" hidden>
+          <p class="install-tag">Most popular</p>
+          <h2>Pro - ₱560 a month</h2>
+          <p class="install-text">
+            The plan the shelf leads with - twelve times the trial's weekly room.
+          </p>
+          <ol class="install-steps">
+            <li><strong>840M tokens a week</strong> - twelve times the trial's 70M.</li>
+            <li>Every model, computer use and every feature.</li>
+            <li>Starts a fresh week the moment it is paid - no waiting for the trial's week to reset.</li>
+          </ol>
+          <a class="buy" href="pay.html?plan=pro">Get Pro for ₱560</a>
+          <p class="install-note">Pay with QR Ph from GCash, Maya or any bank app.</p>
+        </div>
+
+        <!-- A free month granted from the dashboard runs inside the app: the
+             one thing left is to install it. Hidden once a PC has signed in. -->
+        <div class="install-card" id="install-card" hidden>
+          <p class="install-tag">Next step</p>
+          <h2>Install the app</h2>
+          <p class="install-text">
+            HORMACHUELOS runs in the Windows app. Install it and log in with this same account.
+          </p>
+          <ol class="install-steps">
+            <li>Download and run the installer.</li>
+            <li>
+              If Windows warns, click <strong>More info</strong>, then <strong>Run anyway</strong>.
+            </li>
+            <li>Open the app and click <strong>Log in</strong>.</li>
+          </ol>
+          <a class="buy" href="downloads/HORMACHUELOS-Setup.exe" download>Download for Windows</a>
+          <p class="install-note">On a Mac? <a href="mac.html">Get the Mac app</a></p>
+          <p class="install-note">This card disappears once the app signs in.</p>
+        </div>
+
+        <div class="account-row">
+          <a class="buy" href="account.html" id="goto-account">Go to my account</a>
+          <a class="buy btn-quiet" href="downloads/HORMACHUELOS-Setup.exe" download id="download-app">Download the app</a>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { supabase } from "./auth.js?v=7";
+
+      const tagEl = document.getElementById("welcome-tag");
+      const titleEl = document.getElementById("welcome-title");
+      const subEl = document.getElementById("welcome-sub");
+      const gift = document.getElementById("welcome-gift");
+      const giftPlan = document.getElementById("gift-plan");
+      const giftEnds = document.getElementById("gift-ends");
+      const msg = document.getElementById("msg");
+      const gotoAccount = document.getElementById("goto-account");
+      const installCard = document.getElementById("install-card");
+      const downloadApp = document.getElementById("download-app");
+      const planOffer = document.getElementById("plan-offer");
+
+      const params = new URLSearchParams(location.search);
+      // Signing up from the app's Log in button means the account is created
+      // on the way to authorizing a PC: that request is carried onward from
+      // here, straight to the authorize page or through the log-in page.
+      const authCode = deviceCode(params.get("code")) || deviceCode(tryStoredCode());
+      const authorizeUrl = "authorize.html?code=" + encodeURIComponent(authCode);
+
+      function tryStoredCode() {
+        try {
+          return window.localStorage.getItem("horma-authorize") || "";
+        } catch (err) {
+          return "";
+        }
+      }
+
+      /**
+       * The shape the app mints: "ABCD-EFGH". Anything else riding in a ?code=
+       * is not a device request - a confirmation link can bring a sign-in code
+       * of its own - and is ignored.
+       */
+      function deviceCode(value) {
+        const code = (value || "").trim().toUpperCase();
+        return /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}-[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}$/.test(code) ? code : "";
+      }
+      const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+      const linkError = hash.get("error");
+
+      /** "14 Oct 2026" - the shape the rest of the site uses. */
+      function dayLabel(iso) {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return "";
+        return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function say(text, kind) {
+        msg.textContent = text;
+        msg.className = kind ? `auth-msg ${kind}` : "auth-msg";
+      }
+
+      /** Two plain lines describing the free month on the account. */
+      function showGift(endsIso, label, whenEmpty) {
+        gift.hidden = false;
+        giftPlan.textContent = label;
+        giftEnds.textContent = dayLabel(endsIso) || whenEmpty || "One month from now";
+      }
+
+      /**
+       * The confirmation link carries the sign-in token in the URL fragment.
+       * supabase-js reads that fragment while it starts up, so the first check
+       * can beat it. Waiting a moment means a confirmed account is never
+       * bounced to the log-in page by a race.
+       */
+      async function settleSession() {
+        for (let attempt = 0; attempt < 16; attempt += 1) {
+          const { data } = await supabase.auth.getSession();
+          if (data.session) return data.session;
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        return null;
+      }
+
+      /**
+       * Carries the app's request onward, now that there is a session to
+       * approve it with. A code left behind by an abandoned attempt has expired
+       * by now, so it is asked about first rather than chased; a live one takes
+       * the visitor to the approve buttons, and one that is gone is said so -
+       * the visitor is told how to get a fresh code instead of being dropped
+       * on a page that never mentions the app.
+       */
+      async function carryAuthorize() {
+        if (!authCode) return;
+
+        let asked = false;
+        let waiting = false;
+        let expired = false;
+        try {
+          const { data, error } = await supabase.rpc("device_lookup", { p_user_code: authCode });
+          if (error) throw new Error(error.message);
+          asked = true;
+          expired = Boolean(data && data.expired);
+          waiting = Boolean(data && data.found === true && data.status === "pending");
+        } catch (err) {
+          /* Could not ask: the authorize page checks again for itself. */
+        }
+
+        if (asked && !waiting) {
+          try {
+            window.localStorage.removeItem("horma-authorize");
+          } catch (err) {
+            /* Storage blocked: the request dies by itself. */
+          }
+          say(
+            expired
+              ? "That sign-in request expired before it was approved. Open the app and click Log in again for a fresh one."
+              : "That sign-in request is no longer waiting. Open the app and click Log in again for a fresh one.",
+            "bad",
+          );
+          return;
+        }
+
+        gotoAccount.textContent = "Authorize this PC";
+        gotoAccount.href = authorizeUrl;
+        const note = "Taking you back to approve this PC…";
+        if (msg.textContent) msg.textContent = `${msg.textContent} ${note}`;
+        else say(note, "good");
+        window.setTimeout(() => location.replace(authorizeUrl), 3000);
+      }
+
+      /**
+       * While a free month runs, the one thing left is the app itself: the
+       * install card shows until a PC has signed in through the authorize
+       * page. A visit that began in the app (an authorization riding along)
+       * skips it - that visitor already has the app.
+       */
+      async function offerInstall(trialLive) {
+        if (!trialLive || authCode) return;
+        const { data } = await supabase.rpc("my_devices");
+        if (Array.isArray(data) && data.length > 0) return;
+        installCard.hidden = false;
+        downloadApp.hidden = true;
+        gotoAccount.classList.add("btn-quiet");
+      }
+
+      if (linkError) {
+        // The link was already used, or it expired before it was opened.
+        tagEl.textContent = "Link problem";
+        titleEl.textContent = "That link did not work.";
+        subEl.textContent = (hash.get("error_description") || "The link is invalid or has expired.").replace(
+          /\+/g,
+          " ",
+        );
+        gotoAccount.textContent = "Log in instead";
+        gotoAccount.href = "login.html";
+      } else {
+        const session = await settleSession();
+
+        if (!session) {
+          // Confirmed in another browser, so there is no session here: log in
+          // and come straight back.
+          location.replace(`login.html?welcome=1${authCode ? "&next=authorize&code=" + encodeURIComponent(authCode) : ""}`);
+        } else {
+          const userId = session.user.id;
+
+          const columns = "plan, plan_label, trial_started_at, trial_ends_at";
+          let { data: row, error } = await supabase
+            .from("app_usage")
+            .select(columns)
+            .eq("user_id", userId)
+            .maybeSingle();
+          if (error && /trial_/i.test(error.message ?? "")) {
+            // The trial columns arrive with scripts\trial.sql. Until that has
+            // run, read the columns that do exist rather than showing nothing.
+            ({ data: row } = await supabase
+              .from("app_usage")
+              .select("plan, plan_label")
+              .eq("user_id", userId)
+              .maybeSingle());
+          }
+
+          const claimed = Boolean(row?.trial_started_at || row?.trial_ends_at);
+          const holdsPlan = Boolean(row?.plan) && row?.plan !== "trial";
+          let trialLive = false;
+
+          if (holdsPlan) {
+            tagEl.textContent = "Welcome back";
+            titleEl.textContent = "You are all set.";
+            subEl.textContent = "This account already has a plan.";
+            showGift(null, row?.plan_label || row?.plan || "Your plan", "Active");
+          } else if (claimed) {
+            const live = row?.trial_ends_at && new Date(row.trial_ends_at).getTime() > Date.now();
+            trialLive = Boolean(live);
+            tagEl.textContent = live ? "Free month running" : "Welcome back";
+            titleEl.textContent = live
+              ? "Your free month is already on."
+              : "Your free month has already been used.";
+            subEl.textContent = live
+              ? "Nothing more to claim. It ends by itself, and a plan is one click away."
+              : "Pick a plan whenever you are ready.";
+            showGift(row?.trial_ends_at, row?.plan_label || "Plus - free trial", "Ended");
+          } else {
+            // A brand-new account: the next step is a plan.
+            subEl.textContent = "Choose a plan to start building — pay with QR Ph from GCash, Maya or any bank app.";
+          }
+
+          // Pro, for anyone without a paid plan: a running trial or a
+          // brand-new account.
+          // Beside the offer, the way to the account reads as declining it.
+          if (!holdsPlan && (trialLive || !claimed)) {
+            planOffer.hidden = false;
+            gotoAccount.textContent = "Maybe later";
+          }
+
+          void offerInstall(trialLive);
+
+          // The visit began in the app: a PC is still waiting for its answer.
+          await carryAuthorize();
+        }
+      }
+    </script>
+    <script src="fx.js?v=3" defer></script>
+  </body>
+</html>

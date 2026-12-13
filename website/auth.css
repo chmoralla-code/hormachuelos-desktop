@@ -1,0 +1,1437 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   HORMACHUELOS — auth pages (log in, sign up, account)
+
+   Same sky, same palette, one small card in the middle. Like the landing
+   page: nothing loops, nothing blurs - the page paints once and idles.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.auth-main {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 110px 20px 70px;
+}
+
+/* The card is the landing page's .card, just left-aligned for a form. */
+.auth-card {
+  text-align: left;
+}
+
+.auth-card h1 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.auth-sub {
+  margin: 0 0 26px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.field label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--azure-deep);
+}
+
+.field input {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid rgba(10, 61, 143, 0.22);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input:focus {
+  border-color: var(--azure);
+  box-shadow: 0 0 0 3px rgba(14, 95, 203, 0.16);
+}
+
+.field .hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+/* ── A password field with a show/hide eye inside it ────────────────────── */
+
+.field-pass {
+  position: relative;
+}
+
+/* Room on the right so the text never runs under the eye. */
+.field-pass input {
+  padding-right: 48px;
+}
+
+.eye {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.eye:hover {
+  background: rgba(14, 95, 203, 0.08);
+  color: var(--azure-deep);
+}
+
+.eye:focus-visible {
+  outline: 2px solid var(--azure);
+  outline-offset: 2px;
+}
+
+.eye svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+
+/* Closed eye shows only while the password is visible. */
+.eye .eye-crossed {
+  display: none;
+}
+
+.eye[aria-pressed="true"] .eye-open {
+  display: none;
+}
+
+.eye[aria-pressed="true"] .eye-crossed {
+  display: block;
+}
+
+/* The pricing buttons' look, as a form button. */
+button.buy {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+}
+
+a.buy {
+  text-align: center;
+}
+
+button.buy:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+.btn-quiet {
+  background: #ffffff;
+  border: 1px solid rgba(10, 61, 143, 0.25);
+  color: var(--azure-deep);
+  box-shadow: none;
+}
+
+.btn-quiet:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: none;
+  filter: brightness(0.98);
+}
+
+.auth-msg {
+  min-height: 21px;
+  margin: 16px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.auth-msg:empty {
+  display: none;
+}
+
+.auth-msg.bad {
+  color: #b3262d;
+}
+
+.auth-msg.good {
+  color: #0b6b3a;
+}
+
+.auth-alt {
+  margin: 22px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(10, 61, 143, 0.12);
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.auth-alt a {
+  color: var(--azure);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-alt a:hover {
+  text-decoration: underline;
+}
+
+.account-email {
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.account-row {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
+  text-align: center;
+}
+
+/* Usage synced from the desktop app. */
+.usage-block {
+  margin: 0 0 4px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(10, 61, 143, 0.12);
+  display: grid;
+  gap: 11px;
+}
+
+.usage-block[hidden] {
+  display: none;
+}
+
+.usage-block-head {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--azure-deep);
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.usage-line strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.usage-updated {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+/* One rolling window: label, share left, a still bar, the reset line. */
+.usage-window {
+  display: grid;
+  gap: 7px;
+}
+
+/* The grid above would otherwise override the browser's [hidden] rule, which
+   the 5-hour window uses while that client's cap is switched off. */
+.usage-window[hidden] {
+  display: none;
+}
+
+.usage-window-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.usage-window-top strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.usage-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(10, 61, 143, 0.12);
+  overflow: hidden;
+}
+
+.usage-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--azure);
+}
+
+.usage-reset {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.usage-reset:empty {
+  display: none;
+}
+
+/* Plans: upgrade or switch any time, even while a plan is active. */
+.plan-block {
+  margin: 24px 0 4px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(10, 61, 143, 0.12);
+  display: grid;
+  gap: 10px;
+}
+
+.plan-block-head {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--azure-deep);
+}
+
+.plan-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid rgba(10, 61, 143, 0.16);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.plan-option.is-current {
+  border-color: rgba(14, 95, 203, 0.45);
+  background: rgba(14, 95, 203, 0.05);
+}
+
+.plan-option-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.plan-option-name span {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.plan-choose {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--azure);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.plan-choose:hover {
+  text-decoration: underline;
+}
+
+/* ── Signing in with Google or GitHub ───────────────────────────────────── */
+
+.oauth {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* A rule with a word sitting on it, so the two ways in read as alternatives
+   rather than one being an afterthought. */
+.oauth-or {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.oauth-or::before,
+.oauth-or::after {
+  content: "";
+  height: 1px;
+  background: rgba(10, 61, 143, 0.16);
+}
+
+/* Quieter than the .buy pill on purpose: the email form is the primary way in,
+   and two equally loud buttons in one card read as a choice nobody asked for. */
+.oauth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid rgba(10, 61, 143, 0.2);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.oauth-btn:hover:not([disabled]) {
+  border-color: var(--azure);
+  background: rgba(14, 95, 203, 0.05);
+  transform: translateY(-1px);
+}
+
+.oauth-btn[disabled] {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+.oauth-mark {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oauth-btn {
+    transition: none;
+  }
+}
+
+/* The usage-style chooser uses the same control as a button. */
+button.plan-choose {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+.plan-current {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--azure-deep);
+  white-space: nowrap;
+}
+
+.plan-note {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+/* Orders this account placed: the cards the checkout tracker already uses. */
+.order-block {
+  margin: 24px 0 4px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(10, 61, 143, 0.12);
+  display: grid;
+  gap: 10px;
+}
+
+.order-block[hidden] {
+  display: none;
+}
+
+.order-block-head {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--azure-deep);
+}
+
+.order-block .pay-orders {
+  margin: 0;
+}
+
+/* ── The account pill bar: Usage / Orders / Plan / Devices / Invite ───────────────
+   The dashboard's tab bar, fitted into the account card: five equal
+   sections in one white pill - the one in use is filled. The account menu
+   (refresh, sign out) sits up by the title, so the bar is pure navigation. */
+
+/* The title row: who is signed in on the left, the account menu on the
+   right. */
+.acct-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.acct-head-text {
+  min-width: 0;
+}
+
+.acct-bar {
+  margin: 0 0 18px;
+  padding: 6px;
+  border: 1px solid rgba(10, 61, 143, 0.14);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(10, 61, 143, 0.08);
+}
+
+.acct-bar[hidden],
+.acct-panes[hidden] {
+  display: none;
+}
+
+.acct-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.acct-tab {
+  width: 100%;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.acct-tab:hover {
+  background: rgba(14, 95, 203, 0.08);
+  color: var(--azure-deep);
+}
+
+.acct-tab[aria-selected="true"] {
+  background: var(--azure-deep);
+  color: #ffffff;
+}
+
+/* One tab's section; inactive tabs stay out of the flow. */
+.acct-pane {
+  display: grid;
+  gap: 14px;
+}
+
+.acct-pane[hidden] {
+  display: none;
+}
+
+/* Inside a tab the blocks drop their section dividers - the bar divides. */
+.acct-pane .usage-block,
+.acct-pane .order-block,
+.acct-pane .plan-block,
+.acct-pane .device-block {
+  margin: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Usage reads as two white facts - the plan, then the weekly window - the
+   same shape as the plan rows and order cards around them. */
+.acct-pane .usage-line,
+.acct-pane .usage-window {
+  padding: 12px 14px;
+  border: 1px solid rgba(10, 61, 143, 0.16);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+/* The dropdown behind Menu. */
+.acct-menu-wrap {
+  position: relative;
+}
+
+.acct-menu-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(10, 61, 143, 0.22);
+  background: #ffffff;
+  color: var(--azure-deep);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.acct-menu-btn:hover {
+  background: #f4f8ff;
+  transform: translateY(-1px);
+}
+
+.acct-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 6;
+  display: grid;
+  min-width: 168px;
+  padding: 6px;
+  border: 1px solid rgba(10, 61, 143, 0.14);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 14px 30px rgba(10, 61, 143, 0.16);
+}
+
+.acct-menu[hidden] {
+  display: none;
+}
+
+.acct-menu-item {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.acct-menu-item:hover {
+  background: rgba(14, 95, 203, 0.08);
+}
+
+@media (max-width: 480px) {
+  .acct-head {
+    flex-wrap: wrap;
+  }
+
+  .acct-menu-wrap {
+    margin-left: auto;
+  }
+
+  .acct-tab {
+    padding: 8px 4px;
+    font-size: 12.5px;
+  }
+}
+
+/* ── The free month card on the account page ─────────────────────────────── */
+
+.trial-card {
+  display: grid;
+  gap: 14px;
+  margin: 4px 0 18px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  border: 1px solid rgba(31, 174, 90, 0.28);
+  background: linear-gradient(180deg, rgba(31, 174, 90, 0.1), rgba(31, 174, 90, 0.03));
+}
+
+.trial-card-main {
+  display: grid;
+  gap: 7px;
+}
+
+.trial-card-tag {
+  justify-self: start;
+  margin: 0;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1fae5a, #0f7a37);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.trial-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--azure-deep);
+}
+
+.trial-card-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.trial-card .trial-claim {
+  border: 0;
+  width: 100%;
+  cursor: pointer;
+  font-family: var(--font-display);
+}
+
+.trial-card.is-live {
+  border-color: rgba(31, 174, 90, 0.5);
+  background: linear-gradient(180deg, rgba(31, 174, 90, 0.16), rgba(31, 174, 90, 0.05));
+}
+
+.trial-card.is-done {
+  border-color: rgba(14, 95, 203, 0.22);
+  background: linear-gradient(180deg, rgba(14, 95, 203, 0.07), rgba(14, 95, 203, 0.02));
+}
+
+.trial-card.is-done .trial-card-tag {
+  background: linear-gradient(180deg, #8a97a8, #64707f);
+}
+
+/* ── The welcome screen: a freshly confirmed account ────────────────────── */
+
+.welcome-card {
+  width: min(520px, 92vw);
+}
+
+.welcome-tag {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1fae5a, #0f7a37);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* The free month, shown as two plain lines - no confetti, just the facts. */
+.welcome-gift {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 2px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(31, 174, 90, 0.28);
+  background: linear-gradient(180deg, rgba(31, 174, 90, 0.1), rgba(31, 174, 90, 0.03));
+}
+
+.welcome-gift .usage-line strong {
+  color: #0f7a37;
+}
+
+/* ── The required next step: install the app ─────────────────────────────── */
+
+/* The free month runs inside the Windows app, so once it is claimed the page
+   asks for the install - same card shape as the gift, in the site's azure. */
+/* Back from paying: one line that turns green once the plan is on. */
+.paid-banner {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 18px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(179, 120, 20, 0.35);
+  background: rgba(214, 160, 40, 0.1);
+}
+
+.paid-banner[hidden] {
+  display: none;
+}
+
+.paid-banner.done {
+  border-color: rgba(34, 130, 70, 0.4);
+  background: rgba(40, 150, 80, 0.1);
+}
+
+.paid-title {
+  font-size: 16px;
+}
+
+.paid-text {
+  font-size: 14px;
+  color: var(--ink-soft, #52525b);
+}
+
+.install-card {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 18px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  border: 1px solid rgba(14, 95, 203, 0.3);
+  background: linear-gradient(180deg, rgba(14, 95, 203, 0.09), rgba(14, 95, 203, 0.02));
+}
+
+.install-card[hidden] {
+  display: none;
+}
+
+.install-tag {
+  justify-self: start;
+  margin: 0;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--azure-deep);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.install-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--azure-deep);
+}
+
+.install-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.install-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: install-step;
+  display: grid;
+  gap: 9px;
+}
+
+.install-steps li {
+  position: relative;
+  counter-increment: install-step;
+  padding-left: 30px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.install-steps li::before {
+  content: counter(install-step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(14, 95, 203, 0.12);
+  color: var(--azure-deep);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.install-card .buy {
+  width: 100%;
+}
+
+.install-note {
+  margin: 0;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.auth-card-wide {
+  width: min(100%, 520px);
+}
+
+.authz-box {
+  border: 1px solid rgba(10, 61, 143, 0.18);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.6);
+  margin: 0 0 24px;
+  overflow: hidden;
+}
+
+.authz-label {
+  margin: 0;
+  padding: 12px 18px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--azure-deep);
+  border-bottom: 1px solid rgba(10, 61, 143, 0.14);
+}
+
+.authz-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.authz-avatar {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f0c2d8;
+  color: #7a2c52;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.authz-who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.authz-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.authz-kind {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+/* Which PC is asking. Sits above the account so the first thing read is the
+   machine the code belongs to, and the second is the account approving it. */
+.authz-pc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.authz-pc-mark {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(14, 95, 203, 0.1);
+  color: var(--azure-deep);
+}
+
+.authz-pc-who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.authz-pc-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.authz-pc-hint {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.authz-lead {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.authz-list {
+  margin: 0 0 26px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.authz-list li {
+  position: relative;
+  padding-left: 28px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* The tick, drawn rather than shipped as an image. */
+.authz-list li::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 5px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.authz-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.authz-btn {
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.18s ease, background 0.18s ease;
+}
+
+.authz-btn.deny {
+  background: transparent;
+  border: 1px solid rgba(10, 61, 143, 0.28);
+  color: var(--ink);
+}
+
+.authz-btn.deny:hover {
+  background: rgba(10, 61, 143, 0.06);
+}
+
+.authz-btn.allow {
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  color: #ffffff;
+}
+
+.authz-btn.allow:hover {
+  opacity: 0.88;
+}
+
+.authz-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* The one thing that must be read before tapping Authorize. */
+.authz-warn {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(155, 28, 34, 0.32);
+  border-radius: 12px;
+  background: rgba(155, 28, 34, 0.06);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #7d2b2f;
+}
+
+.authz-warn a {
+  color: #7d2b2f;
+}
+
+
+/* ── authorized devices ────────────────────────────────────────────────────
+   One row per PC approved through the authorize page, with a Revoke button
+   that signs just that PC out. */
+.device-block {
+  border-top: 1px solid rgba(10, 61, 143, 0.14);
+  padding-top: 22px;
+}
+
+.device-block-head {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--azure-deep);
+  margin-bottom: 10px;
+}
+
+.device-lead {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.device-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(10, 61, 143, 0.1);
+}
+
+.device-who {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.device-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.device-when {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.device-revoke {
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  border: 1px solid rgba(176, 42, 55, 0.32);
+  border-radius: 10px;
+  background: transparent;
+  color: #b02a37;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.device-revoke:hover {
+  background: rgba(176, 42, 55, 0.07);
+}
+
+.device-revoke:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* "Forgot password?" under the password field on the login page. */
+.forgot-link {
+  margin: -4px 0 12px;
+  text-align: right;
+  font-size: 14px;
+}
+
+.forgot-link a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Change password, opened from the account menu. */
+.pw-card {
+  margin: 0 0 18px;
+  padding: 16px 18px 12px;
+  border: 1px solid rgba(24, 24, 27, 0.4);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.pw-card[hidden],
+.pw-card .field[hidden],
+.pw-forgot[hidden] {
+  display: none;
+}
+
+.pw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pw-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.pw-close {
+  border: 0;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  padding: 2px 6px;
+}
+
+.pw-sub {
+  margin: 4px 0 12px;
+  font-size: 14.5px;
+}
+
+.pw-others {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 14px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pw-others input {
+  margin-top: 3px;
+}
+
+.pw-forgot {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+}
+
+/* The device list's groups: in use, and not used lately (with one-tap removal). */
+.device-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 4px;
+  font-family: "Inter", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c2410c;
+}
+
+.device-group:first-child {
+  margin-top: 4px;
+}
+
+.device-clean {
+  padding: 5px 12px;
+  border: 1px solid rgba(155, 28, 34, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: #9b1c22;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.device-clean:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.device-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* The plan offer on the welcome page: the install card's frame, one gap above. */
+.plan-offer {
+  margin-top: 14px;
+}
+
+/* The account page's Invite tab (referral.js). */
+.ref-link-row {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 10px;
+}
+
+.ref-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.14));
+  border-radius: 10px;
+  background: var(--paper, #fff);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.ref-copy,
+.ref-share-btn {
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper, #fff);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ref-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ref-share-btn {
+  background: transparent;
+  color: var(--ink);
+}
+
+.ref-share-btn:hover,
+.ref-copy:hover {
+  filter: brightness(1.08);
+}
+
+.ref-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The tutorial video's popup (referral.js). */
+.ref-video {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(24, 24, 27, 0.62);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.ref-video.is-in {
+  opacity: 1;
+}
+
+.ref-video-card {
+  position: relative;
+  width: min(960px, 100%);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #05061a;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  transform: translateY(10px);
+  transition: transform 0.25s ease;
+}
+
+.ref-video.is-in .ref-video-card {
+  transform: none;
+}
+
+.ref-video-card video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #05061a;
+}
+
+.ref-video-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(24, 24, 27, 0.55);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+html.ref-video-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-video,
+  .ref-video-card {
+    transition: none;
+  }
+}
+
+.ref-rules {
+  margin-top: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* A brand-new account: the numbers are hidden, so the first step gets the room. */
+.ref-empty {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.ref-lead[data-note]::after,
+#ref-lead[data-note]::after {
+  content: " " attr(data-note);
+  font-weight: 600;
+}
+
+/* "Not you? Use a different account" under the account the PC would join. */
+.authz-switch {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.authz-switch-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--sanguine, var(--azure));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.authz-switch-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

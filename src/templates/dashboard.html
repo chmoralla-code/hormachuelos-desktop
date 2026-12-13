@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse - Customer dashboard</title>
+<meta name="description" content="A calm customer dashboard: revenue, pipeline and recent customers.">
+<style>
+  /* Make it yours: the colours and the font live right here. */
+  :root {
+    --bg: #f3f4f9;
+    --card: #ffffff;
+    --ink: #1b1e2e;
+    --muted: #6b7188;
+    --line: #e6e8f0;
+    --brand: #4f46e5;
+    --brand-soft: #eceafd;
+    --green: #16a34a;
+    --amber: #d97706;
+    --red: #dc2626;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  .app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+
+  /* Sidebar */
+  .side { background: var(--card); border-right: 1px solid var(--line); padding: 24px 18px; display: flex; flex-direction: column; gap: 26px; position: sticky; top: 0; height: 100vh; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -.02em; padding: 0 8px; }
+  .logo i { width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(135deg, var(--brand), #8b5cf6); }
+  .side nav { display: grid; gap: 4px; }
+  .side nav a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; color: var(--muted); font-weight: 600; transition: background .15s, color .15s; }
+  .side nav a:hover { background: var(--bg); color: var(--ink); }
+  .side nav a.on { background: var(--brand-soft); color: var(--brand); }
+  .upgrade { margin-top: auto; padding: 18px; border-radius: 16px; background: linear-gradient(160deg, var(--brand), #7c3aed); color: #fff; display: grid; gap: 6px; font-size: 13px; }
+  .upgrade b { font-size: 15px; }
+  .upgrade span { opacity: .85; }
+  .upgrade a { margin-top: 8px; justify-self: start; background: #fff; color: var(--brand); padding: 8px 16px; border-radius: 99px; font-weight: 700; }
+
+  /* Top bar */
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 32px; border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, .7); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 2; }
+  .search { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; width: min(420px, 100%); color: var(--muted); }
+  .search input { border: 0; outline: 0; background: transparent; font: inherit; color: var(--ink); width: 100%; }
+  .who { display: flex; align-items: center; gap: 16px; color: var(--muted); }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #fda4af, #fb7185); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+
+  main { padding: 30px 32px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .title { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 28px; letter-spacing: -.03em; line-height: 1.15; }
+  .title p { color: var(--muted); margin-top: 2px; }
+  .btn { background: var(--brand); color: #fff; padding: 11px 20px; border-radius: 12px; font-weight: 700; box-shadow: 0 8px 20px rgba(79, 70, 229, .3); transition: transform .15s; }
+  .btn:hover { transform: translateY(-1px); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .card h2 { font-size: 16px; letter-spacing: -.01em; }
+  .card .hint { color: var(--muted); font-size: 13px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .kpi small { color: var(--muted); font-weight: 600; }
+  .kpi strong { display: block; font-size: 30px; letter-spacing: -.03em; line-height: 1.2; margin-top: 4px; }
+  .kpi .foot { display: flex; justify-content: space-between; align-items: end; margin-top: 8px; }
+  .delta { font-size: 13px; font-weight: 700; color: var(--green); background: #dcfce7; padding: 2px 9px; border-radius: 99px; }
+  .delta.down { color: var(--red); background: #fee2e2; }
+  .kpi svg.spark { width: 84px; height: 30px; color: var(--brand); }
+
+  .row { display: grid; grid-template-columns: 1.7fr 1fr; gap: 18px; }
+  .chart .head, .pipe .head { display: flex; justify-content: space-between; align-items: start; margin-bottom: 14px; }
+  .chart svg.plot { width: 100%; height: 220px; display: block; }
+  .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .seg { display: flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 3px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .seg span { padding: 5px 12px; border-radius: 8px; }
+  .seg .on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+  .stage { margin-top: 18px; }
+  .stage div { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 7px; }
+  .stage span { color: var(--muted); font-weight: 500; }
+  .bar { height: 9px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--brand), #8b5cf6); }
+
+  .scroll { overflow-x: auto; margin: 12px -8px 0; }
+  table { width: 100%; min-width: 640px; border-collapse: collapse; }
+  th { text-align: left; color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 13px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #fafbff; }
+  .who2 { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .who2 small { display: block; color: var(--muted); font-weight: 500; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 3px 11px; border-radius: 99px; background: var(--bg); }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.ok { color: var(--green); background: #dcfce7; }
+  .pill.trial { color: var(--amber); background: #fef3c7; }
+  .pill.lost { color: var(--red); background: #fee2e2; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  @media (max-width: 1000px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; }
+    .side nav { display: flex; flex-wrap: wrap; }
+    .side nav a { padding: 8px 12px; }
+    .upgrade { display: none; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .row { grid-template-columns: 1fr; }
+    .top, main { padding-inline: 18px; }
+  }
+  @media (max-width: 520px) {
+    .kpis { grid-template-columns: 1fr; }
+    .side nav a span { display: none; }
+    .who svg { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <a class="logo" href="#"><i></i>Pulse</a>
+    <nav aria-label="Main">
+      <a class="on" href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span></a>
+      <a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.7 2.8 2.3 3 5.2"/></svg><span>Customers</span></a>
+      <a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Deals</span></a>
+      <a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Tasks</span></a>
+      <a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Reports</span></a>
+      <a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="upgrade"><b>Go further with Pro</b><span>Unlock forecasting and automations.</span><a href="#">Upgrade</a></div>
+  </aside>
+
+  <div>
+    <div class="top">
+      <label class="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search customers, deals, tasks..." aria-label="Search"></label>
+      <div class="who"><svg class="i" viewBox="0 0 24 24" aria-label="Notifications"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 0 0 4 0"/></svg><span class="avatar">SK</span></div>
+    </div>
+
+    <main>
+      <div class="title">
+        <div><h1>Good morning, Sam</h1><p>Here is what is happening with your pipeline today.</p></div>
+        <a class="btn" href="#">+ New deal</a>
+      </div>
+
+      <div class="kpis">
+        <div class="card kpi"><small>Monthly revenue</small><strong>$48,260</strong><div class="foot"><span class="delta">+12.4%</span><svg class="spark" viewBox="0 0 84 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,24 14,20 26,22 38,13 50,16 62,8 74,11 82,4"/></svg></div></div>
+        <div class="card kpi"><small>New customers</small><strong>312</strong><div class="foot"><span class="delta">+8.1%</span><svg class="spark" viewBox="0 0 84 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,20 14,22 26,15 38,18 50,11 62,14 74,7 82,9"/></svg></div></div>
+        <div class="card kpi"><small>Deals won</small><strong>58</strong><div class="foot"><span class="delta">+4.6%</span><svg class="spark" viewBox="0 0 84 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,18 14,14 26,19 38,12 50,15 62,10 74,13 82,6"/></svg></div></div>
+        <div class="card kpi"><small>Churn rate</small><strong>1.9%</strong><div class="foot"><span class="delta down">+0.3%</span><svg class="spark" style="color:#dc2626" viewBox="0 0 84 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,8 14,12 26,9 38,15 50,13 62,18 74,16 82,22"/></svg></div></div>
+      </div>
+
+      <div class="row">
+        <section class="card chart">
+          <div class="head"><div><h2>Revenue</h2><span class="hint">Last 12 months</span></div><div class="seg"><span>Week</span><span>Month</span><span class="on">Year</span></div></div>
+          <svg class="plot" viewBox="0 0 640 220" preserveAspectRatio="none" role="img" aria-label="Revenue rising over the last 12 months">
+            <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5" stop-opacity=".28"/><stop offset="1" stop-color="#4f46e5" stop-opacity="0"/></linearGradient></defs>
+            <g stroke="#e6e8f0" stroke-width="1"><line x1="0" y1="40" x2="640" y2="40"/><line x1="0" y1="95" x2="640" y2="95"/><line x1="0" y1="150" x2="640" y2="150"/><line x1="0" y1="205" x2="640" y2="205"/></g>
+            <path d="M0 170 C50 162 90 118 150 126 S250 76 310 92 S420 44 480 62 S590 30 640 22 L640 220 L0 220 Z" fill="url(#fill)"/>
+            <path d="M0 170 C50 162 90 118 150 126 S250 76 310 92 S420 44 480 62 S590 30 640 22" fill="none" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="axis"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+        </section>
+
+        <section class="card pipe">
+          <div class="head"><div><h2>Pipeline</h2><span class="hint">Open deals by stage</span></div></div>
+          <div class="stage"><div>Lead <span>120</span></div><div class="bar"><i style="width:100%"></i></div></div>
+          <div class="stage"><div>Qualified <span>74</span></div><div class="bar"><i style="width:62%"></i></div></div>
+          <div class="stage"><div>Proposal <span>41</span></div><div class="bar"><i style="width:34%"></i></div></div>
+          <div class="stage"><div>Won <span>28</span></div><div class="bar"><i style="width:23%"></i></div></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="head" style="display:flex;justify-content:space-between;align-items:center"><div><h2>Recent customers</h2><span class="hint">The latest six</span></div><a href="#" style="color:var(--brand);font-weight:700;font-size:14px">View all</a></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Customer</th><th>Plan</th><th>Status</th><th class="num">MRR</th><th>Last contact</th></tr></thead>
+            <tbody>
+              <tr><td><div class="who2"><span class="dot" style="background:#6366f1">NW</span><div>Northwind<small>Ava Chen</small></div></div></td><td>Enterprise</td><td><span class="pill ok">Active</span></td><td class="num">$4,200</td><td>Today</td></tr>
+              <tr><td><div class="who2"><span class="dot" style="background:#f59e0b">OR</span><div>Orbit Labs<small>Marcus Lee</small></div></div></td><td>Pro</td><td><span class="pill trial">Trial</span></td><td class="num">$0</td><td>Yesterday</td></tr>
+              <tr><td><div class="who2"><span class="dot" style="background:#10b981">FD</span><div>Foldable<small>Priya Shah</small></div></div></td><td>Pro</td><td><span class="pill ok">Active</span></td><td class="num">$890</td><td>2 days ago</td></tr>
+              <tr><td><div class="who2"><span class="dot" style="background:#ec4899">PC</span><div>Pinecone<small>Daniel Ortiz</small></div></div></td><td>Starter</td><td><span class="pill lost">Churned</span></td><td class="num">$0</td><td>1 week ago</td></tr>
+              <tr><td><div class="who2"><span class="dot" style="background:#0ea5e9">AC</span><div>Acme Co<small>Hana Kimura</small></div></div></td><td>Enterprise</td><td><span class="pill ok">Active</span></td><td class="num">$3,650</td><td>1 week ago</td></tr>
+              <tr><td><div class="who2"><span class="dot" style="background:#8b5cf6">SL</span><div>Sol Bakery<small>Tom Becker</small></div></div></td><td>Starter</td><td><span class="pill trial">Trial</span></td><td class="num">$0</td><td>2 weeks ago</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

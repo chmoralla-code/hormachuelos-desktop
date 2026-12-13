@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title></title>
+<style>
+/* v2 (white): text in the accent (and white on the accent plate) clears WCAG 4.5:1. */
+:root{--bg:#ffffff;--ink:#0b0c0e;--muted:#52525b;--dim:#71717a;--accent:#047857;--plate-ink:#ffffff;--line:rgba(11,12,14,.18);
+  --display:"Inter","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono","Consolas",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--bg)}
+#stage{position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--display);-webkit-font-smoothing:antialiased}
+#bg{position:absolute;inset:0;background:var(--bg)}
+.wash{position:absolute;inset:0;display:none} /* v2: pure white, no tint */
+#ghost{position:absolute;inset:0;overflow:hidden}
+.ghostrow{position:absolute;left:0;white-space:nowrap;font-family:var(--display);font-weight:900;letter-spacing:-.03em;line-height:.9;text-transform:uppercase;color:rgba(11,12,14,.07)}
+.badge{position:absolute;z-index:2;background:#ffffff;color:var(--ink);border:1px solid rgba(11,12,14,.1);box-shadow:0 18px 44px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.06)}
+#grid{display:none;position:absolute;inset:-200px;background-image:repeating-linear-gradient(45deg,rgba(11,12,14,.035) 0 8px,transparent 8px 84px)}
+#grain{display:none}
+.shot{position:absolute;inset:0;display:none;z-index:3}
+.shot.on{display:block}
+.abs{position:absolute}
+.display{font-family:var(--display);font-weight:800;letter-spacing:-.04em;line-height:.92}
+.mono{font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.muted{color:var(--muted)}
+.plate{position:absolute;overflow:hidden;background:var(--accent);color:var(--plate-ink)}
+.frame{position:absolute;background:#ffffff;border:1px solid rgba(11,12,14,.12);border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(15,23,42,.18),0 4px 12px rgba(15,23,42,.06)}
+.frame .bar{display:flex;align-items:center;gap:9px;padding:0 16px;background:#f4f4f5;border-bottom:1px solid rgba(11,12,14,.08)}
+.frame .dot{width:9px;height:9px;border-radius:50%;background:#d4d4d8}
+.frame .addr{margin-left:12px;font-family:var(--mono);color:#52525b;background:#ffffff;border:1px solid rgba(11,12,14,.08);padding:4px 14px;border-radius:20px}
+.frame .view{position:relative;overflow:hidden}
+.frame img,.card img,.phone img{display:block}
+.card{position:absolute;border-radius:16px;overflow:hidden;background:#ffffff;border:1px solid rgba(11,12,14,.1);box-shadow:0 26px 60px rgba(15,23,42,.18),0 3px 10px rgba(15,23,42,.06)}
+.phone{position:absolute;background:#18181b;border:2px solid #3f3f46;box-shadow:0 36px 80px rgba(15,23,42,.26),0 4px 12px rgba(15,23,42,.08)}
+.chip{display:inline-block;font-family:var(--mono);letter-spacing:.1em;color:#27272a;background:#ffffff;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+#chrome{position:absolute;inset:0;z-index:6;pointer-events:none}
+#rail{position:absolute;height:2px;background:rgba(11,12,14,.12)}
+#railfill{position:absolute;left:0;top:0;height:2px;background:var(--accent);width:0}
+#raildot{position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.tick{position:absolute;top:-5px;width:1px;height:12px;background:rgba(11,12,14,.3)}
+/* Type set like print: kerning and ligatures on, and headlines broken into
+   even lines instead of leaving one word alone on the last. */
+#stage{font-kerning:normal;font-feature-settings:"kern","liga";text-rendering:geometricPrecision;text-wrap:balance}
+/* One grade on every frame: a touch more contrast and colour, corners pulled down so the eye sits mid-frame. A scene sets --grade:none / --vignette:0 to skip it. */
+#stage{filter:var(--grade,contrast(1.04) saturate(1.07))}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2147483000;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(15,23,42,var(--vignette,0)) 100%)}
+</style>
+</head>
+<body>
+<div id="stage"><div id="bg"><div id="washA" class="wash"></div><div id="washB" class="wash"></div><div id="ghost"></div><div id="grid"></div></div><div id="grain"></div><div id="shots"></div><div id="chrome"></div></div>
+<script src="motion.js"></script>
+<script src="vo.js"></script>
+<!-- the kit is saved in video/ and the scene in video/run-<id>/: either place works -->
+<script>if (!window.M) document.write('<script src="../motion.js"><\/script>');</script>
+<script>
+// =====================================================================
+// FILM - the only part to edit. Words from the site, pictures from shots/.
+// =====================================================================
+const FILM = {
+  width: 1080, height: 1920, end: 26,
+  speed: 1,
+  brand: "EXAMPLE", address: "example.com",
+  palette: { bg: "#ffffff", ink: "#0b0c0e", muted: "#52525b", accent: "#047857", plateInk: "#ffffff" },
+  // Paste beats_sec from beats.json: the cuts snap to it. Or give cuts: [0, 2.1, ...] yourself.
+  beats: [],
+  drop: null, // drop_sec from beats.json as it stands (made with --start, on the film's clock): a cut, a riser and a hit land on it
+  shots: [
+    { layout: "hook", big: "10K+", count: 10, suffix: "K+", caption: "Happy customers", kicker: "Example tagline", sub: ["Line from the site"] },
+    { layout: "browser", img: "shots/home-hero.png", label: "Home", title: "The site's own headline" },
+    { layout: "card", img: "shots/home-pro-plan.png", title: "Pro plan", big: "$20", caption: "per month" },
+    { layout: "scroll", img: "shots/home-full.png", label: "Everything on one page" },
+    { layout: "cta", cta: "The site's own call to action", tagline: "A line from the site" },
+  ],
+};
+// =====================================================================
+
+const W = FILM.width, H = FILM.height, END = FILM.end;
+// FILM.speed (motion.js M.speeds): every layout runs on a clock sped up by
+// "elements", words and chips come in by "text", and the wash crossfade at a
+// cut lasts 1/"transitions" as long. Shots themselves are as long as
+// FILM.shots makes them: a faster film needs more shots.
+const SP = M.speeds(FILM.speed);
+const portrait = H > W * 1.2, square = !portrait && H > W * 0.8;
+const u = Math.min(W, H) / 1080;              // type scale: 1 at 1080 short side
+const PAD = Math.round((portrait ? 64 : 96) * u);
+const px = (v) => `${Math.round(v)}px`;
+const $ = (id) => document.getElementById(id);
+const ease = M.ease;
+const p = (t, a, b) => M.prog(t, a, b);
+const el = (tag, cls, parent, css = {}, text = null) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  Object.assign(node.style, css);
+  if (text != null) node.textContent = text;
+  parent?.appendChild(node);
+  return node;
+};
+
+// ---- the cuts: given, or one per shot snapped to the beat grid
+function planCuts() {
+  if (Array.isArray(FILM.cuts) && FILM.cuts.length === FILM.shots.length) return FILM.cuts;
+  const n = FILM.shots.length;
+  const beats = (FILM.beats ?? []).filter((b) => b > 0.3 && b < END - 0.6);
+  const cuts = [0];
+  for (let i = 1; i < n; i++) {
+    const ideal = (END * i) / n;
+    const floor = cuts[i - 1] + 0.9 / SP.elements;
+    const near = beats.filter((b) => b >= floor).sort((a, b) => Math.abs(a - ideal) - Math.abs(b - ideal))[0];
+    cuts.push(near !== undefined && Math.abs(near - ideal) < 1.2 ? near : Math.max(floor, ideal));
+  }
+  return M.endHold(M.dropCut(cuts, FILM.drop), END); // the end card keeps its address on screen 2s
+}
+const CUTS = planCuts();
+const spanOf = (i) => (CUTS[i + 1] ?? END) - CUTS[i];
+// A shot's length on its layout's own clock (sped up by "elements").
+const spanQ = (i) => spanOf(i) * SP.elements;
+// A layout's q moved onto the text clock: words come in at "text" speed.
+const textQ = (q) => (q / SP.elements) * SP.text;
+
+// ---- sound cues follow the cuts: a riser in, whooshes and clicks, a stamp out
+window.SFX = [...CUTS.map((t, i) => {
+  const layout = FILM.shots[i].layout;
+  const kind = i === 0 ? "riser" : layout === "cta" ? "stamp" : layout === "stat" ? "chime" : ["card", "phone"].includes(layout) ? "click" : "whoosh";
+  return { t: Number(t.toFixed(3)), kind, pan: kind === "click" ? (i % 2 ? 0.35 : -0.35) : 0 };
+})];
+
+// ---- voiceover lines (make-voice.mjs): each starts on its shot's cut
+window.VO = FILM.shots.flatMap((shot, i) => (shot.vo ? [{ t: Number(CUTS[i].toFixed(3)), text: shot.vo }] : []));
+
+// Fits a picture into a box without cropping it: the frame edge never slices a screenshot.
+function fit(img, maxW, maxH) {
+  const r = img.naturalWidth / img.naturalHeight || 1;
+  let w = maxW, h = w / r;
+  if (h > maxH) { h = maxH; w = h * r; }
+  img.style.width = px(w); img.style.height = px(h);
+  return { w, h };
+}
+// Big words shrink to their box instead of running off a plate or the frame.
+const fitWidth = (node, maxW) => { node._maxW = maxW; return node; };
+function fitText(node) {
+  if (!node._maxW) return;
+  let size = parseFloat(node.style.fontSize) || 100;
+  for (let k = 0; k < 40 && node.scrollWidth > node._maxW && size > 12; k++) { size *= 0.94; node.style.fontSize = px(size); }
+}
+const picture = (src) => { const img = new Image(); img.src = src; img.alt = ""; return img; };
+
+// ---- devices (motion.js M.devicePool / devicePick / dress): each screen shot
+// stands in a device picked per film, seeded so a film renders the same every
+// time; never the same device twice in a row.
+const SEED = FILM.seed ?? FILM.brand;
+let lastDevice = null;
+function pickDevice(s, i, w, h, o = {}) {
+  if (s.device === "none") return null;
+  const kind = s.device ?? M.devicePick(SEED, String(i), M.devicePool(w, h, o), lastDevice);
+  lastDevice = kind;
+  return kind;
+}
+// What a device draws outside its screen, [top, side, bottom], for a w x h screen.
+const ROOM = {
+  phone: (w, h) => { const b = Math.min(w, h) * 0.05; return [b, b, b]; },
+  tablet: (w, h) => { const b = Math.min(w, h) * 0.055; return [b, b, b]; },
+  monitor: (w, h) => [w * 0.016, w * 0.016, w * 0.06 + h * 0.17],
+  browser: (w) => [Math.max(22, w * 0.042), 0, 0],
+  layers: (w, h) => [h * 0.12, w * 0.07, h * 0.12],
+  callouts: (w, h) => [0, w * 0.3, 0],
+};
+// The largest screen of aspect r whose device, chrome and all, fits a bw x bh box.
+function deviceBox(r, kind, bw, bh) {
+  let w = Math.min(bw, bh * r), h = w / r;
+  const [t, s, b] = ROOM[kind](w, h);
+  const k = Math.min(1, bw / (w + 2 * s), bh / (h + t + b));
+  w *= k; h *= k;
+  const [top, side, bottom] = ROOM[kind](w, h);
+  return { w, h, top, side, bottom };
+}
+
+// ---- a colour wash per shot, so the film keeps changing mood (the 10/10
+// reference moved purple -> blue -> red -> teal). `wash` on a shot or
+// palette.washes pick them; otherwise they turn around the accent's hue.
+function hueOf(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? "");
+  if (!m) return 150;
+  const [r, g, b] = [0, 2, 4].map((k) => parseInt(m[1].slice(k, k + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  if (!d) return 0;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+const WASH_TURNS = [0, 215, 35, 265, 330, 180];
+function washOf(i) {
+  const s = FILM.shots[i];
+  if (s.wash) return s.wash;
+  const list = FILM.palette?.washes;
+  if (list?.length) return list[i % list.length];
+  const h = Math.round((hueOf(FILM.palette?.accent) + WASH_TURNS[i % WASH_TURNS.length]) % 360);
+  return `hsl(${h} 85% 55%)`;
+}
+// On white a wash is a light tint: strong enough to see the mood turn, light enough for near-black type.
+const washCss = (c) => `radial-gradient(90% 55% at 50% 30%, color-mix(in srgb, ${c} 20%, transparent), transparent 72%), radial-gradient(70% 40% at 85% 105%, color-mix(in srgb, ${c} 16%, transparent), transparent 70%)`;
+const ghostOf = (i) => FILM.shots[i].ghost ?? FILM.ghost ?? FILM.brand ?? "";
+
+// A floating price or number over a picture: a shot's badge, with big and caption.
+function makeBadge(root, b) {
+  if (!b) return null;
+  const node = el("div", "badge", root, { borderRadius: px(20 * u), padding: `${px(18 * u)} ${px(28 * u)}` });
+  el("div", "display", node, { fontSize: px(58 * u), letterSpacing: "-.03em" }, b.big ?? "");
+  if (b.caption) el("div", "mono muted", node, { fontSize: px(15 * u), marginTop: px(8 * u) }, b.caption);
+  return node;
+}
+const popBadge = (node, q) => {
+  if (!node) return;
+  const k = ease.outBack(p(q, 0.3, 0.62));
+  node.style.opacity = p(q, 0.3, 0.42);
+  node.style.transform = `scale(${(0.6 + 0.4 * k).toFixed(4)})`;
+};
+
+// ---- layouts: build(shot, root, i) returns animate(t, local) for that shot
+const LAYOUTS = {
+  hook(s, root) {
+    const k = el("div", "abs mono muted", root, { left: px(PAD), top: px(H * 0.1), fontSize: px(22 * u) }, s.kicker ?? "");
+    const num = fitWidth(el("div", "abs display", root, { left: px(PAD - 6 * u), top: px(H * (portrait ? 0.17 : 0.2)), fontSize: px((portrait ? 300 : 260) * u), whiteSpace: "nowrap" }, s.big ?? ""), W - PAD * 2 - 60 * u);
+    const cap = el("div", "abs mono", root, { left: px(PAD), top: px(H * (portrait ? 0.17 : 0.2) + (portrait ? 290 : 250) * u), fontSize: px(34 * u), letterSpacing: ".3em" }, s.caption ?? "");
+    const sub = el("div", "abs mono muted", root, { left: px(PAD), bottom: px(H * (portrait ? 0.23 : 0.16)), fontSize: px(22 * u), lineHeight: 2 });
+    (s.sub ?? []).forEach((line) => el("div", "", sub, {}, line));
+    const line = el("div", "abs", root, { right: px(PAD * 1.8), top: px(H * 0.15), width: px(2 * u), background: "var(--accent)" });
+    const reach = H * 0.65;
+    return (t, q) => {
+      // Counts up from this shot's own cut, wherever the hook sits in the film.
+      if (s.count != null) num.textContent = (s.prefix ?? "") + M.tween(q, 0.04, Math.min(1, spanQ(s._i) * 0.6), 0, s.count, ease.outQuart).toFixed(String(s.count).includes(".") ? 1 : 0) + (s.suffix ?? "");
+      const tq = textQ(q);
+      num.style.transform = `translateY(${((1 - ease.outCubic(p(tq, 0, 0.45))) * 90 * u).toFixed(1)}px)`;
+      cap.style.opacity = ease.outCubic(p(tq, 0.15, 0.6));
+      k.style.opacity = ease.outCubic(p(tq, 0, 0.4));
+      line.style.height = px(ease.outExpo(p(q, 0.1, 1.1)) * reach);
+    };
+  },
+
+  browser(s, root, i) {
+    const band = el("div", "plate", root, portrait
+      ? { left: "0", top: px(H * 0.1), width: px(W), height: px(H * 0.18) }
+      : { left: "0", top: "0", width: px(W * 0.36), height: px(H) });
+    // Low enough that the shot's drift up never carries the label under a phone app's tabs.
+    const head = el("div", "abs", root, portrait ? { left: px(PAD), top: px(H * 0.12), width: px(W - PAD * 2), color: "var(--plate-ink)" } : { left: px(PAD), top: px(H * 0.3), width: px(W * 0.36 - PAD * 2), color: "var(--plate-ink)" });
+    el("div", "mono", head, { fontSize: px(20 * u) }, s.label ?? "");
+    el("div", "display", head, { fontSize: px((portrait ? 64 : 72) * u), marginTop: px(16 * u), lineHeight: 1 }, s.title ?? "");
+    const box = portrait
+      ? { left: PAD, top: H * 0.29, w: W - PAD * 2, h: H * 0.56 }
+      : { left: W * 0.36 + PAD, top: PAD * 1.2, w: W * 0.64 - PAD * 2, h: H - PAD * 2.4 };
+    const frame = el("div", "frame", root, { left: px(box.left), top: px(box.top) });
+    const bar = el("div", "bar", frame, { height: px(44 * u) });
+    for (let d = 0; d < 3; d++) el("i", "dot", bar);
+    el("span", "addr", bar, { fontSize: px(14 * u) }, FILM.address);
+    const view = el("div", "view", frame);
+    const img = view.appendChild(picture(s.img));
+    frame.dataset.fit = JSON.stringify(box);
+    let dressed = null;
+    frame._fit = () => {
+      const kind = dressed ? null : pickDevice(s, i, img.naturalWidth, img.naturalHeight, { still: true });
+      if (!kind) {
+        if (dressed) return;
+        const f = fit(img, box.w, box.h - 44 * u); view.style.width = px(f.w); view.style.height = px(f.h);
+        return;
+      }
+      // The device's own chrome stands in for this frame's bar.
+      const d = deviceBox(img.naturalWidth / img.naturalHeight, kind, box.w, box.h);
+      bar.remove();
+      frame.className = "abs";
+      for (const n of [frame, view, img]) Object.assign(n.style, { width: px(d.w), height: px(d.h) });
+      Object.assign(frame.style, { left: px(box.left + (box.w - d.w) / 2), top: px(box.top + d.top) });
+      dressed = M.dress(frame, kind, { url: FILM.address });
+      dressed.fit(d.w, d.h);
+    };
+    return (t, q) => {
+      const e = 1 - ease.outCubic(p(q, 0, 0.45));
+      dressed?.set(q / spanQ(s._i));
+      frame.style.transform = `translateY(${(e * 105 * u).toFixed(1)}px)`;
+      head.style.transform = `translateY(${(-e * 45 * u).toFixed(1)}px)`;
+      img.style.transform = `scale(${(1 + 0.03 * q / spanQ(s._i)).toFixed(4)})`;
+      band.style.opacity = 1;
+    };
+  },
+
+  scroll(s, root, i) {
+    const box = portrait ? { left: PAD, top: H * 0.17, w: W - PAD * 2, h: H * 0.68 } : { left: PAD, top: PAD * 1.4, w: W - PAD * 2, h: H - PAD * 2.6 };
+    el("div", "abs mono muted", root, { left: px(PAD), top: px(box.top - 56 * u), fontSize: px(20 * u) }, s.label ?? "");
+    const frame = el("div", "frame", root, { left: px(box.left), top: px(box.top), width: px(box.w) });
+    const bar = el("div", "bar", frame, { height: px(44 * u) });
+    for (let d = 0; d < 3; d++) el("i", "dot", bar);
+    el("span", "addr", bar, { fontSize: px(14 * u) }, FILM.address);
+    const view = el("div", "view", frame, { width: px(box.w), height: px(box.h - 44 * u) });
+    const img = view.appendChild(picture(s.img));
+    let travel = 0, dressed = null;
+    frame._fit = () => {
+      let vw = box.w, vh = box.h - 44 * u;
+      // The screen is the window the page scrolls through: no layers (a scrolled page is no still).
+      const kind = dressed ? dressed.kind : pickDevice(s, i, box.w, box.h);
+      if (kind) {
+        const d = deviceBox({ phone: 0.5, tablet: box.w > box.h ? 4 / 3 : 3 / 4, monitor: 1.6 }[kind] ?? box.w / box.h, kind, box.w, box.h);
+        vw = d.w; vh = d.h;
+        if (!dressed) {
+          bar.remove();
+          frame.className = "abs";
+          for (const n of [frame, view]) Object.assign(n.style, { width: px(vw), height: px(vh) });
+          Object.assign(frame.style, { left: px(box.left + (box.w - vw) / 2), top: px(box.top + d.top) });
+          dressed = M.dress(frame, kind, { url: FILM.address });
+          dressed.fit(vw, vh);
+        }
+      }
+      img.style.width = px(vw);
+      img.style.height = "auto";
+      travel = Math.max(0, vw * img.naturalHeight / img.naturalWidth - vh);
+    };
+    return (t, q) => {
+      const e = 1 - ease.outCubic(p(q, 0, 0.4));
+      dressed?.set(q / spanQ(s._i));
+      frame.style.transform = `translateY(${(e * 90 * u).toFixed(1)}px)`;
+      const k = ease.inOutCubic(p(q, 0.25, spanQ(s._i) - 0.1));
+      img.style.transform = `translateY(${(-k * travel).toFixed(1)}px)`;
+    };
+  },
+
+  card(s, root, i) {
+    const left = (s.side ?? (i % 2 ? "right" : "left")) === "left";
+    const cardBox = portrait ? { w: W * 0.52, h: H * 0.52 } : { w: W * 0.34, h: H - PAD * 2.6 };
+    const card = el("div", "card", root);
+    const img = card.appendChild(picture(s.img));
+    const plateW = portrait ? W - PAD * 3 - cardBox.w : W * 0.42;
+    const plate = el("div", "plate", root, { width: px(plateW), height: px(portrait ? H * 0.3 : H * 0.62) });
+    const side = el("div", "abs", root, { width: px(plateW - 64 * u), color: "var(--plate-ink)" });
+    el("div", "", side, { fontSize: px(32 * u), fontWeight: 600 }, s.title ?? "");
+    fitWidth(el("div", "display", side, { fontSize: px((portrait ? 128 : 150) * u), marginTop: px(18 * u), whiteSpace: "nowrap", display: "inline-block" }, s.big ?? ""), plateW - 64 * u);
+    el("div", "mono", side, { fontSize: px(18 * u), marginTop: px(16 * u) }, s.caption ?? "");
+    const foot = el("div", "abs mono muted", root, { fontSize: px(19 * u) }, s.body ?? "");
+    const badge = makeBadge(root, s.badge);
+    card._fit = () => {
+      const f = fit(img, cardBox.w, cardBox.h);
+      const top = portrait ? H * 0.22 : (H - f.h) / 2;
+      const cardX = left ? PAD : W - PAD - f.w;
+      Object.assign(card.style, { left: px(cardX), top: px(top) });
+      const plateX = left ? cardX + f.w + PAD : cardX - PAD - plateW;
+      Object.assign(plate.style, { left: px(plateX), top: px(top + 30 * u) });
+      Object.assign(side.style, { left: px(plateX + 32 * u), top: px(top + 62 * u) });
+      Object.assign(foot.style, { left: px(PAD), top: px(Math.min(H - PAD * 2.4, top + Math.max(f.h, H * 0.3) + 60 * u)) });
+      // The badge overlaps the picture's lower inner corner.
+      if (badge) Object.assign(badge.style, { left: px(left ? cardX + f.w - 120 * u : cardX - 60 * u), top: px(top + f.h - 70 * u), transformOrigin: "center" });
+    };
+    return (t, q) => {
+      const e = (1 - ease.outCubic(p(q, 0, 0.42))) * 60 * u;
+      card.style.transform = `translateX(${(left ? -e : e).toFixed(1)}px)`;
+      side.style.transform = `translateX(${(left ? e : -e).toFixed(1)}px)`;
+      plate.style.transform = `translateX(${(left ? e : -e).toFixed(1)}px)`;
+      popBadge(badge, q);
+    };
+  },
+
+  phone(s, root, i) {
+    const left = (s.side ?? (i % 2 ? "right" : "left")) === "left";
+    // fan: [img, ...] - two more screens fanned out behind the main one, words above
+    // (portrait) or beside (landscape), and no plate.
+    const fan = (s.fan ?? []).slice(0, 2);
+    const fanned = fan.length > 0;
+    const box = fanned
+      ? (portrait ? { w: W * 0.44, h: H * 0.56 } : { w: W * 0.2, h: H - PAD * 2.4 })
+      : (portrait ? { w: W * 0.52, h: H * 0.74 } : { w: W * 0.26, h: H - PAD * 2 });
+    const makePhone = (src) => {
+      const node = el("div", "phone", root, { padding: px(14 * u), borderRadius: px(56 * u) });
+      const pic = node.appendChild(picture(src));
+      pic.style.borderRadius = px(42 * u);
+      return [node, pic];
+    };
+    const backs = fan.map((src) => makePhone(src));
+    // A plate under the words fills the side the phone leaves empty (a phone alone
+    // left a third of a vertical frame bare and scored 5.9 on frame use).
+    const plate = fanned ? null : el("div", "plate", root, { transformOrigin: left ? "left center" : "right center" });
+    const [phone, img] = makePhone(s.img);
+    const side = el("div", "abs", root, { width: px(fanned ? (portrait ? W - PAD * 2 : W * 0.34) : portrait ? W - box.w - PAD * 3 : W * 0.4) });
+    el("div", "mono muted", side, { fontSize: px(20 * u) }, s.label ?? "");
+    el("div", "display", side, { fontSize: px((portrait ? 72 : 88) * u), marginTop: px(20 * u) }, s.title ?? "");
+    el("div", "mono muted", side, { fontSize: px(19 * u), lineHeight: 1.8, letterSpacing: ".04em", textTransform: "none", marginTop: px(30 * u) }, s.body ?? "");
+    const chips = el("div", "", side, { display: "flex", flexWrap: "wrap", gap: px(10 * u), marginTop: px(36 * u) });
+    (s.chips ?? []).forEach((c) => el("span", "chip", chips, { fontSize: px(16 * u), padding: `${px(10 * u)} ${px(16 * u)}` }, c));
+    const badge = makeBadge(root, s.badge);
+    // Far enough out to show the fanned screens, near enough to keep them in the frame.
+    const spread = W * (portrait ? 0.2 : 0.13);
+    let dressed = null;
+    phone._fit = () => {
+      // The front screen stands in a picked device in place of this frame; the fan keeps its own.
+      const kind = dressed ? dressed.kind : pickDevice(s, i, img.naturalWidth, img.naturalHeight, { still: true });
+      let f, phoneW, edge = 0, lift = 0;
+      if (kind) {
+        const d = deviceBox(img.naturalWidth / img.naturalHeight, kind, box.w, box.h);
+        f = d; phoneW = d.w; edge = d.side; lift = (d.bottom - d.top) / 2;
+        if (!dressed) {
+          phone.className = "abs";
+          Object.assign(phone.style, { padding: "0", borderRadius: "", width: px(d.w), height: px(d.h) });
+          Object.assign(img.style, { borderRadius: "0", width: px(d.w), height: px(d.h) });
+          dressed = M.dress(phone, kind);
+          dressed.fit(d.w, d.h);
+        }
+      } else {
+        f = fit(img, box.w - 28 * u, box.h - 28 * u);
+        phoneW = f.w + 28 * u;
+      }
+      let x, top;
+      if (fanned) {
+        top = portrait ? H * 0.3 : (H - f.h) / 2 - lift;
+        const mid = portrait ? W / 2 : W * 0.66;
+        x = mid - phoneW / 2;
+        backs.forEach(([node, pic], k) => {
+          fit(pic, f.w, f.h);
+          const dir = k ? 1 : -1;
+          Object.assign(node.style, { left: px(x + dir * spread), top: px(top + 40 * u), transformOrigin: "center bottom" });
+        });
+        Object.assign(side.style, portrait ? { left: px(PAD), top: px(H * 0.1) } : { left: px(PAD), top: px(H * 0.28) });
+      } else {
+        top = (H - f.h) / 2 - lift;
+        x = left ? PAD * 1.3 + edge : W - PAD * 1.3 - phoneW - edge;
+        Object.assign(side.style, left ? { left: px(x + phoneW + edge + PAD * 0.7), top: px(top + 120 * u) } : { left: px(PAD), top: px(top + 120 * u) });
+        const plateTop = top + f.h * 0.56, plateH = f.h * 0.44 - 20 * u;
+        Object.assign(plate.style, left
+          ? { left: px(x + phoneW * 0.5), width: px(W - x - phoneW * 0.5), top: px(plateTop), height: px(plateH) }
+          : { left: "0", width: px(x + phoneW * 0.5), top: px(plateTop), height: px(plateH) });
+      }
+      Object.assign(phone.style, { left: px(x), top: px(top) });
+      // The badge overlaps the screen's lower corner on the side of the words.
+      const inner = fanned || left;
+      if (badge) Object.assign(badge.style, { left: px(inner ? x + phoneW - 120 * u : x - 60 * u), top: px(top + f.h - 90 * u), transformOrigin: "center" });
+    };
+    return (t, q) => {
+      const e = (1 - ease.outCubic(p(q, 0, 0.45))) * 56 * u;
+      dressed?.set(q / spanQ(s._i));
+      phone.style.transform = `translateY(${e.toFixed(1)}px)`;
+      // The fanned screens open out from behind the main one.
+      const open = ease.outBack(p(q, 0.12, 0.6));
+      backs.forEach(([node], k) => {
+        const dir = k ? 1 : -1;
+        node.style.transform = `translateX(${(-dir * spread * (1 - open)).toFixed(1)}px) rotate(${(dir * 10 * open).toFixed(3)}deg) scale(0.88)`;
+      });
+      if (plate) plate.style.transform = `scaleX(${ease.outExpo(p(q, 0.1, 0.7)).toFixed(4)})`;
+      side.style.transform = `translateY(${(e * 0.7).toFixed(1)}px)`;
+      [...chips.children].forEach((c, k) => { c.style.opacity = ease.outCubic(M.stagger(textQ(q), k, 0.15, 0.05, 0.35)); });
+      popBadge(badge, q);
+    };
+  },
+
+  stat(s, root) {
+    const plate = el("div", "plate", root, { left: "0", top: px(H * 0.09), width: px(W), height: px(H * (portrait ? 0.23 : 0.4)) });
+    el("div", "abs mono", root, { left: px(PAD), top: px(H * 0.11), fontSize: px(20 * u), color: "var(--plate-ink)" }, s.label ?? "");
+    const big = fitWidth(el("div", "abs display", root, { left: px(PAD - 8 * u), top: px(H * (portrait ? 0.135 : 0.17)), fontSize: px((portrait ? 210 : 230) * u), color: "var(--plate-ink)", whiteSpace: "nowrap" }, s.big ?? ""), W - PAD * 2);
+    let strip = null, stripImg = null;
+    if (s.img) {
+      strip = el("div", "abs", root, { left: px(PAD), top: px(H * (portrait ? 0.37 : 0.56)) });
+      stripImg = strip.appendChild(picture(s.img));
+      strip._fit = () => {
+        const tall = stripImg.naturalWidth / stripImg.naturalHeight < 1.6;
+        const f = fit(stripImg, tall ? W * (portrait ? 0.5 : 0.3) : W - PAD * 2, H * (tall ? (portrait ? 0.3 : 0.4) : (portrait ? 0.16 : 0.22)));
+        if (tall && !portrait) {
+          // A tall picture sits on the right; the pairs keep the left, under the plate.
+          strip.style.left = px(W - PAD - f.w); strip.style.top = px(H * 0.56 - f.h * 0.3);
+          pairs.style.top = px(H * 0.62);
+        } else if (!portrait) {
+          // Landscape: the picture on the left, the pairs in a column beside it.
+          fit(stripImg, W * 0.55, H * 0.3);
+          Object.assign(pairs.style, { left: px(W * 0.55 + PAD * 2), top: strip.style.top, flexDirection: "column", gap: px(28 * u) });
+        } else if (s.pairs?.length) {
+          // Below the picture, but never into the rail at the bottom.
+          pairs.style.top = px(Math.min(parseFloat(strip.style.top) + f.h + 70 * u, H - PAD * 1.6 - 110 * u));
+        }
+      };
+    }
+    const pairs = el("div", "abs", root, { left: px(PAD), top: px(H * (portrait ? 0.58 : 0.82)), display: "flex", gap: px(80 * u) });
+    (s.pairs ?? []).forEach(([b, label]) => {
+      const d = el("div", "mono muted", pairs, { fontSize: px(22 * u), lineHeight: 1.7 });
+      el("b", "", d, { display: "block", fontFamily: "var(--display)", fontSize: px(40 * u), color: "var(--ink)", letterSpacing: "-.01em", textTransform: "none" }, b);
+      el("span", "", d, {}, label);
+    });
+    return (t, q) => {
+      const e = (1 - ease.outCubic(p(q, 0, 0.42))) * 40 * u;
+      big.style.transform = `translateY(${e.toFixed(1)}px)`;
+      if (strip) strip.style.opacity = 0.3 + 0.7 * ease.outCubic(p(q, 0.1, 0.7));
+      [...pairs.children].forEach((c, k) => { c.style.opacity = ease.outCubic(M.stagger(textQ(q), k, 0.25, 0.08, 0.4)); });
+      plate.style.opacity = 1;
+    };
+  },
+
+  marquee(s, root) {
+    const band = el("div", "plate", root, { left: "0", top: px(H * (portrait ? 0.125 : 0.1)), width: px(W), height: px(H * (portrait ? 0.17 : 0.24)), display: "flex", alignItems: "center",
+      webkitMaskImage: "linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)", maskImage: "linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)" });
+    const track = el("div", "display", band, { display: "flex", gap: px(50 * u), whiteSpace: "nowrap", fontSize: px(96 * u), paddingLeft: px(140 * u), position: "relative", zIndex: 1 });
+    const words = s.words ?? [];
+    for (let r = 0; r < 3; r++) words.forEach((w) => el("span", "", track, {}, w));
+    const head = el("div", "abs", root, { left: px(PAD), top: px(H * (portrait ? 0.34 : 0.45)), width: px(portrait ? W * 0.44 : W * 0.4) });
+    el("div", "display", head, { fontSize: px(64 * u) }, s.title ?? "");
+    el("div", "mono muted", head, { fontSize: px(19 * u), lineHeight: 1.9, letterSpacing: ".05em", textTransform: "none", marginTop: px(26 * u) }, s.body ?? "");
+    let card = null;
+    if (s.img) {
+      card = el("div", "card", root);
+      const img = card.appendChild(picture(s.img));
+      card._fit = () => {
+        const f = fit(img, portrait ? W * 0.4 : W * 0.32, portrait ? H * 0.5 : H * 0.5);
+        Object.assign(card.style, { left: px(W - PAD - f.w), top: px(H * (portrait ? 0.36 : 0.42)) });
+      };
+    }
+    return (t, q) => {
+      // The marquee keeps real time: it slides to the cut at any speed.
+      track.style.transform = `translateX(${(-(q / SP.elements) * 220 * u).toFixed(1)}px)`;
+      if (card) card.style.transform = `translateY(${((1 - ease.outCubic(p(q, 0, 0.45))) * 90 * u).toFixed(1)}px)`;
+    };
+  },
+
+  cta(s, root) {
+    // With `img`, the close shows the product under the words: the plate shrinks
+    // to the top and the picture takes the lower part of the frame.
+    const withPic = Boolean(s.img) && portrait;
+    // The brand name goes big over the call to action; `brand: false` leaves it out.
+    const brand = s.brand === false ? "" : String(FILM.brand ?? "").trim();
+    el("div", "plate", root, { left: "0", top: px(H * 0.12), width: px(W), height: px(H * (withPic ? 0.44 : 0.62)) });
+    const wrapTop = brand ? (withPic ? 0.15 : portrait ? 0.2 : 0.17) : (withPic ? 0.17 : 0.32);
+    const wrap = el("div", "abs", root, { left: px(PAD), right: px(PAD), top: px(H * wrapTop), textAlign: "center", color: "var(--plate-ink)" });
+    const name = brand ? fitWidth(el("div", "display", wrap, { fontSize: px((portrait ? 160 : 120) * u), whiteSpace: "nowrap", display: "inline-block", marginBottom: px(30 * u) }, brand), W - PAD * 2) : null;
+    let pic = null;
+    if (withPic) {
+      pic = el("div", "card", root);
+      const img = pic.appendChild(picture(s.img));
+      pic._fit = () => { const f = fit(img, W - PAD * 2, H * 0.3); Object.assign(pic.style, { left: px((W - f.w) / 2), top: px(H * 0.6) }); };
+    }
+    el("div", "display", wrap, { fontSize: px((brand ? (portrait ? 84 : 66) : portrait ? 112 : 120) * u) }, s.cta ?? "");
+    el("div", "", wrap, { display: "inline-block", marginTop: px(54 * u), fontFamily: "var(--mono)", fontWeight: 700, fontSize: px(52 * u), color: "var(--accent)", background: "var(--plate-ink)", padding: `${px(22 * u)} ${px(38 * u)}`, borderRadius: px(12 * u) }, FILM.address);
+    const bar = el("div", "abs", root, { left: px(PAD), right: px(PAD), top: px(H * (withPic ? 0.46 : 0.62)), height: px(2 * u), background: "var(--plate-ink)", transformOrigin: "center" });
+    el("div", "abs mono", root, { left: px(PAD), right: px(PAD), top: px(H * (withPic ? 0.49 : 0.66)), textAlign: "center", fontSize: px(20 * u), color: "var(--plate-ink)", opacity: 0.9 }, s.tagline ?? ""); // white on the dark accent: 0.72 fell under 4.5:1
+    return (t, q) => {
+      const sc = 1 + 0.06 * (1 - ease.outCubic(p(q, 0, 0.32)));
+      wrap.style.transform = `scale(${sc.toFixed(4)})`;
+      if (name) M.logoIn(name, p(q, 0.05, 0.9));
+      bar.style.transform = `scaleX(${ease.outExpo(p(q, 0.15, 0.8)).toFixed(4)})`;
+      if (pic) pic.style.transform = `translateY(${((1 - ease.outCubic(p(q, 0.1, 0.55))) * 70 * u).toFixed(1)}px)`;
+    };
+  },
+};
+
+// ---- build once
+const stage = $("stage");
+Object.assign(stage.style, { width: px(W), height: px(H) });
+document.documentElement.style.width = document.body.style.width = px(W);
+document.documentElement.style.height = document.body.style.height = px(H);
+const pal = FILM.palette ?? {};
+const rootStyle = document.documentElement.style;
+if (pal.bg) rootStyle.setProperty("--bg", pal.bg);
+if (pal.ink) rootStyle.setProperty("--ink", pal.ink);
+if (pal.muted) rootStyle.setProperty("--muted", pal.muted);
+if (pal.accent) rootStyle.setProperty("--accent", pal.accent);
+if (pal.plateInk) rootStyle.setProperty("--plate-ink", pal.plateInk);
+
+const shotEls = [], animators = [];
+FILM.shots.forEach((s, i) => {
+  s._i = i;
+  const root = el("section", "shot", $("shots"));
+  const make = LAYOUTS[s.layout];
+  if (!make) throw new Error(`shot ${i + 1}: no layout "${s.layout}" - use ${Object.keys(LAYOUTS).join(", ")}`);
+  animators.push(make(s, root, i));
+  shotEls.push(root);
+});
+// FILM.media: the user's own pictures and clips, soft behind the shots with none of their own.
+const backdrops = M.backdrops(FILM.shots, shotEls, FILM.media, [W, H]);
+
+// chrome: brand, address, progress rail with a tick per cut
+const chrome = $("chrome");
+// A vertical film keeps its words clear of a phone app's tabs (top 6%) and caption bar (bottom 20%).
+// On white the corner words sit on a ground-coloured tag: dark ink would vanish where a plate runs under them.
+const tag = { background: "var(--bg)", boxShadow: `0 0 0 ${px(7 * u)} var(--bg)`, borderRadius: px(3 * u) };
+el("div", "abs mono", chrome, { left: px(PAD), top: px(portrait ? H * 0.062 : 44 * u), fontSize: px(17 * u), color: "var(--ink)", ...tag }, FILM.brand);
+el("div", "abs mono", chrome, { right: px(PAD), top: px(portrait ? H * 0.062 : 44 * u), fontSize: px(17 * u), color: "var(--dim)", ...tag }, FILM.address);
+const rail = el("div", "", chrome, { left: px(PAD), right: px(PAD), bottom: px(52 * u) });
+rail.id = "rail";
+const railfill = el("div", "", rail); railfill.id = "railfill";
+const raildot = el("div", "", rail); raildot.id = "raildot";
+for (const c of CUTS.slice(1)) el("div", "tick", rail, { left: `${(c / END * 100).toFixed(3)}%` });
+
+// ghost words: three huge rows behind everything, drifting in turn left and right
+const GHOST_SPEED = 30 * u, GHOST_SPAN = GHOST_SPEED * END;
+const ghostRows = [0.12, 0.42, 0.72].map((y) => el("div", "ghostrow", $("ghost"), { top: px(H * y), fontSize: px(260 * u) }));
+const ghostText = (i) => {
+  if (ghostOf(i) === false) return "";
+  const word = String(ghostOf(i) || "").trim();
+  if (!word) return "";
+  // Long enough to cover the frame for the whole drift, however short the word.
+  return (word + "  ").repeat(Math.max(6, Math.ceil(30 / (word.length + 2))));
+};
+let shownWash = -1;
+
+// The music's drop: a riser into it, the music holding its breath just before
+// it, and a hit on it (the cut is already there,
+// M.dropCut); and motion blur on the moves around every cut.
+if (Number.isFinite(FILM.drop) && FILM.drop > 0 && FILM.drop < END) {
+  window.SFX.push({ t: Number(Math.max(0, FILM.drop - 1.2).toFixed(3)), kind: "riser", pan: 0 }, { t: FILM.drop, kind: "stamp", pan: 0 }, { t: FILM.drop, kind: "breath", len: 0.5 });
+  window.SFX.sort((a, b) => a.t - b.t);
+}
+window.motionBlur = window.motionBlur ?? M.cutBlur(CUTS);
+M.sizeWhooshes(window.SFX, CUTS, END); // a long move gets a long whoosh, a snap cut a short one
+window.ready = (async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((img) => img.decode().catch(() => { throw new Error(`picture not found: ${img.getAttribute("src")}`); })));
+  await backdrops.ready;
+  for (const node of document.querySelectorAll("*")) if (node._fit) node._fit();
+  for (const s of shotEls) s.classList.add("on");
+  for (const node of document.querySelectorAll("*")) fitText(node);
+  for (const s of shotEls) s.classList.remove("on");
+  M.grain($("grain"), 0.04); // overlay grain all but vanishes on white; lighter still so plates stay clean
+  if (FILM.typefx !== false) M.typeFx($("stage"), END, { seed: String(FILM.brand ?? ""), only: Array.isArray(FILM.typefx) ? FILM.typefx : null }); // every headline's letters get a move each time it shows
+  if (FILM.glow !== false) M.textGlow($("stage"), END); // light lines glow, fitted to their ground
+})();
+
+// FILM.cut, or cut on a shot: a panel crosses the cut (motion.js M.coverCut).
+const cover = M.coverCut($("stage"), CUTS, FILM.shots.map((s) => s.cut), { cut: FILM.cut, length: 0.32 / SP.transitions, accent: "var(--accent)", ink: "var(--ink)" });
+window.seek = (t) => {
+  t = Math.max(0, Math.min(END - 0.0001, t));
+  let idx = 0;
+  for (let i = 0; i < CUTS.length; i++) if (t >= CUTS[i]) idx = i;
+  shotEls.forEach((s, k) => s.classList.toggle("on", k === idx));
+  cover(t);
+  const q = t - CUTS[idx];
+  if (idx !== shownWash) {
+    // A new shot: its wash comes in over the last one, and the ghost word changes.
+    $("washA").style.background = idx > 0 ? washCss(washOf(idx - 1)) : "none";
+    $("washB").style.background = washCss(washOf(idx));
+    const word = ghostText(idx);
+    ghostRows.forEach((row) => { row.textContent = word; });
+    shownWash = idx;
+  }
+  $("washA").style.opacity = (1 - ease.outCubic(p(q * SP.transitions, 0, 0.3))).toFixed(4);
+  // Even rows drift left, odd rows right; the offset depends only on t.
+  ghostRows.forEach((row, k) => {
+    const x = k % 2 ? -GHOST_SPAN + t * GHOST_SPEED : -t * GHOST_SPEED;
+    row.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+  });
+  $("grid").style.transform = `translate3d(0, ${(-((t * 16) % 80)).toFixed(2)}px, 0)`;
+  const lp = Math.max(0, Math.min(1, q / spanOf(idx)));
+  shotEls[idx].style.transform = `translateY(${(-36 * u * lp).toFixed(2)}px) scale(${(1 + 0.07 * lp).toFixed(4)})`;
+  railfill.style.width = `${(t / END * 100).toFixed(3)}%`;
+  raildot.style.left = `calc(${(t / END * 100).toFixed(3)}% - 5px)`;
+  animators[idx](t, q * SP.elements);
+  backdrops.seek(t);
+};
+
+// Voiceover captions over every shot, four words at a time, each word lit as
+// the narrator says it (make-voice.mjs times them in vo.js, beside the scene;
+// until it has run, vo.js is missing). FILM.captions: false leaves them out.
+if (FILM.captions !== false && window.VO.length && M.captions) {
+  const caption = M.captions(document.getElementById("stage"), window.VO, {
+    accent: "var(--accent)", font: "var(--display)", size: (46 * Math.min(W, H)) / 1080, y: H > W * 1.2 ? 0.7 : 0.86,
+  });
+  const seekShots = window.seek;
+  window.seek = (t) => { seekShots(t); caption(t); };
+}
+</script>
+</body>
+</html>

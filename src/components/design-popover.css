@@ -1,0 +1,254 @@
+/* Design mode's request box, opened next to the pointer instead of in the
+   middle of the window. The window is not dimmed: the page stays in sight,
+   and over the native view a still of the page stands in for it while the
+   box is open (the view itself has to step aside for anything drawn on it). */
+.design-overlay.anchored {
+  display: block;
+  background: transparent;
+}
+
+/* The box itself: minimal - the picked element's small screenshot, one line
+   to type in, a round send button. Doubled class names, because this sheet can
+   load before app.css's base design-modal rules. */
+.design-modal.design-mini {
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.design-overlay.anchored .design-modal.design-mini {
+  position: fixed;
+}
+
+.design-modal.design-mini .design-where {
+  display: none;
+}
+
+/* Picked elements as a row of small thumbnails. */
+.design-modal.design-mini .design-picks {
+  flex-direction: row;
+  flex-wrap: wrap;
+  max-height: 64px;
+  gap: 4px;
+  margin: 0 0 6px;
+}
+
+.design-modal.design-mini .design-pick {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.design-modal.design-mini .design-pick .design-shot {
+  max-width: 72px;
+  max-height: 40px;
+  border-radius: 5px;
+}
+
+.design-modal.design-mini .design-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-tool);
+}
+
+.design-modal.design-mini .design-row:focus-within {
+  border-color: var(--accent);
+}
+
+.design-modal.design-mini .design-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  max-height: 120px;
+  padding: 5px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.4;
+  resize: none;
+}
+
+.design-send {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.design-send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.design-freeze {
+  position: fixed;
+  object-fit: fill;
+  pointer-events: auto;
+}
+
+.design-freeze[hidden] {
+  display: none;
+}
+
+/* ── Design mode, friendlier (project pages; pane.rs draws the same look on
+   pages in the browser view) ───────────────────────────────────────────── */
+
+/* The hover outline: solid orange, gliding from element to element. */
+.browser-stage .design-box {
+  border: 2px solid #e8641e;
+  border-radius: 8px;
+  background: rgba(232, 100, 30, 0.07);
+  transition: left 0.12s ease, top 0.12s ease, width 0.12s ease, height 0.12s ease;
+}
+
+/* The name tag: what the element is, in plain words (design-source.ts friendlyName). */
+.browser-stage .design-chip {
+  max-width: min(320px, calc(100% - 16px));
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: #e8641e;
+  color: #fff;
+  font: 600 11.5px/1.5 system-ui, "Segoe UI", sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+/* A picked element snaps a glowing outline on, with its number in a circle. */
+.browser-stage .design-mark {
+  border: 2px solid #e8641e;
+  border-radius: 8px;
+  background: rgba(232, 100, 30, 0.08);
+  box-shadow: 0 0 0 4px rgba(232, 100, 30, 0.2);
+  animation: design-pick 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.browser-stage .design-mark::after {
+  top: -10px;
+  left: -10px;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  background: #e8641e;
+  color: #fff;
+  font: 700 11px/20px system-ui, "Segoe UI", sans-serif;
+}
+
+@keyframes design-pick {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+/* The Design mode bar over a project page while the picker is on. */
+.browser-stage.design-on::before {
+  content: "● Design mode · hover to see · click to pick · Shift+click for more";
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 7;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(34, 24, 15, 0.94);
+  color: #f6efe6;
+  font: 12px/1.5 system-ui, "Segoe UI", sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  translate: -50% 0;
+  animation: design-bar-in 0.3s ease;
+}
+
+@keyframes design-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .browser-stage .design-box,
+  .browser-stage .design-mark,
+  .browser-stage.design-on::before {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* The request card: what is being changed, quick asks, and the file it lives in. */
+.design-modal.design-mini .design-head {
+  margin: 0 2px 6px;
+  color: var(--text-muted);
+  font: 12px/1.4 system-ui, "Segoe UI", sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-modal.design-mini .design-head b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.design-modal.design-mini .design-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 8px;
+}
+
+.design-modal.design-mini .design-quick {
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-sidebar);
+  color: var(--text);
+  font: 11.5px system-ui, "Segoe UI", sans-serif;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.design-modal.design-mini .design-quick:hover {
+  border-color: #e8641e;
+  color: #c9531a;
+}
+
+.design-modal.design-mini .design-quick:active {
+  transform: scale(0.96);
+}
+
+.design-modal.design-mini .design-source {
+  margin: 6px 2px 0;
+  color: var(--text-muted);
+  font: 11px system-ui, "Segoe UI", sans-serif;
+}
+
+.design-modal.design-mini .design-source[hidden] {
+  display: none;
+}
+
+.design-modal.design-mini .design-source code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-code);
+  color: var(--text);
+  font: 11px var(--font-code);
+}

@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title></title>
+<style>
+:root{--accent:#8a6bf0;--ink:#1d1136;--muted:#5b4a86;--kick:#7b64b8;--pill:#2a1a52;--night:#04040a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--night)}
+#stage{position:relative;overflow:hidden;background:var(--night);font-family:"Segoe UI",Inter,system-ui,-apple-system,sans-serif}
+
+/* dark: the wall of windows */
+#wall{position:absolute;transform-origin:50% 50%}
+#wallGlow{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(58% 34% at 50% 30%, rgba(112,84,220,.30) 0%, rgba(60,38,140,.14) 42%, rgba(0,0,0,0) 72%),
+             radial-gradient(60% 40% at 20% 82%, rgba(58,120,220,.16) 0%, rgba(0,0,0,0) 70%)}
+.win{position:absolute;border-radius:16px;overflow:hidden;background:#0a0a13;
+  box-shadow:0 34px 80px rgba(0,0,0,.72), 0 0 0 1px rgba(255,255,255,.10);will-change:transform,opacity,filter}
+.win .bar{height:36px;display:flex;align-items:center;gap:8px;padding:0 15px;background:#14141f;border-bottom:1px solid rgba(255,255,255,.07)}
+.win .dot{width:10px;height:10px;border-radius:50%}
+.win .dot.a{background:#e0645e}.win .dot.b{background:#d9b45c}.win .dot.c{background:#5cb87a}
+.win .body{position:absolute;inset:36px 0 0 0;overflow:hidden;background:#f6f2ff}
+.win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block}
+.win .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(155deg, rgba(8,8,16,.06) 0%, rgba(6,6,14,.52) 100%)}
+#scrim{position:absolute;left:0;right:0;bottom:0;height:42%;pointer-events:none;
+  background:linear-gradient(180deg, rgba(4,4,10,0) 0%, rgba(4,4,10,.72) 46%, rgba(4,4,10,.9) 100%)}
+
+/* the glowing ring that ends the dark half */
+#ring{position:absolute;left:50%;top:46%;width:660px;height:660px;margin:-330px 0 0 -330px;border-radius:50%;opacity:0}
+#ring .halo{position:absolute;inset:-190px;border-radius:50%;background:radial-gradient(circle, rgba(160,132,255,.42) 0%, rgba(120,86,240,.18) 42%, rgba(0,0,0,0) 68%)}
+#ring .hoop{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%, #fff 0%, #f3ecff 15%, #bda8ff 33%, #6f56e8 52%, #3b2b9c 62%, rgba(38,26,96,0) 66%)}
+#ring .core{position:absolute;inset:21%;border-radius:50%;background:radial-gradient(circle at 50% 44%, #fff 0%, #fbf7ff 42%, #d9ccff 74%, #a58cff 100%);box-shadow:0 0 120px 40px rgba(200,180,255,.55) inset}
+#ring .rim{position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 90px 14px rgba(126,96,255,.55)}
+
+/* light: bright soft lavender */
+#light{position:absolute;inset:0;opacity:0;background:radial-gradient(120% 70% at 50% 8%, #fff 0%, #f4eefd 34%, #e6dcf8 66%, #d8cbf4 100%)}
+#orbA,#orbB{position:absolute;border-radius:50%;pointer-events:none;filter:blur(6px)}
+#orbA{width:1400px;height:1400px;left:-360px;top:-540px;background:radial-gradient(circle, rgba(255,255,255,.98) 0%, rgba(246,240,255,.6) 38%, rgba(230,220,250,0) 70%)}
+#orbB{width:1100px;height:1100px;left:360px;top:1080px;background:radial-gradient(circle, rgba(186,166,246,.42) 0%, rgba(198,180,250,.20) 44%, rgba(220,208,250,0) 74%)}
+.set{position:absolute;inset:0;opacity:0}
+.ghost{position:absolute;border-radius:26px;background:linear-gradient(165deg, rgba(255,255,255,.95) 0%, rgba(240,236,252,.9) 100%);
+  box-shadow:0 40px 70px rgba(96,64,168,.16), 0 0 0 1px rgba(140,110,220,.14)}
+.card{position:absolute;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 56px 110px rgba(92,58,170,.26), 0 0 0 1px rgba(150,120,230,.22)}
+.card img{width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block}
+.card .sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(150deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,0) 42%)}
+.feat{position:absolute;text-align:center;color:var(--ink)}
+.kick{font-size:26px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--kick);margin-bottom:16px}
+.name{font-weight:800;line-height:.98;letter-spacing:-.035em;color:var(--ink);text-wrap:balance}
+.sub{font-size:31px;font-weight:500;line-height:1.3;color:var(--muted);margin-top:18px;text-wrap:balance}
+.pill{position:absolute;left:50%;white-space:nowrap;background:var(--pill);color:#fff;font-size:31px;font-weight:700;padding:19px 42px;border-radius:999px;box-shadow:0 26px 54px rgba(64,36,140,.34)}
+.big{font-weight:800;line-height:.92;letter-spacing:-.05em;color:var(--ink);white-space:nowrap}
+.deep{position:absolute;inset:0;background:radial-gradient(110% 70% at 50% 20%, #4a2f99 0%, #2a1a52 52%, #150c2c 100%)}
+.stat .kick{color:#c9b8ff}.stat .big{color:#fff}.stat .sub{color:#d9ccff}
+.stat .card{box-shadow:0 56px 110px rgba(0,0,0,.45), 0 0 0 1px rgba(200,180,255,.25)}
+.turnWord{position:absolute;text-align:center;font-weight:800;line-height:.95;letter-spacing:-.05em;color:#2a1a52;text-wrap:balance}
+.closeLine{text-align:center;font-weight:800;line-height:.95;letter-spacing:-.05em;color:#1a0f33;text-wrap:balance}
+.closeBrand{text-align:center;font-weight:800;letter-spacing:.12em;color:#3b2770;text-transform:uppercase;white-space:nowrap}
+.closeChips{text-align:center;font-size:27px;font-weight:700;letter-spacing:.14em;color:#6b5596;text-transform:uppercase}
+
+/* chrome */
+#mark{position:absolute;display:flex;align-items:center;gap:16px;z-index:30}
+#mark .pip{width:15px;height:15px;border-radius:50%;background:var(--accent);box-shadow:0 0 22px rgba(150,110,255,.9)}
+#mark .name{font-size:29px;font-weight:800;letter-spacing:.28em;text-transform:uppercase}
+#flash{position:absolute;inset:0;background:#fdfaff;opacity:0;pointer-events:none;z-index:40}
+#caption{position:absolute;z-index:30}
+#capRule{height:6px;width:66px;border-radius:4px;background:var(--accent);transform-origin:left center;margin-bottom:22px}
+#capKick{font-size:25px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#a48bf5;margin-bottom:16px}
+#capTitle{font-size:72px;font-weight:800;line-height:1.02;letter-spacing:-.032em;color:#f6f2ff;text-wrap:balance}
+/* Type set like print: kerning and ligatures on, and headlines broken into
+   even lines instead of leaving one word alone on the last. */
+#stage{font-kerning:normal;font-feature-settings:"kern","liga";text-rendering:geometricPrecision;text-wrap:balance}
+/* One grade on every frame: a touch more contrast and colour, corners pulled down so the eye sits mid-frame. A scene sets --grade:none / --vignette:0 to skip it. */
+#stage{filter:var(--grade,contrast(1.04) saturate(1.07))}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2147483000;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,var(--vignette,.18)) 100%)}
+#stage{--vignette:0} /* M.finish already darkens this scene's corners */
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wall"><div id="wallGlow"></div></div>
+  <div id="scrim"></div>
+  <div id="ring"><div class="halo"></div><div class="rim"></div><div class="hoop"></div><div class="core"></div></div>
+  <div id="light"><div id="orbA"></div><div id="orbB"></div></div>
+  <div id="mark"><div class="pip"></div><div class="name" id="markName"></div></div>
+  <div id="caption"><div id="capRule"></div><div id="capKick"></div><div id="capTitle"></div></div>
+  <div id="flash"></div>
+</div>
+<script src="motion.js"></script>
+<script src="vo.js"></script>
+<!-- the kit is saved in video/ and the scene in video/run-<id>/: either place works -->
+<script>if (!window.M) document.write('<script src="../motion.js"><\/script>');</script>
+<script>
+// =====================================================================
+// FILM - the only part to edit. Words from the product, pictures from shots/.
+// =====================================================================
+const FILM = {
+  width: 1080, height: 1920, end: 30,
+  speed: 1,
+  brand: "EXAMPLE",
+  beats: [],
+  drop: null, // drop_sec from beats.json as it stands (made with --start, on the film's clock): the turn to light lands on it
+  features: [
+    { img: "shots/feature-1.png", kicker: "Feature group", title: "Feature name", caption: "A short line from its copy", big: "PHP 30.00", label: "per 1k" },
+    { img: "shots/feature-2.png", kicker: "Feature group", title: "Feature name", caption: "A short line from its copy" },
+    { img: "shots/feature-3.png", kicker: "Feature group", title: "Feature name", caption: "A short line from its copy" },
+  ],
+  app: { img: "shots/phone-hero.png", kicker: "The app", title: "What the app does", caption: "A line from the product" },
+  wall: [],
+  tagline: "A line from the product",
+  turn: "A line from the product",
+  close: { title: "The closing line", chips: ["One", "Two"], cta: "The call to action" },
+};
+// =====================================================================
+
+const W = FILM.width, H = FILM.height, END = FILM.end;
+const u = Math.min(W, H) / 1080;
+const PAD = Math.round(74 * u);
+const INSET = 260;                        // the wall runs past the frame on every side
+const $ = (id) => document.getElementById(id);
+const px = (v) => `${Math.round(v)}px`;
+const ease = M.ease;
+const SP = M.speeds(FILM.speed);
+const p = (t, a, b) => M.prog(t, a, b);
+const el = (tag, cls, parent, css = {}, text = null) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  Object.assign(node.style, css);
+  if (text != null) node.textContent = text;
+  parent?.appendChild(node);
+  return node;
+};
+
+// ---- the beat grid: the music's own beats, else 108 BPM
+const BEATS = (FILM.beats ?? []).filter((b) => b > 0.05 && b < END).sort((a, b) => a - b);
+const PERIOD = (() => {
+  if (BEATS.length < 4) return 0.5573;
+  const gaps = BEATS.slice(1).map((b, i) => b - BEATS[i]).filter((g) => g > 0.25 && g < 1.2).sort((a, b) => a - b);
+  return gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0.5573;
+})();
+const PHASE = BEATS.length ? BEATS[0] % PERIOD : 0;
+const beatAt = (k) => {
+  const ideal = PHASE + k * PERIOD;
+  let near = ideal;
+  for (const b of BEATS) if (Math.abs(b - ideal) < Math.abs(near - ideal) || near === ideal) near = b;
+  return Math.abs(near - ideal) <= 0.12 ? near : ideal;
+};
+
+// ---- the plan: which shot, how many beats, computed from the length
+const FEATS = FILM.features;
+const DARK_ITEMS = FILM.app ? [...FEATS, FILM.app] : FEATS;
+// A faster film cuts more often: shot k of a run gets whole beats that add up
+// to base / elements per shot (2 beats at 1x; 2, 1, 2, 1... at 1.25x).
+const beatRun = (base) => {
+  const at = (k) => Math.round((k * base) / SP.elements);
+  let k = 0;
+  return () => { k++; return Math.max(1, at(k) - at(k - 1)); };
+};
+function plan() {
+  const total = Math.floor((END - PHASE) / PERIOD);
+  const closeBeats = Math.max(4, Math.round(2.6 / PERIOD));
+  const light = [{ kind: "turn", beats: 2 }];
+  const lightBeats = beatRun(2);
+  FEATS.forEach((item) => {
+    light.push({ kind: "card", item, beats: lightBeats() });
+    if (item.big) light.push({ kind: "stat", item, beats: lightBeats() });
+  });
+  if (FILM.app) light.push({ kind: "phone", item: FILM.app, beats: Math.max(2, Math.round(3 / SP.elements)) });
+  // The dark focus shots' beats, and how many beats the first c of them take.
+  const focusRun = beatRun(2);
+  const focusBeats = Array.from({ length: 64 }, () => focusRun());
+  const upTo = (c) => focusBeats.slice(0, c).reduce((n, b) => n + b, 0);
+  const fitIn = (room) => { let c = 0; while (c < focusBeats.length && upTo(c + 1) <= room) c++; return c; };
+  const darkFixed = 6;                    // the wide wall (3) and the ring (3)
+  const used = () => light.reduce((n, s) => n + s.beats, 0) + closeBeats + darkFixed;
+  // A short film drops stat shots before it starves the dark half.
+  while (total - used() < upTo(DARK_ITEMS.length)) {
+    const at = light.map((s) => s.kind).lastIndexOf("stat");
+    if (at < 0) break;
+    light.splice(at, 1);
+  }
+  let focusCount = Math.max(1, fitIn(total - used()));
+  // The turn is the film's big moment: with a drop, fewer dark shots (and a
+  // ring a beat longer) put it on the drop; the close takes the spare beats.
+  let ringBeats = 3;
+  if (Number.isFinite(FILM.drop)) {
+    const want = Math.round((FILM.drop - PHASE) / PERIOD) - darkFixed;
+    const fc = fitIn(want);
+    if (fc >= Math.max(1, focusCount - 2) && fc <= focusCount) { focusCount = fc; ringBeats += want - upTo(fc); } // at most 2 shots moved, or the close drags
+  }
+  const dark = [];
+  for (let i = 0; i < focusCount; i++) dark.push({ kind: "focus", item: DARK_ITEMS[i % DARK_ITEMS.length], beats: focusBeats[i] });
+  dark.push({ kind: "wide", beats: 3 }, { kind: "ring", beats: ringBeats });
+  const shots = [...dark, ...light, { kind: "close", beats: closeBeats }];
+  let k = 0;
+  shots.forEach((s, i) => {
+    s.t0 = i === 0 ? 0 : beatAt(k);
+    k += s.beats;
+  });
+  shots.forEach((s, i) => { s.t1 = shots[i + 1]?.t0 ?? END; });
+  return shots;
+}
+const SHOTS = plan();
+const TURN_T = SHOTS.find((s) => s.kind === "turn").t0;
+const RING = SHOTS.find((s) => s.kind === "ring");
+const shotAt = (t) => {
+  let i = 0;
+  for (let k = 0; k < SHOTS.length; k++) if (t >= SHOTS[k].t0) i = k;
+  return i;
+};
+
+// ---- sound: a whoosh on every cut, a click as a card lands, a riser into
+// the ring, a stamp on the turn, a chime on the close
+window.SFX = [...(() => {
+  const cues = [];
+  SHOTS.forEach((s, i) => {
+    const t = Number(Math.max(0.04, s.t0 + 0.02).toFixed(3));
+    if (s.kind === "close") cues.push({ t, kind: "chime", pan: 0 });
+    else if (s.kind === "turn") cues.push({ t, kind: "stamp", pan: 0 });
+    else if (s.kind !== "ring") cues.push({ t, kind: "whoosh", pan: i % 2 ? 0.28 : -0.28 });
+    if (["card", "stat", "phone", "focus"].includes(s.kind)) cues.push({ t: Number((s.t0 + 0.3 / SP.elements).toFixed(3)), kind: "click", pan: i % 2 ? -0.18 : 0.18 });
+  });
+  cues.push({ t: Number(Math.max(0.1, RING.t0 - 0.5).toFixed(3)), kind: "riser", pan: 0 });
+  return cues;
+})()];
+
+// ---- voiceover lines (make-voice.mjs): each starts on its shot's cut
+window.VO = SHOTS.flatMap((s) => {
+  const text = s.kind === "card" || s.kind === "phone" ? s.item.vo : s.kind === "turn" ? FILM.turnVo : s.kind === "close" ? FILM.close?.vo : null;
+  return text ? [{ t: Number(s.t0.toFixed(3)), text }] : [];
+});
+
+// ---- the wall: nine windows spread over the whole frame and past it
+const SLOTS = [
+  { x: 300, y: 300, w: 600, h: 420, rot: -5, d: 0.16 },
+  { x: 820, y: 200, w: 560, h: 380, rot: 5, d: 0.1 },
+  { x: 240, y: 760, w: 640, h: 450, rot: -2, d: 0.9 },
+  { x: 760, y: 900, w: 600, h: 420, rot: 3, d: 0.2 },
+  { x: 330, y: 1260, w: 560, h: 400, rot: 6, d: 0.3 },
+  { x: 820, y: 1380, w: 580, h: 400, rot: -5, d: 0.14 },
+  { x: 260, y: 1740, w: 620, h: 420, rot: 3, d: 0.38 },
+  { x: 860, y: 1840, w: 520, h: 360, rot: -7, d: 0.12 },
+  { x: 560, y: 2100, w: 600, h: 380, rot: 4, d: 0.22 },
+].map((s) => ({ ...s, x: s.x * (W + 2 * INSET) / 1600, y: s.y * (H + 2 * INSET) / 2440 }));
+// Features take the slots nearest the middle first; the rest repeat the pictures.
+const SLOT_ORDER = [2, 3, 0, 4, 1, 5, 6, 7, 8];
+const slotOf = new Map();
+const pictures = [...DARK_ITEMS.map((item) => item.img), ...(FILM.wall ?? [])];
+SLOT_ORDER.forEach((slot, i) => {
+  if (i < DARK_ITEMS.length) slotOf.set(DARK_ITEMS[i], slot);
+  SLOTS[slot].img = pictures[i % pictures.length];
+});
+
+let wins = [];
+const sets = new Map();
+const focusDevs = new Map();              // focus shot -> its device; that shot flies no window forward
+let closeEls = null, turnEl = null;
+
+// Shrinks a block's type until it fits its box (balanced lines, no overflow).
+function fitText(node, size, maxH, min = 28) {
+  node.style.fontSize = px(size);
+  while (size > min && (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > maxH)) {
+    size *= 0.94;
+    node.style.fontSize = px(size);
+  }
+  return size;
+}
+
+function makeWindow(slot) {
+  const node = el("div", "win", $("wall"), { left: px(slot.x), top: px(slot.y), width: px(slot.w), height: px(slot.h) });
+  node.innerHTML = `<div class="bar"><i class="dot a"></i><i class="dot b"></i><i class="dot c"></i></div><div class="body"><img alt=""><div class="shade"></div></div>`;
+  node.querySelector("img").src = slot.img;
+  return { slot, el: node, shade: node.querySelector(".shade") };
+}
+
+// The words block under a card: kicker, title, caption.
+function featBlock(parent, item, top, nameSize) {
+  const feat = el("div", "feat", parent, { left: px(PAD), right: px(PAD), top: px(top) });
+  el("div", "kick", feat, {}, item.kicker ?? "");
+  const name = el("div", "name", feat, {}, item.title ?? "");
+  if (item.caption) el("div", "sub", feat, {}, item.caption);
+  return { feat, name, nameSize };
+}
+
+function makeCard(item) {
+  const set = el("div", "set", $("light"));
+  const cardW = Math.min(880 * u, W - 2 * PAD - 40);
+  const cardH = cardW * 0.677;
+  const top = H * 0.245;
+  [[-10, W / 2 - cardW * 0.48, 0.5], [8, W / 2 - cardW * 0.02, 0.5]].forEach(([rot, left, wShare], g) =>
+    el("div", "ghost", set, { left: px(left), top: px(top + cardH * 0.09 + (g ? 26 : -30)), width: px(cardW * wShare), height: px(cardH * 0.82), transform: `rotate(${rot}deg)` }));
+  const card = el("div", "card", set, { left: px((W - cardW) / 2), top: px(top), width: px(cardW), height: px(cardH) });
+  card.innerHTML = `<img alt=""><div class="sheen"></div>`;
+  card.querySelector("img").src = item.img;
+  const words = featBlock(set, item, top + cardH + 150 * u, 80 * u);
+  return { set, card, ...words };
+}
+
+// The stat shot turns the light deep for a beat or two, so the light half cuts
+// light - deep - light on the beat instead of lavender into lavender (a run of
+// those read as one 12s shot, Oct 20).
+function makeStat(item) {
+  const set = el("div", "set stat", $("light"));
+  el("div", "deep", set);
+  const cardW = Math.min(620 * u, W * 0.58);
+  const cardH = cardW * 0.677;
+  const card = el("div", "card", set, { left: px((W - cardW) / 2), top: px(H * 0.15), width: px(cardW), height: px(cardH), transform: "rotate(-4deg)" });
+  card.innerHTML = `<img alt=""><div class="sheen"></div>`;
+  card.querySelector("img").src = item.img;
+  const block = el("div", "feat", set, { left: px(PAD + 40 * u), right: px(PAD + 40 * u), top: px(H * 0.15 + cardH + 150 * u) });
+  el("div", "kick", block, {}, item.kicker ?? "");
+  const big = el("div", "big", block, {}, item.big);
+  const label = el("div", "sub", block, { fontSize: px(40 * u), fontWeight: 700 }, item.label ?? "");
+  return { set, card, feat: block, big, label };
+}
+
+function makePhone(item) {
+  const set = el("div", "set", $("light"));
+  const cardH = H * 0.47;
+  const cardW = cardH * 0.56;
+  const top = H * 0.15;
+  [[-8, W / 2 - cardW * 0.95], [7, W / 2 + cardW * 0.05]].forEach(([rot, left]) =>
+    el("div", "ghost", set, { left: px(left), top: px(top + 60), width: px(cardW * 0.9), height: px(cardH * 0.86), transform: `rotate(${rot}deg)` }));
+  const card = el("div", "card", set, { left: px((W - cardW) / 2), top: px(top), width: px(cardW), height: px(cardH) });
+  card.innerHTML = `<img alt=""><div class="sheen"></div>`;
+  card.querySelector("img").src = item.img;
+  const words = featBlock(set, item, top + cardH + 110 * u, 78 * u);
+  return { set, card, top, cardH, ...words };
+}
+
+// ---- devices (motion.js M.devicePool / devicePick / dress): the feature in
+// focus and the app stand in a device picked per film, seeded so a film
+// renders the same every time; never the same device twice in a row.
+const SEED = FILM.seed ?? FILM.brand;
+let lastDevice = null;
+function pickDevice(item, i, w, h) {
+  if (item.device === "none") return null;
+  const kind = item.device ?? M.devicePick(SEED, String(i), M.devicePool(w, h, { still: true }), lastDevice);
+  lastDevice = kind;
+  return kind;
+}
+// What a device draws outside its screen, [top, side, bottom], for a w x h screen.
+const ROOM = {
+  phone: (w, h) => { const b = Math.min(w, h) * 0.05; return [b, b, b]; },
+  tablet: (w, h) => { const b = Math.min(w, h) * 0.055; return [b, b, b]; },
+  monitor: (w, h) => [w * 0.016, w * 0.016, w * 0.06 + h * 0.17],
+  browser: (w) => [Math.max(22, w * 0.042), 0, 0],
+  layers: (w, h) => [h * 0.12, w * 0.07, h * 0.12],
+  callouts: (w, h) => [0, w * 0.3, 0],
+};
+// The largest screen of aspect r whose device, chrome and all, fits a bw x bh box.
+function deviceBox(r, kind, bw, bh) {
+  let w = Math.min(bw, bh * r), h = w / r;
+  const [t, s, b] = ROOM[kind](w, h);
+  const k = Math.min(1, bw / (w + 2 * s), bh / (h + t + b));
+  w *= k; h *= k;
+  const [top, side, bottom] = ROOM[kind](w, h);
+  return { w, h, top, side, bottom };
+}
+// The feature in focus as a device, centred where the focused window would land
+// (above the caption); the wall stays soft behind it.
+function dressFocus(item, kind, img) {
+  const r = img.naturalWidth / img.naturalHeight || 1.5;
+  const d = deviceBox(r, kind, W - 2 * PAD - 60, H * 0.44);
+  const node = el("div", "", null, { position: "absolute", left: px((W - d.w) / 2), top: px(H * 0.47 - (d.top + d.h + d.bottom) / 2 + d.top), width: px(d.w), height: px(d.h), opacity: "0", zIndex: "20" });
+  Object.assign(img.style, { display: "block", width: px(d.w), height: px(d.h) });
+  node.appendChild(img);
+  $("stage").insertBefore(node, $("ring"));
+  const dressed = M.dress(node, kind);
+  dressed.fit(d.w, d.h);
+  return { node, dressed };
+}
+
+function makeClose() {
+  const set = el("div", "set", $("light"));
+  const box = el("div", "", set, { position: "absolute", left: px(PAD), right: px(PAD), top: px(H * 0.24) });
+  const line = el("div", "closeLine", box, {}, FILM.close.title);
+  const brand = el("div", "closeBrand", set, { position: "absolute", left: px(PAD), right: px(PAD), top: px(H * 0.6) }, FILM.brand);
+  const chips = el("div", "closeChips", set, { position: "absolute", left: px(PAD), right: px(PAD), top: px(H * 0.6 + 140 * u) }, (FILM.close.chips ?? []).join("  ·  "));
+  const cta = el("div", "pill", set, { top: px(H * 0.6 + 230 * u), fontSize: px(33 * u), fontWeight: 800 }, FILM.close.cta);
+  return { set, box, line, brand, chips, cta };
+}
+
+window.ready = (async () => {
+  await document.fonts.ready;
+  const stage = $("stage");
+  Object.assign(stage.style, { width: px(W), height: px(H) });
+  Object.assign($("wall").style, { left: px(-INSET), top: px(-INSET), width: px(W + 2 * INSET), height: px(H + 2 * INSET) });
+  // A vertical film keeps clear of a phone app's tabs (top 6%) and caption bar (bottom 20%).
+  const tall = H > W * 1.2;
+  Object.assign($("mark").style, { left: px(PAD), top: px(tall ? H * 0.065 : 78 * u) });
+  Object.assign($("caption").style, { left: px(PAD), right: px(PAD), bottom: px(tall ? H * 0.215 : 178 * u) });
+  $("markName").textContent = FILM.brand;
+
+  wins = SLOTS.map(makeWindow);
+  for (const s of SHOTS) {
+    if (s.kind === "card") sets.set(s, makeCard(s.item));
+    if (s.kind === "stat") sets.set(s, makeStat(s.item));
+    if (s.kind === "phone") sets.set(s, makePhone(s.item));
+  }
+  turnEl = el("div", "turnWord", $("light"), { left: px(PAD), right: px(PAD), top: px(H * 0.3) }, FILM.turn);
+  closeEls = makeClose();
+
+  const focusPics = new Map(SHOTS.filter((s) => s.kind === "focus").map((s) => [s, Object.assign(new Image(), { src: s.item.img, alt: "" })]));
+  const imgs = [...document.images, ...focusPics.values()];
+  await Promise.all(imgs.map((img) => (img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; }))));
+
+  // Devices, picked in shot order once every picture's shape is known.
+  SHOTS.forEach((s, i) => {
+    const img = s.kind === "focus" ? focusPics.get(s) : s.kind === "phone" ? sets.get(s).card.querySelector("img") : null;
+    const kind = img && pickDevice(s.item, i, img.naturalWidth, img.naturalHeight);
+    if (!kind) return;
+    if (s.kind === "focus") { focusDevs.set(s, dressFocus(s.item, kind, img)); return; }
+    const set = sets.get(s);
+    const d = deviceBox(img.naturalWidth / img.naturalHeight, kind, W - 2 * PAD, set.cardH);
+    Object.assign(set.card.style, { left: px((W - d.w) / 2), top: px(set.top + d.top), width: px(d.w), height: px(d.h) });
+    set.dressed = M.dress(set.card, kind);
+    set.dressed.fit(d.w, d.h);
+  });
+
+  // Fit every line to its box once; seek never measures.
+  for (const set of sets.values()) {
+    set.set.style.opacity = "1";
+    if (set.name) fitText(set.name, set.nameSize, 170 * u);
+    if (set.big) fitText(set.big, 210 * u, 230 * u, 60);
+    set.set.style.opacity = "0";
+  }
+  $("light").style.opacity = "1";
+  fitText(turnEl, 168 * u, H * 0.36);
+  closeEls.set.style.opacity = "1";
+  fitText(closeEls.line, 150 * u, H * 0.32);
+  fitText(closeEls.brand, 96 * u, 120 * u);
+  closeEls.set.style.opacity = "0";
+  $("light").style.opacity = "0";
+
+  M.grain(stage, 0.05);
+  M.finish(stage, 0.34);
+  if (FILM.typefx !== false) M.typeFx(stage, END, { seed: String(FILM.brand ?? ""), only: Array.isArray(FILM.typefx) ? FILM.typefx : null }); // every headline's letters get a move each time it shows
+  if (FILM.glow !== false) M.textGlow(stage, END); // light lines glow, fitted to their ground
+})();
+window.motionBlur = window.motionBlur ?? M.cutBlur(SHOTS.map((s) => s.t0));
+M.sizeWhooshes(window.SFX, SHOTS.map((s) => s.t0), END);
+// With a drop the turn sits on it (plan): the music holds its breath into it.
+if (Number.isFinite(FILM.drop)) window.SFX.push({ t: Number(TURN_T.toFixed(3)), kind: "breath", len: 0.5 });
+
+const cover = M.coverCut($("stage"), SHOTS.map((s) => s.t0), SHOTS.map((s, i) => (i && SHOTS[i - 1].t0 >= TURN_T ? undefined : "cut")), { cut: FILM.cut, length: 0.32 / SP.transitions, accent: "var(--accent)", ink: "var(--ink)", z: 35 });
+window.seek = (t) => {
+  const si = shotAt(t);
+  const shot = SHOTS[si];
+  const prev = SHOTS[Math.max(0, si - 1)];
+  const dark = t < TURN_T;
+  cover(t);
+
+  // ---- the wall
+  $("wall").style.opacity = String(1 - p(t, TURN_T - 0.05 / SP.transitions, TURN_T + 0.4 / SP.transitions));
+  $("scrim").style.opacity = String(dark ? 1 : 0);
+  const since = Math.max(0, t - shot.t0);
+  const rush = shot.kind === "wide" ? ease.inOutCubic(p(t, shot.t0, shot.t1)) : 0;
+  const ringPush = shot.kind === "ring" ? ease.inQuart(p(t, shot.t0, shot.t1)) : 0;
+  const worldScale = 1 + 0.022 * Math.exp(-8 * since * SP.elements) + 0.02 * p(t, shot.t0, shot.t1) + 0.02 * (t / END) + rush * 0.14 + ringPush * 0.3;
+  const worldY = -rush * 80 - ringPush * 200;
+  $("wall").style.transform = `translateY(${worldY.toFixed(2)}px) scale(${worldScale.toFixed(4)})`;
+
+  const focusSlot = (s) => (s.kind === "focus" && !focusDevs.has(s) ? slotOf.get(s.item) : -1);
+  const cur = focusSlot(shot), was = focusSlot(prev);
+  const fP = ease.outCubic(p(t, shot.t0, shot.t0 + 0.45 / SP.transitions));
+  const sep = ease.outCubic(p(t * SP.elements, 0.02, 0.8));
+  wins.forEach((w, i) => {
+    const s = w.slot;
+    const f = M.lerp(i === was ? 1 : 0, i === cur ? 1 : 0, fP);
+    const ent = 0.62 + 0.38 * ease.outExpo(p(t * SP.elements, i * 0.04, 0.42 + i * 0.04));
+    const loose = 1 - f;
+    const ph = i * 1.37;
+    const dx = Math.sin(t * 0.36 + ph) * 34 * loose + Math.sin(t * 0.11 + ph) * 44 * s.d;
+    const dy = Math.cos(t * 0.3 + ph) * 26 * loose + Math.cos(t * 0.09 + ph) * 38 * s.d;
+    const rot = s.rot * (1 - 0.75 * f) + Math.sin(t * 0.26 + ph) * 2.2 * loose;
+    // In focus: centred in the frame above the caption, sized to fit inside it.
+    // The wall's own offset and scale are undone, so it lands where it is seen.
+    const cx = s.x + s.w / 2, cy = s.y + s.h / 2;
+    const wantX = (W + 2 * INSET) / 2;
+    const wantY = (H + 2 * INSET) / 2 + (H * 0.47 - H / 2 - worldY) / worldScale;
+    const fitScale = Math.min((W - 2 * PAD - 60) / s.w, (H * 0.44) / s.h) / worldScale;
+    const scale = M.lerp(M.lerp(0.62, 1, ent), fitScale, f);
+    w.el.style.transform = `translate3d(${(dx + (wantX - cx) * f).toFixed(2)}px, ${(dy + (wantY - cy) * f).toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+    // Out of focus is soft and dim, so the wall's edges never read as cut-off text.
+    const soft = (cur >= 0 ? 1 - f : 1) * sep;
+    w.el.style.opacity = (Math.min(1, ent * 1.15) * (1 - 0.5 * soft)).toFixed(3);
+    w.el.style.filter = `blur(${(4.2 * soft).toFixed(2)}px) brightness(${(0.8 + 0.32 * f).toFixed(3)})`;
+    w.el.style.zIndex = String(i === cur ? 30 : 10 - Math.round(s.d * 10));
+    w.shade.style.opacity = (0.62 - 0.5 * f).toFixed(3);
+  });
+
+  // The feature in focus as a device: forward on its cut, back into the wall over the next one.
+  for (const [s, d] of focusDevs) {
+    const inP = ease.outCubic(p(t, s.t0, s.t0 + 0.45 / SP.transitions));
+    const outP = ease.inCubic(p(t, s.t1, s.t1 + 0.3 / SP.transitions));
+    const on = t >= s.t0 && outP < 1;
+    d.node.style.opacity = on ? (inP * (1 - outP)).toFixed(3) : "0";
+    if (!on) continue;
+    d.node.style.transform = `translateY(${(M.lerp(140, 0, inP) - 80 * outP).toFixed(1)}px) scale(${(M.lerp(0.8, 1, inP) - 0.15 * outP + 0.03 * p(t, s.t0, s.t1)).toFixed(4)})`;
+    d.dressed.set(p(t, s.t0, s.t1));
+  }
+
+  const ringIn = ease.outCubic(p(t, RING.t0 - 0.06 / SP.transitions, RING.t0 + 0.4 / SP.transitions));
+  const ringOut = p(t, TURN_T - 0.5 / SP.transitions, TURN_T);
+  $("ring").style.opacity = (ringIn * (1 - ease.inCubic(ringOut))).toFixed(3);
+  $("ring").style.transform = `translateY(${M.lerp(46, 0, ringIn).toFixed(1)}px) scale(${(M.lerp(0.62, 1, ringIn) * (1 + 6 * ease.inExpo(ringOut)) * (1 + 0.02 * Math.sin(t * 6.4))).toFixed(4)})`;
+  $("flash").style.opacity = (ease.outQuad(p(t, TURN_T - 0.14 / SP.transitions, TURN_T)) * (1 - p(t, TURN_T, TURN_T + 0.5 / SP.transitions))).toFixed(3);
+
+  // ---- the light
+  $("light").style.opacity = String(ease.outCubic(p(t, TURN_T - 0.1 / SP.transitions, TURN_T + 0.3 / SP.transitions)));
+  $("orbA").style.transform = `translate(${Math.sin(t * 0.22) * 40}px, ${Math.cos(t * 0.18) * 34}px)`;
+  $("orbB").style.transform = `translate(${Math.sin(t * 0.16 + 2) * 60}px, ${Math.cos(t * 0.2 + 1) * 46}px)`;
+
+  const turn = SHOTS.find((s) => s.kind === "turn");
+  const turnOn = t >= turn.t0 && t < turn.t1;
+  turnEl.style.opacity = turnOn ? "1" : "0";
+  if (turnOn) {
+    const tIn = ease.outExpo(p(t, turn.t0, turn.t0 + 0.6 / SP.text));
+    turnEl.style.transform = `translateY(${M.lerp(70, 0, tIn).toFixed(1)}px) scale(${(M.lerp(0.95, 1, tIn) + 0.05 * p(t, turn.t0, turn.t1)).toFixed(3)})`;
+  }
+
+  // Each card, stat and phone shot owns its own set: on from its first frame
+  // to its last, so a cut never shows an empty screen.
+  for (const [s, set] of sets) {
+    const on = t >= s.t0 && t < s.t1;
+    set.set.style.opacity = on ? "1" : "0";
+    if (!on) continue;
+    const since = t - s.t0;
+    const inP = ease.outExpo(p(t, s.t0, s.t0 + 0.55 / SP.elements));
+    const outP = ease.inCubic(p(t, s.t1 - 0.25 / SP.transitions, s.t1));
+    const shove = 26 * Math.exp(-9 * since * SP.elements);
+    const creep = 18 * p(t, s.t0, s.t1);
+    const grow = 0.03 * Math.exp(-8 * since * SP.elements) + 0.045 * p(t, s.t0, s.t1);
+    const baseRot = s.kind === "stat" ? -4 : 0;
+    set.card.style.transform = `translateY(${(M.lerp(160, 0, inP) - 60 * outP + shove + creep).toFixed(1)}px) rotate(${(baseRot + M.lerp(-4.5, 0, inP)).toFixed(2)}deg) scale(${(M.lerp(0.94, 1, inP) + grow).toFixed(3)})`;
+    set.card.style.opacity = (0.35 + 0.65 * inP).toFixed(3);
+    set.dressed?.set(p(t, s.t0, s.t1));
+    const wIn = ease.outCubic(p(t, s.t0 + 0.06 / SP.text, s.t0 + 0.5 / SP.text));
+    set.feat.style.transform = `translateY(${(M.lerp(50, 0, wIn) + shove * 0.5).toFixed(1)}px)`;
+    set.feat.style.opacity = (0.3 + 0.7 * wIn).toFixed(3);
+    if (set.big) set.big.style.transform = `scale(${(M.lerp(0.86, 1, ease.outBack(p(t, s.t0 + 0.1 / SP.text, s.t0 + 0.55 / SP.text))) + 0.03 * p(t, s.t0, s.t1)).toFixed(3)})`;
+  }
+
+  // ---- the close: the line is there on the cut, the rest follows
+  const close = SHOTS[SHOTS.length - 1];
+  const closeOn = t >= close.t0;
+  closeEls.set.style.opacity = closeOn ? String(1 - 0.6 * ease.inCubic(p(t, END - 0.35 / SP.transitions, END))) : "0";
+  if (closeOn) {
+    const lIn = ease.outExpo(p(t, close.t0, close.t0 + 0.6 / SP.text));
+    closeEls.box.style.transform = `translateY(${M.lerp(60, 0, lIn).toFixed(1)}px) scale(${(1 + 0.04 * p(t, close.t0, END)).toFixed(3)})`;
+    const bIn = ease.outCubic(p(t, close.t0 + 0.25 / SP.text, close.t0 + 0.7 / SP.text));
+    closeEls.brand.style.opacity = (0.15 + 0.85 * bIn).toFixed(3);
+    closeEls.brand.style.transform = `translateY(${M.lerp(24, 0, bIn).toFixed(1)}px)`;
+    closeEls.chips.style.opacity = ease.outCubic(p(t, close.t0 + 0.4 / SP.text, close.t0 + 0.85 / SP.text)).toFixed(3);
+    const cIn = p(t, close.t0 + 0.55 / SP.elements, close.t0 + 1.0 / SP.elements);
+    closeEls.cta.style.opacity = ease.outCubic(cIn).toFixed(3);
+    closeEls.cta.style.transform = `translateX(-50%) scale(${M.lerp(0.86, 1, ease.outBack(cIn)).toFixed(3)})`;
+  }
+
+  // ---- chrome: the mark, and the dark half's caption - always the feature in focus
+  $("markName").style.color = dark || shot.kind === "stat" ? "#f4efff" : "#2b1a55";
+  $("mark").style.opacity = String(closeOn ? 1 - p(t, close.t0, close.t0 + 0.3 / SP.transitions) : 0.9);
+  const words = shot.kind === "focus" ? { kicker: shot.item.kicker, title: shot.item.title }
+    : shot.kind === "wide" ? { kicker: (FILM.close.chips ?? []).join(" · "), title: FILM.tagline }
+    : null;
+  const capOn = dark && words ? M.band(t, shot.t0, shot.t1 + 0.02, 0.18 / SP.text, 0.12 / SP.transitions) : 0;
+  $("capKick").textContent = words?.kicker ?? "";
+  $("capTitle").textContent = words?.title ?? "";
+  $("capKick").style.opacity = $("capTitle").style.opacity = capOn.toFixed(3);
+  $("capTitle").style.transform = `translateY(${M.lerp(24, 0, ease.outCubic(p(t, shot.t0, shot.t0 + 0.45 / SP.text))).toFixed(1)}px)`;
+  $("capRule").style.opacity = String(dark ? 1 : 0);
+  $("capRule").style.transform = `scaleX(${ease.outExpo(p(t, shot.t0, shot.t0 + 0.5 / SP.text)).toFixed(3)})`;
+};
+
+// Voiceover captions over every shot, four words at a time, each word lit as
+// the narrator says it (make-voice.mjs times them in vo.js, beside the scene;
+// until it has run, vo.js is missing). FILM.captions: false leaves them out.
+// Under the card's own name and line, still above a phone app's caption bar.
+if (FILM.captions !== false && window.VO.length && M.captions) {
+  const caption = M.captions(document.getElementById("stage"), window.VO, {
+    accent: "var(--accent)", font: "var(--display)", size: (46 * Math.min(W, H)) / 1080, y: H > W * 1.2 ? 0.765 : 0.905,
+  });
+  const seekShots = window.seek;
+  window.seek = (t) => { seekShots(t); caption(t); };
+}
+</script>
+</body>
+</html>

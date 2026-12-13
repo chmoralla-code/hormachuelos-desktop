@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Set a new password — HORMACHUELOS</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="auth.css?v=23c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <header class="nav nav-simple">
+      <a class="brand" href="index.html">
+        <span class="brand-name">Hormachuelos</span>
+      </a>
+      <a class="nav-back nav-cta" href="login.html">Log in</a>
+    </header>
+
+    <main class="auth-main">
+      <section class="card auth-card">
+        <h1>Set a new password.</h1>
+        <p class="auth-sub" id="sub">Checking your reset link…</p>
+
+        <form id="reset-form" hidden>
+          <div class="field">
+            <label for="password">New password</label>
+            <div class="field-pass">
+              <input id="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required />
+              <button class="eye" type="button" data-eye="password" aria-label="Show password" aria-pressed="false">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                <svg class="eye-crossed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20 20 4"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="confirm">Type it again</label>
+            <div class="field-pass">
+              <input id="confirm" type="password" autocomplete="new-password" placeholder="The same password" minlength="8" required />
+              <button class="eye" type="button" data-eye="confirm" aria-label="Show password" aria-pressed="false">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                <svg class="eye-crossed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20 20 4"/></svg>
+              </button>
+            </div>
+          </div>
+          <button class="buy" id="submit" type="submit">Save new password</button>
+        </form>
+
+        <p class="auth-msg" id="msg" role="status" aria-live="polite"></p>
+        <p class="auth-alt" id="again" hidden>Need a new link? <a href="forgot.html">Send another</a></p>
+      </section>
+    </main>
+
+    <script type="module">
+      import { flash, friendlyAuthError, supabase, wirePasswordToggles } from "./auth.js?v=7";
+
+      wirePasswordToggles();
+
+      const form = document.getElementById("reset-form");
+      const sub = document.getElementById("sub");
+      const msg = document.getElementById("msg");
+      const again = document.getElementById("again");
+      const submit = document.getElementById("submit");
+
+      // The email link arrives here (through the account page) carrying a
+      // one-time sign-in; the library turns it into a session as the page loads.
+      // A link that was already used, expired or opened without one leaves an
+      // error in the URL, or no session at all.
+      const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+      const query = new URLSearchParams(location.search);
+      const linkError = hash.get("error_description") || query.get("error_description");
+      const { data } = await supabase.auth.getSession();
+
+      if (linkError || !data.session) {
+        sub.textContent = linkError
+          ? "That reset link has expired or was already used."
+          : "Open this page from the reset link in your email.";
+        again.hidden = false;
+      } else {
+        sub.textContent = `For ${data.session.user.email || "your account"}. Choose something you don't use anywhere else.`;
+        form.hidden = false;
+        document.getElementById("password").focus();
+        // The token is spent; keep it out of the address bar and history.
+        history.replaceState(null, "", location.pathname);
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirm").value;
+        msg.className = "auth-msg bad";
+        if (password.length < 8) {
+          msg.textContent = "Use at least 8 characters.";
+          return;
+        }
+        if (password !== confirm) {
+          msg.textContent = "The two passwords don't match.";
+          return;
+        }
+        submit.disabled = true;
+        submit.textContent = "Saving…";
+        msg.textContent = "";
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) {
+          submit.disabled = false;
+          submit.textContent = "Save new password";
+          msg.textContent = /same|different/i.test(error.message || "")
+            ? "That is your current password - choose a new one."
+            : friendlyAuthError(error);
+          return;
+        }
+        flash("Password changed - you're logged in");
+        location.replace("account.html");
+      });
+    </script>
+    <script src="fx.js?v=3" defer></script>
+  </body>
+</html>

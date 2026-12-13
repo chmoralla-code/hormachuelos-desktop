@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maya Ortiz - Product designer</title>
+<meta name="description" content="Maya Ortiz designs calm, useful things for the web.">
+<style>
+  /* Make it yours: your colours, your font, then your words below. */
+  :root {
+    --bg: #f8f6f2;
+    --ink: #15141b;
+    --muted: #6d6b78;
+    --line: rgba(21, 20, 27, .12);
+    --violet: #6d4aff;
+    --peach: #ff9f7a;
+    --mint: #7ee7c7;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font: 17px/1.6 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; position: relative; }
+
+  /* Soft colour behind the hero */
+  .blobs { position: absolute; inset: 0 0 auto 0; height: 760px; overflow: hidden; pointer-events: none; }
+  .blobs i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; }
+  .blobs i:nth-child(1) { width: 460px; height: 460px; background: var(--violet); left: -100px; top: -140px; opacity: .35; }
+  .blobs i:nth-child(2) { width: 420px; height: 420px; background: var(--peach); right: -60px; top: 60px; }
+  .blobs i:nth-child(3) { width: 320px; height: 320px; background: var(--mint); left: 44%; top: 360px; opacity: .5; }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; }
+  .me { font-weight: 700; letter-spacing: -.02em; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+  .me i { width: 26px; height: 26px; border-radius: 50%; background: conic-gradient(from 200deg, var(--violet), var(--peach), var(--mint), var(--violet)); }
+  nav { display: flex; gap: 30px; align-items: center; font-size: 15px; }
+  nav a:not(.pill):hover { color: var(--violet); }
+  .pill { padding: 10px 20px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px; transition: background .2s; }
+  .pill:hover { background: var(--violet); }
+
+  .hero { padding: 90px 0 110px; }
+  .status { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 99px; background: rgba(255, 255, 255, .7); border: 1px solid var(--line); font-size: 14px; backdrop-filter: blur(6px); }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, .2); }
+  h1 { margin: 28px 0 26px; font-size: clamp(46px, 8.4vw, 112px); line-height: .98; letter-spacing: -.045em; font-weight: 700; max-width: 12.5ch; }
+  h1 em { font-style: normal; background: linear-gradient(100deg, var(--violet), var(--peach)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { max-width: 50ch; color: var(--muted); font-size: clamp(18px, 2vw, 21px); }
+  .facts { display: flex; gap: 44px; margin-top: 44px; flex-wrap: wrap; }
+  .facts b { display: block; font-size: 38px; letter-spacing: -.03em; line-height: 1.1; }
+  .facts span { color: var(--muted); font-size: 14px; }
+
+  section { padding: 70px 0; }
+  .head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 36px; gap: 20px; }
+  h2 { font-size: clamp(32px, 4.6vw, 52px); letter-spacing: -.035em; line-height: 1.05; }
+  .count { color: var(--muted); font-size: 15px; }
+
+  /* Work */
+  .work { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+  .case .shot { position: relative; aspect-ratio: 16 / 11; border-radius: 22px; overflow: hidden; transition: transform .3s; }
+  .case:hover .shot { transform: translateY(-6px) scale(1.01); }
+  .case .shot::before, .case .shot::after { content: ""; position: absolute; }
+  .s1 { background: linear-gradient(135deg, #6d4aff, #b79bff); }
+  .s1::before { width: 46%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .22); right: 8%; top: 14%; }
+  .s1::after { width: 38%; height: 52%; border-radius: 18px; background: #fff; left: 10%; bottom: -8%; box-shadow: 0 24px 50px rgba(0, 0, 0, .2); }
+  .s2 { background: linear-gradient(135deg, #ff9f7a, #ffd0a8); }
+  .s2::before { width: 60%; height: 60%; border-radius: 24px; background: rgba(255, 255, 255, .5); left: 20%; top: 20%; transform: rotate(-8deg); }
+  .s2::after { width: 26%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); right: 14%; bottom: 14%; }
+  .s3 { background: linear-gradient(135deg, #15141b, #3a3555); }
+  .s3::before { inset: 16% 12% auto; height: 14%; border-radius: 99px; background: linear-gradient(90deg, var(--mint), transparent); }
+  .s3::after { inset: 44% 12% 14%; border-radius: 16px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .14) 0 14%, transparent 14% 18%); }
+  .s4 { background: linear-gradient(135deg, #7ee7c7, #c9f5e8); }
+  .s4::before { width: 50%; aspect-ratio: 1; border-radius: 50%; border: 22px solid rgba(21, 20, 27, .85); left: 12%; top: 18%; }
+  .s4::after { width: 34%; height: 58%; border-radius: 99px 99px 0 0; background: var(--violet); right: 14%; bottom: 0; }
+  .meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; gap: 12px; }
+  .meta h3 { font-size: 22px; letter-spacing: -.02em; }
+  .meta span { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .chips { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .chips i { font-style: normal; font-size: 13px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+
+  /* About */
+  .about { display: grid; grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: start; }
+  .face { aspect-ratio: 1; border-radius: 36% 64% 58% 42% / 44% 40% 60% 56%; background: conic-gradient(from 160deg, var(--violet), var(--peach), var(--mint), var(--violet)); display: grid; place-items: center; font-size: 78px; font-weight: 700; color: #fff; letter-spacing: -.04em; box-shadow: 0 30px 70px rgba(109, 74, 255, .28); }
+  .about p { color: var(--muted); margin: 18px 0 26px; max-width: 54ch; }
+  .jobs { border-top: 1px solid var(--line); }
+  .jobs div { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+  .jobs span { color: var(--muted); }
+
+  /* Contact */
+  .contact { background: var(--ink); color: #fff; border-radius: 32px; padding: clamp(36px, 6vw, 76px); position: relative; overflow: hidden; }
+  .contact::before { content: ""; position: absolute; width: 420px; height: 420px; right: -120px; top: -160px; border-radius: 50%; background: radial-gradient(circle, rgba(109, 74, 255, .7), transparent 70%); }
+  .contact h2 { position: relative; font-size: clamp(36px, 6vw, 72px); max-width: 14ch; }
+  .contact a.mail { position: relative; display: inline-block; margin-top: 26px; font-size: clamp(20px, 3vw, 32px); font-weight: 600; border-bottom: 2px solid var(--peach); padding-bottom: 4px; }
+  .contact a.mail:hover { color: var(--peach); }
+  .links { position: relative; display: flex; gap: 24px; margin-top: 34px; color: #b9b6c9; font-size: 15px; flex-wrap: wrap; }
+  .links a:hover { color: #fff; }
+  footer { padding: 36px 0 52px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 860px) {
+    nav a:not(.pill) { display: none; }
+    .work, .about { grid-template-columns: 1fr; }
+    .about { gap: 36px; }
+    .face { max-width: 280px; font-size: 64px; }
+    .hero { padding: 56px 0 70px; }
+    .facts { gap: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="wrap">
+  <header>
+    <a class="me" href="#"><i></i>Maya Ortiz</a>
+    <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a class="pill" href="#contact">Say hello</a></nav>
+  </header>
+
+  <div class="hero">
+    <span class="status"><i></i>Available for projects from December</span>
+    <h1>I design <em>calm, useful</em> things for the web.</h1>
+    <p class="lead">Product designer with eight years of shaping apps people open every day. I turn tangled ideas into clear, friendly interfaces.</p>
+    <div class="facts">
+      <div><b>8 yrs</b><span>designing products</span></div>
+      <div><b>60+</b><span>projects shipped</span></div>
+      <div><b>14</b><span>design awards</span></div>
+    </div>
+  </div>
+
+  <section id="work">
+    <div class="head"><h2>Selected work</h2><span class="count">2022 &ndash; 2026</span></div>
+    <div class="work">
+      <a class="case" href="#"><div class="shot s1"></div><div class="meta"><h3>Nimbus Banking</h3><span>2026</span></div><div class="chips"><i>Mobile app</i><i>Research</i></div></a>
+      <a class="case" href="#"><div class="shot s2"></div><div class="meta"><h3>Fable Books</h3><span>2025</span></div><div class="chips"><i>Brand</i><i>Web</i></div></a>
+      <a class="case" href="#"><div class="shot s3"></div><div class="meta"><h3>Orbit Analytics</h3><span>2024</span></div><div class="chips"><i>Dashboard</i><i>Design system</i></div></a>
+      <a class="case" href="#"><div class="shot s4"></div><div class="meta"><h3>Sprout Garden</h3><span>2023</span></div><div class="chips"><i>E-commerce</i><i>Illustration</i></div></a>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="about">
+      <div class="face" role="img" aria-label="Portrait placeholder">MO</div>
+      <div>
+        <h2>A little about me</h2>
+        <p>I believe good design feels obvious in hindsight. I work closely with founders and engineers, test early with real people, and keep going until the product feels effortless. Outside work I bake bread and photograph doors.</p>
+        <div class="jobs">
+          <div>Senior product designer <span>Nimbus &middot; 2023 &ndash; now</span></div>
+          <div>Lead designer <span>Fable &middot; 2020 &ndash; 2023</span></div>
+          <div>Designer <span>Studio Orbit &middot; 2018 &ndash; 2020</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="contact">
+      <h2>Have a project in mind?</h2>
+      <a class="mail" href="mailto:hello@example.com">hello@example.com</a>
+      <div class="links"><a href="#">Dribbble</a><a href="#">LinkedIn</a><a href="#">Instagram</a><a href="#">Read.cv</a></div>
+    </div>
+  </section>
+
+  <footer><span>&copy; 2026 Maya Ortiz</span><span>Designed with care, somewhere warm.</span></footer>
+</div>
+
+</body>
+</html>

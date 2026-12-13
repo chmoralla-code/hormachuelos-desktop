@@ -1,0 +1,133 @@
+/* Slim admin announcement strip rendered directly under the top header. */
+.app-announce-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 40px;
+  background: var(--bg-tool);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.app-announce-bar[hidden] {
+  display: none;
+}
+
+.app-announce-bar.is-pop {
+  animation: announce-bar-pop 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes announce-bar-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+    background: color-mix(in srgb, var(--accent) 18%, var(--bg-tool));
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0);
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg-tool));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    background: var(--bg-tool);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-announce-bar.is-pop {
+    animation: none;
+  }
+}
+
+.app-announce-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+  text-align: center;
+}
+
+.app-announce-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.app-announce-badge[hidden] {
+  display: none;
+}
+
+.app-announce-msg {
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-announce-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.app-announce-link:hover {
+  background: var(--accent-soft);
+}
+
+.app-announce-link[hidden] {
+  display: none;
+}
+
+.app-announce-close {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.app-announce-close:hover {
+  background: var(--bg-bubble-user);
+  color: var(--text);
+}
+
+.app-announce-close svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+}

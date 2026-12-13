@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "HORMACHUELOS",
+  "description": "Give HORMACHUELOS a task from the side panel; it works in your own Chrome, in tabs it opens in its own group.",
+  "version": "0.3.4",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqcWdY9tTEbI+UXVStJDeb75Tg62qIysjUSi7WmQ5i96Cz8mevffTgdMxGYzIEYgIPGRnOSiaolLkfBBMnxrqeBa3+FTdiwusIHB5MJ+vJK7Cc09LUahNtwebtunjNKDF7COnhqBQo6K69f75rLX2Rl92M5yGfP/LYoN3gINuNMwzlASzTLJ14UpwxWhyWlxsln/o49zX1pSzPllDvP6HiMQV9dd0NnsS9D2b7kgCdTfVr3NRaY6CPIzNan5l0wkUaLbN60vDNkSIeGELt0ZbPvaRoNcttyaDgfFq7bNEp25keKNFx03Urgyr7fPCMhI3cHTV2b1lKXEmSA1sN5D9JQIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": ["debugger", "tabs", "tabGroups", "nativeMessaging", "scripting", "storage", "sidePanel"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "icons": {
+    "32": "icons/32.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "HORMACHUELOS",
+    "default_icon": {
+      "32": "icons/32.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+H"
+      },
+      "description": "Open the HORMACHUELOS side panel"
+    }
+  }
+}

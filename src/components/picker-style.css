@@ -1,0 +1,1403 @@
+/* The model picker's six looks (picker-style.ts). Every rule here keys on
+   :root[data-picker-style=...] and matches the menu box as .model-menu.model-menu
+   so it cleanly overrides app.css regardless of import order. */
+
+/* ====================== The chooser: studio preview tiles ====================== */
+
+.picker-styles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.picker-style {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 5px 5px 7px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 2%, transparent);
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease,
+    color 150ms ease;
+}
+
+.picker-style:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 24%, var(--border));
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  transform: translateY(-1px);
+}
+
+.picker-style:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.picker-style.active {
+  color: var(--text);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-modal));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 4px 12px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.picker-style-preview {
+  position: relative;
+  display: block;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, var(--border));
+  background: var(--bg);
+}
+
+.picker-style.active .picker-style-preview {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.picker-style-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 120 / 76;
+}
+
+.picker-style-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent, #ffffff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 140ms ease, transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  pointer-events: none;
+}
+
+.picker-style.active .picker-style-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.picker-style-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 3px;
+  min-width: 0;
+}
+
+.picker-style-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+/* Descriptions appear in Settings where cards have full width. */
+.picker-style-hint {
+  display: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.settings-body .picker-styles {
+  gap: 12px;
+}
+
+.settings-body .picker-style {
+  gap: 9px;
+  padding: 8px 8px 11px;
+  border-radius: 12px;
+}
+
+.settings-body .picker-style-preview {
+  border-radius: 8px;
+}
+
+.settings-body .picker-style-check {
+  top: 6px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+}
+
+.settings-body .picker-style-text {
+  padding: 0 4px;
+}
+
+.settings-body .picker-style-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-body .picker-style-hint {
+  display: block;
+}
+
+@media (max-width: 560px) {
+  .settings-body .picker-styles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The miniature's paints, derived from the active theme tokens. */
+.picker-style-art .pv-app { fill: var(--bg); }
+.picker-style-art .pv-side { fill: color-mix(in srgb, var(--text) 3.5%, var(--bg-sidebar)); }
+.picker-style-art .pv-composer { fill: color-mix(in srgb, var(--text) 7%, var(--bg-modal)); stroke: color-mix(in srgb, var(--text) 14%, var(--border)); stroke-width: 0.45; }
+.picker-style-art .pv-panel { fill: var(--bg-modal); stroke: color-mix(in srgb, var(--text) 20%, var(--border)); stroke-width: 0.55; }
+.picker-style-art .pv-fill { fill: color-mix(in srgb, var(--text) 8%, var(--bg-modal)); }
+.picker-style-art .pv-dock { fill: color-mix(in srgb, var(--text) 4%, var(--bg-modal)); }
+.picker-style-art .pv-dock2 { fill: color-mix(in srgb, var(--text) 3.5%, var(--bg-modal)); }
+.picker-style-art .pv-card { fill: color-mix(in srgb, var(--text) 4.5%, var(--bg-modal)); stroke: color-mix(in srgb, var(--accent) 70%, var(--border)); stroke-width: 0.55; }
+.picker-style-art .pv-tile { fill: color-mix(in srgb, var(--text) 3.5%, var(--bg-modal)); stroke: color-mix(in srgb, var(--text) 14%, var(--border)); stroke-width: 0.45; }
+.picker-style-art .pv-tile-on { fill: color-mix(in srgb, var(--accent) 13%, var(--bg-modal)); stroke: var(--accent); stroke-width: 0.65; }
+.picker-style-art .pv-chip { fill: color-mix(in srgb, var(--text) 10%, var(--bg-modal)); }
+.picker-style-art .pv-chip-on { fill: var(--accent); }
+.picker-style-art .pv-key { fill: color-mix(in srgb, var(--text) 4%, transparent); stroke: color-mix(in srgb, var(--text) 28%, transparent); stroke-width: 0.35; }
+.picker-style-art .pv-rule { fill: color-mix(in srgb, var(--text) 14%, transparent); }
+.picker-style-art .pv-line { fill: color-mix(in srgb, var(--text) 30%, transparent); }
+.picker-style-art .pv-strong { fill: color-mix(in srgb, var(--text) 84%, transparent); }
+.picker-style-art .pv-soft { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
+.picker-style-art .pv-dim { fill: rgba(0, 0, 0, 0.44); }
+.picker-style-art .pv-check { fill: none; stroke: var(--accent); stroke-width: 0.85; stroke-linecap: round; stroke-linejoin: round; }
+.picker-style-art .pv-l1 { fill: #10a37f; }
+.picker-style-art .pv-l2 { fill: #d97757; }
+.picker-style-art .pv-l3 { fill: #4d8af0; }
+.picker-style-art .pv-l4 { fill: #a78bfa; }
+
+/* =============== Shared professional polish across all 6 styles =============== */
+
+:root[data-picker-style] .model-menu.model-menu {
+  border-color: color-mix(in srgb, var(--text) 12%, var(--border));
+  animation: picker-pop-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+:root:is([data-theme="dark"], [data-theme="gray"])[data-picker-style] .model-menu.model-menu {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 14px 36px rgba(0, 0, 0, 0.5),
+    0 32px 72px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes picker-pop-in {
+  from { opacity: 0; transform: translateY(5px) scale(0.985); }
+}
+
+/* Instant filtering & crisp hover: no bouncy row stagger or sideways jiggle. */
+:root[data-picker-style] .model-menu-list > * {
+  animation: none;
+}
+
+:root[data-picker-style] .model-menu-item:hover,
+:root[data-picker-style] .model-menu-item:active {
+  transform: none;
+}
+
+:root[data-picker-style] .model-menu-row {
+  border-radius: 8px;
+}
+
+:root[data-picker-style] .model-menu-row .model-menu-item {
+  border-radius: 8px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+}
+
+:root[data-picker-style] .model-menu-row .model-menu-item.active {
+  font-weight: 600;
+}
+
+:root[data-picker-style] .model-menu-row .model-menu-item:focus-visible {
+  outline: 2px solid var(--mm-brand-ring);
+  outline-offset: -2px;
+}
+
+:root[data-picker-style] .model-menu-group {
+  margin-top: 6px;
+  padding: 7px 10px 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-caps: normal;
+}
+
+:root[data-picker-style] .model-menu-group:first-child {
+  margin-top: 0;
+}
+
+:root[data-picker-style] .model-menu-group-name {
+  color: var(--text-muted);
+}
+
+:root[data-picker-style] .model-menu-group-count {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+:root[data-picker-style] .model-menu-heading {
+  margin-top: 10px;
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--mm-line);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root[data-picker-style] .model-menu-dock {
+  gap: 8px;
+  padding: 10px 12px 11px;
+  background: color-mix(in srgb, var(--text) 2.5%, var(--bg-modal));
+}
+
+:root[data-picker-style] .model-menu-dock-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+:root[data-picker-style] .model-menu-dock-context {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+:root[data-picker-style] .model-menu .effort-card {
+  padding: 7px 10px;
+  border-radius: 10px;
+}
+
+:root[data-picker-style] .model-menu .effort-slider {
+  padding-top: 6px;
+}
+
+:root[data-picker-style] .model-menu-price {
+  row-gap: 3px;
+}
+
+/* The level in force is on the badge, so compact popups omit rail stop labels. */
+:root:is([data-picker-style="classic"], [data-picker-style="split"], [data-picker-style="gallery"], [data-picker-style="minimal"])
+  .model-menu .effort-stops {
+  display: none;
+}
+
+/* Shared row logo for styles without Classic's indented group rows. */
+.model-menu-row-logo {
+  display: none;
+}
+
+:root:not([data-picker-style="classic"]) .model-menu-row-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--text);
+}
+
+.model-menu-row-logo svg,
+.model-menu-row-logo .uncensored-mark {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+:root:not([data-picker-style="classic"]) .model-menu-row .model-menu-item {
+  padding-left: 10px;
+}
+
+:root:not([data-picker-style="classic"]) .model-menu-free-meter {
+  padding: 2px 10px 8px;
+}
+
+/* ===================== Classic: refined executive popover ===================== */
+
+:root[data-picker-style="classic"] .model-menu.model-menu {
+  width: min(416px, calc(100vw - 24px));
+  max-height: min(560px, 70vh);
+  gap: 0;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+:root[data-picker-style="classic"] .model-menu-search-row {
+  padding: 10px 10px 9px;
+  border-bottom: 1px solid var(--mm-line);
+}
+
+:root[data-picker-style="classic"] .model-menu-makers {
+  top: 52px;
+  right: 52px;
+}
+
+:root[data-picker-style="classic"] .model-menu-list {
+  margin: 0;
+  padding: 0 8px 8px;
+  gap: 1px;
+}
+
+:root[data-picker-style="classic"] .model-menu-row .model-menu-item {
+  min-height: 30px;
+  padding: 4px 10px 4px 28px;
+}
+
+:root[data-picker-style="classic"] .model-menu-row.active::before {
+  top: 6px;
+  bottom: 6px;
+  width: 2.5px;
+}
+
+:root[data-picker-style="classic"] .model-menu-dock {
+  margin: 0;
+  border-radius: 0;
+}
+
+/* ============ Split: maker marks | models | reasoning, bottom bar ============ */
+
+/* Parts only the Split look shows. */
+.effort-list,
+.model-menu-speed,
+.model-menu-fav {
+  display: none;
+}
+
+/* Not the mode menu: it borrows .model-menu but is a plain list. */
+:root[data-picker-style="split"] .model-menu.model-menu:not(.mode-menu) {
+  width: min(700px, calc(100vw - 24px));
+  height: min(500px, 70vh);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 236px;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "rail search head"
+    "rail list effort"
+    "rail list price"
+    "foot foot foot";
+  gap: 0;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* Search: a quiet field with an accent line under it. */
+:root[data-picker-style="split"] .model-menu-search-row {
+  grid-area: search;
+  gap: 6px;
+  padding: 10px 12px 6px;
+}
+
+:root[data-picker-style="split"] .model-menu-search {
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--mm-line);
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+:root[data-picker-style="split"] .model-menu-search:focus-within {
+  border-bottom-color: var(--accent);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+/* The rail is the maker list, always open, so its dropdown button hides. */
+:root[data-picker-style="split"] .model-menu-maker {
+  display: none;
+}
+
+/* The rail: one mark per maker, the picked one lit with an accent bar. */
+:root[data-picker-style="split"] .model-menu-makers,
+:root[data-picker-style="split"] .model-menu-makers[hidden] {
+  grid-area: rail;
+  position: static;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  max-height: none;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 12px 0;
+  border: 0;
+  border-right: 1px solid var(--mm-line);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--text) 2.5%, var(--bg-modal));
+  box-shadow: none;
+}
+
+:root[data-picker-style="split"] .model-menu-maker-option {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 9px;
+  color: var(--text-muted);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+:root[data-picker-style="split"] .model-menu-maker-option:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+
+:root[data-picker-style="split"] .model-menu-maker-option.active {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+
+:root[data-picker-style="split"] .model-menu-maker-option.active::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: -10px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+  background: var(--accent);
+}
+
+:root[data-picker-style="split"] .model-menu-maker-option .model-menu-maker-logo {
+  width: 20px;
+  height: 20px;
+}
+
+:root[data-picker-style="split"] .model-menu-maker-option .model-menu-maker-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-picker-style="split"] .model-menu-maker-name,
+:root[data-picker-style="split"] .model-menu-maker-count {
+  display: none;
+}
+
+/* The list: the rail already says the maker, so rows go without group heads. */
+:root[data-picker-style="split"] .model-menu-list {
+  grid-area: list;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 8px 10px;
+  gap: 2px;
+}
+
+:root[data-picker-style="split"] .model-menu-group {
+  display: none;
+}
+
+:root[data-picker-style="split"] .model-menu-row .model-menu-item {
+  min-height: 40px;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+:root[data-picker-style="split"] .model-menu-row .model-menu-item:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+:root[data-picker-style="split"] .model-menu-row.active {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The pick is told by its "In use" tag (app.css), so the quiet check goes. */
+:root[data-picker-style="split"] .model-menu-item.active {
+  color: var(--text);
+}
+
+:root[data-picker-style="split"] .model-menu-item.active .model-menu-check {
+  display: none;
+}
+
+:root[data-picker-style="split"] .model-menu-row.active::before {
+  display: none;
+}
+
+:root[data-picker-style="split"] .model-menu-row-logo {
+  width: 18px;
+  height: 18px;
+}
+
+/* Name, then its check, then the star and Ctrl+N at the end. */
+:root[data-picker-style="split"] .model-menu-item .model-menu-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-right: 0;
+}
+
+:root[data-picker-style="split"] .model-menu-item .model-menu-check {
+  order: 1;
+  color: var(--text-muted);
+}
+
+:root[data-picker-style="split"] .model-menu-item .model-menu-plan {
+  order: 2;
+}
+
+:root[data-picker-style="split"] .model-menu-item .model-menu-context {
+  display: none;
+}
+
+:root[data-picker-style="split"] .model-menu-fav {
+  order: 3;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  border-radius: 6px;
+  color: var(--text-muted);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+
+:root[data-picker-style="split"] .model-menu-row:hover .model-menu-fav,
+:root[data-picker-style="split"] .model-menu-fav:focus-visible,
+:root[data-picker-style="split"] .model-menu-fav.on {
+  opacity: 1;
+}
+
+:root[data-picker-style="split"] .model-menu-fav:hover {
+  color: var(--text);
+}
+
+:root[data-picker-style="split"] .model-menu-fav.on {
+  color: #f5b301;
+}
+
+:root[data-picker-style="split"] .model-menu-fav.on svg {
+  fill: currentColor;
+}
+
+:root[data-picker-style="split"] .model-menu-fav:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Ctrl+N stays on every row, as a soft keycap. */
+:root[data-picker-style="split"] .model-menu-row .model-menu-key {
+  order: 4;
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--mm-line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  font-size: 11.5px;
+}
+
+:root[data-picker-style="split"] .model-menu-item:not(:has(.model-menu-fav)) .model-menu-key {
+  margin-left: auto;
+}
+
+/* The dock's parts move into the grid: the right column and the bottom bar. */
+:root[data-picker-style="split"] .model-menu-dock,
+:root[data-picker-style="split"] .model-menu-dock-controls {
+  display: contents;
+}
+
+:root[data-picker-style="split"] .model-menu-dock-head,
+:root[data-picker-style="split"] .model-menu-dock-controls .effort-card,
+:root[data-picker-style="split"] .model-menu-price {
+  border-left: 1px solid var(--mm-line);
+}
+
+/* Right column head: "Reasoning" with the picked name at the end. */
+:root[data-picker-style="split"] .model-menu-dock-head {
+  grid-area: head;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 16px 8px 18px;
+}
+
+:root[data-picker-style="split"] .model-menu-dock-head::before {
+  content: "Reasoning";
+  flex: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:root[data-picker-style="split"] .model-menu-dock-logo,
+:root[data-picker-style="split"] .model-menu-dock-context {
+  display: none;
+}
+
+:root[data-picker-style="split"] .model-menu-dock-name {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* The levels, one per row, the one in force checked. */
+:root[data-picker-style="split"] .model-menu-dock-controls .effort-card {
+  grid-area: effort;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 8px 8px;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-picker-style="split"] .effort-card:not(.automated) .effort-head,
+:root[data-picker-style="split"] .effort-card .effort-slider {
+  display: none;
+}
+
+:root[data-picker-style="split"] .effort-card.automated .effort-head {
+  padding: 8px 10px;
+}
+
+:root[data-picker-style="split"] .effort-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+:root[data-picker-style="split"] .effort-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+:root[data-picker-style="split"] .effort-option:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+:root[data-picker-style="split"] .effort-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+:root[data-picker-style="split"] .effort-option-name {
+  flex: 1 1 auto;
+}
+
+:root[data-picker-style="split"] .effort-option-default {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+:root[data-picker-style="split"] .effort-option-check {
+  flex: none;
+  visibility: hidden;
+  color: var(--text);
+}
+
+:root[data-picker-style="split"] .effort-option.active .effort-option-check {
+  visibility: visible;
+}
+
+/* The name's price sits at the foot of the right column. */
+:root[data-picker-style="split"] .model-menu-price {
+  grid-area: price;
+  margin: 0;
+  padding: 10px 16px 12px 18px;
+  border-top: 1px solid var(--mm-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* The narrow column stacks Input, Output and Cached, one per line. */
+:root[data-picker-style="split"] .model-menu-price-streams {
+  flex-direction: column;
+  gap: 3px;
+}
+
+:root[data-picker-style="split"] .model-menu-price-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Bottom bar: Standard | Fast, across the whole menu. */
+:root[data-picker-style="split"] .model-menu-fast {
+  display: none;
+}
+
+:root[data-picker-style="split"] .model-menu-speed {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-top: 1px solid var(--mm-line);
+  background: color-mix(in srgb, var(--text) 2.5%, var(--bg-modal));
+}
+
+:root[data-picker-style="split"] .model-menu-speed-pill {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+:root[data-picker-style="split"] .model-menu-speed-pill button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+:root[data-picker-style="split"] .model-menu-speed-pill button:hover:not(:disabled) {
+  color: var(--text);
+}
+
+:root[data-picker-style="split"] .model-menu-speed-pill button[aria-checked="true"] {
+  background: color-mix(in srgb, var(--text) 11%, var(--bg-modal));
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+:root[data-picker-style="split"] .model-menu-speed-pill button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:root[data-picker-style="split"] .model-menu-speed-pill button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Narrow windows: the right column folds under the list. */
+@media (max-width: 640px) {
+  :root[data-picker-style="split"] .model-menu.model-menu:not(.mode-menu) {
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas:
+      "rail search"
+      "rail list"
+      "rail head"
+      "rail effort"
+      "rail price"
+      "foot foot";
+  }
+
+  :root[data-picker-style="split"] .model-menu-dock-head,
+  :root[data-picker-style="split"] .model-menu-dock-controls .effort-card,
+  :root[data-picker-style="split"] .model-menu-price {
+    border-left: 0;
+  }
+
+  :root[data-picker-style="split"] .model-menu-dock-head {
+    border-top: 1px solid var(--mm-line);
+  }
+
+  :root[data-picker-style="split"] .model-menu-dock-controls .effort-card {
+    max-height: 132px;
+  }
+}
+
+/* ===================== Gallery: studio card grid ===================== */
+
+:root[data-picker-style="gallery"] .model-menu.model-menu {
+  width: min(630px, calc(100vw - 24px));
+  max-height: min(560px, 72vh);
+  gap: 0;
+  padding: 0;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+:root[data-picker-style="gallery"] .model-menu-search-row {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--mm-line);
+}
+
+:root[data-picker-style="gallery"] .model-menu-makers {
+  top: 54px;
+  right: 54px;
+}
+
+:root[data-picker-style="gallery"] .model-menu-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px 12px;
+}
+
+@media (max-width: 560px) {
+  :root[data-picker-style="gallery"] .model-menu-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+:root[data-picker-style="gallery"] .model-menu-list > :not(.model-menu-row) {
+  grid-column: 1 / -1;
+}
+
+:root[data-picker-style="gallery"] .model-menu-group {
+  margin-top: 6px;
+  padding: 8px 2px 5px;
+}
+
+:root[data-picker-style="gallery"] .model-menu-group:first-child {
+  margin-top: 0;
+}
+
+:root[data-picker-style="gallery"] .model-menu-row {
+  align-items: stretch;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, var(--border));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--text) 2.5%, var(--bg-modal));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+:root[data-picker-style="gallery"] .model-menu-row:hover {
+  border-color: color-mix(in srgb, var(--text) 24%, var(--border));
+  background: color-mix(in srgb, var(--text) 5%, var(--bg-modal));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  transform: translateY(-1px);
+}
+
+:root[data-picker-style="gallery"] .model-menu-row.active {
+  border-color: var(--mm-brand);
+  background: var(--mm-brand-soft);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--mm-brand) 45%, transparent);
+}
+
+:root[data-picker-style="gallery"] .model-menu-row.active::before {
+  display: none;
+}
+
+:root[data-picker-style="gallery"] .model-menu-row .model-menu-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 10px;
+  row-gap: 3px;
+  min-height: 62px;
+  padding: 9px 24px 9px 10px;
+  border-radius: 11px;
+}
+
+/* Reserve right-side room when a Fusion switch sits inside the tile. */
+:root[data-picker-style="gallery"] .model-menu-row:has(.fusion-inline) .model-menu-item {
+  padding-bottom: 24px;
+}
+
+:root[data-picker-style="gallery"] .model-menu-item > :not(.model-menu-row-logo):not(.model-menu-mark):not(.model-menu-check) {
+  grid-column: 2;
+}
+
+:root[data-picker-style="gallery"] .model-menu-row .model-menu-item:hover,
+:root[data-picker-style="gallery"] .model-menu-row .model-menu-item.active {
+  background: transparent;
+}
+
+:root[data-picker-style="gallery"] .model-menu-row-logo,
+:root[data-picker-style="gallery"] .model-menu-mark {
+  grid-row: 1 / span 3;
+  align-self: center;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 5%, var(--bg-modal));
+}
+
+:root[data-picker-style="gallery"] .model-menu-row.active .model-menu-row-logo,
+:root[data-picker-style="gallery"] .model-menu-row.active .model-menu-mark {
+  border-color: color-mix(in srgb, var(--mm-brand) 40%, var(--border));
+  background: color-mix(in srgb, var(--mm-brand) 10%, var(--bg-modal));
+}
+
+:root[data-picker-style="gallery"] .model-menu-name {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+:root[data-picker-style="gallery"] .model-menu-context,
+:root[data-picker-style="gallery"] .model-menu-row:hover .model-menu-context {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+:root[data-picker-style="gallery"] .model-menu-context::after {
+  content: " context";
+}
+
+:root[data-picker-style="gallery"] .model-menu-row .model-menu-key {
+  display: none;
+}
+
+:root[data-picker-style="gallery"] .model-menu-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* A tile is narrow: its lit border and check already say it, so the name keeps the room. */
+:root[data-picker-style="gallery"] .model-menu-item.active .model-menu-name::after {
+  display: none;
+}
+
+:root[data-picker-style="gallery"] .fusion-inline {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+}
+
+:root[data-picker-style="gallery"] .model-menu-dock {
+  margin: 0;
+  padding: 10px 14px 12px;
+  border-radius: 0;
+}
+
+/* ============ Spotlight: centered command palette + inspector ============ */
+
+:root[data-picker-style="spotlight"] .model-menu.model-menu {
+  left: 50% !important;
+  top: 11vh !important;
+  translate: -50% 0;
+  transform-origin: top center;
+  width: min(720px, calc(100vw - 32px));
+  height: min(568px, 78vh);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "search search"
+    "list dock"
+    "foot dock";
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent),
+    0 0 0 100vmax rgba(0, 0, 0, 0.56),
+    0 32px 96px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-picker-style="spotlight"] .model-menu-search-row {
+  grid-area: search;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--mm-line);
+}
+
+:root[data-picker-style="spotlight"] .model-menu-search,
+:root[data-picker-style="spotlight"] .model-menu-search:focus-within {
+  padding: 6px 4px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-search svg {
+  width: 17px;
+  height: 17px;
+  opacity: 0.7;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-search input {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-makers {
+  top: 56px;
+  right: 56px;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-list {
+  grid-area: list;
+  min-height: 0;
+  margin: 0;
+  padding: 0 10px 10px;
+  gap: 2px;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-group {
+  font-size: 10.5px;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-row .model-menu-item {
+  min-height: 32px;
+  gap: 10px;
+  font-size: 13px;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-row.active {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mm-brand) 28%, transparent);
+}
+
+:root[data-picker-style="spotlight"] .model-menu-row.active::before {
+  display: none;
+}
+
+/* Ctrl+N always shows, palette-style, beside the context window. */
+:root[data-picker-style="spotlight"] .model-menu-row .model-menu-key {
+  display: inline-block;
+  border-bottom-width: 1px;
+  background: color-mix(in srgb, var(--text) 5%, var(--bg-modal));
+  font-size: 10px;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-row:hover .model-menu-context {
+  display: inline;
+}
+
+:root[data-picker-style="spotlight"] .model-menu::after {
+  content: "↑↓ Navigate   ·   Ctrl+1–9 Pick   ·   Esc Close";
+  grid-area: foot;
+  padding: 9px 16px;
+  border-top: 1px solid var(--mm-line);
+  background: color-mix(in srgb, var(--text) 2%, var(--bg-modal));
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  white-space: pre;
+}
+
+/* Right-hand inspector pane: hero identity, effort ladder, and pricing. */
+:root[data-picker-style="spotlight"] .model-menu-dock {
+  grid-area: dock;
+  justify-content: flex-start;
+  gap: 14px;
+  min-height: 0;
+  margin: 0;
+  padding: 20px 16px 16px;
+  overflow-y: auto;
+  border-top: 0;
+  border-left: 1px solid var(--mm-line);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--text) 2.5%, var(--bg-modal));
+}
+
+:root[data-picker-style="spotlight"] .model-menu-dock-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-dock-logo {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, var(--border));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--text) 5%, var(--bg-modal));
+}
+
+:root[data-picker-style="spotlight"] .model-menu-dock-name {
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-dock-context {
+  margin-left: 0;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-dock-controls {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-dock-controls .model-menu-fast {
+  align-self: flex-start;
+}
+
+:root[data-picker-style="spotlight"] .model-menu-price {
+  padding: 9px 10px;
+  border: 1px solid var(--mm-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 2%, var(--bg-modal));
+}
+
+:root[data-picker-style="spotlight"] .model-menu-price-streams {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 5px 12px;
+}
+
+/* ================ Drawer: full-height studio inspector sheet ================ */
+
+:root[data-picker-style="drawer"] .model-menu.model-menu {
+  left: auto !important;
+  right: 0 !important;
+  top: 0 !important;
+  width: min(408px, 100vw);
+  height: 100vh;
+  max-height: none !important;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid color-mix(in srgb, var(--text) 12%, var(--border));
+  border-radius: 0;
+  box-shadow:
+    0 0 0 100vmax rgba(0, 0, 0, 0.46),
+    -24px 0 64px rgba(0, 0, 0, 0.42);
+  animation-name: picker-drawer-in;
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes picker-drawer-in {
+  from { opacity: 0; transform: translateX(36px); }
+}
+
+:root[data-picker-style="drawer"] .model-menu::before {
+  content: "Models";
+  order: -3;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--mm-line);
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* Pinned active-model card on top of the drawer. */
+:root[data-picker-style="drawer"] .model-menu-dock {
+  order: -2;
+  margin: 12px 16px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--text) 11%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 3%, var(--bg-modal));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+:root[data-picker-style="drawer"] .model-menu-search-row {
+  order: -1;
+  padding: 0 16px;
+}
+
+/* Makers appear as crisp filter chips under search. */
+:root[data-picker-style="drawer"] .model-menu-maker {
+  display: none;
+}
+
+:root[data-picker-style="drawer"] .model-menu-makers,
+:root[data-picker-style="drawer"] .model-menu-makers[hidden] {
+  position: static;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: auto;
+  max-height: 68px;
+  margin: 10px 0 6px;
+  padding: 0 16px 4px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-picker-style="drawer"] .model-menu-maker-option {
+  flex: none;
+  width: auto;
+  height: 26px;
+  padding: 0 9px 0 7px;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 2.5%, transparent);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+:root[data-picker-style="drawer"] .model-menu-maker-option:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 22%, var(--border));
+}
+
+:root[data-picker-style="drawer"] .model-menu-maker-option.active {
+  border-color: var(--mm-brand);
+  background: var(--mm-brand-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+
+:root[data-picker-style="drawer"] .model-menu-list {
+  margin: 0;
+  padding: 0 14px 18px;
+  gap: 2px;
+}
+
+:root[data-picker-style="drawer"] .model-menu-row .model-menu-item {
+  min-height: 32px;
+  gap: 10px;
+}
+
+:root[data-picker-style="drawer"] .model-menu-row.active {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mm-brand) 28%, transparent);
+}
+
+:root[data-picker-style="drawer"] .model-menu-row.active::before {
+  display: none;
+}
+
+/* ===================== Minimal: Swiss precision flat list ===================== */
+
+:root[data-picker-style="minimal"] .model-menu.model-menu {
+  width: min(336px, calc(100vw - 24px));
+  max-height: min(480px, 66vh);
+  gap: 0;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+:root[data-picker-style="minimal"] .model-menu-search-row {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--mm-line);
+}
+
+:root[data-picker-style="minimal"] .model-menu-search,
+:root[data-picker-style="minimal"] .model-menu-search:focus-within {
+  padding: 5px 6px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-picker-style="minimal"] .model-menu-maker,
+:root[data-picker-style="minimal"] .model-menu-connect {
+  border-color: transparent;
+  background: transparent;
+}
+
+:root[data-picker-style="minimal"] .model-menu-connect {
+  width: 28px;
+}
+
+:root[data-picker-style="minimal"] .model-menu-makers {
+  top: 44px;
+  right: 40px;
+}
+
+/* No group heads: each row wears its maker's logo instead. */
+:root[data-picker-style="minimal"] .model-menu-group {
+  display: none;
+}
+
+:root[data-picker-style="minimal"] .model-menu-list {
+  margin: 0;
+  padding: 5px 6px;
+  gap: 1px;
+}
+
+:root[data-picker-style="minimal"] .model-menu-row,
+:root[data-picker-style="minimal"] .model-menu-row .model-menu-item {
+  border-radius: 7px;
+}
+
+:root[data-picker-style="minimal"] .model-menu-row .model-menu-item {
+  min-height: 28px;
+  gap: 9px;
+  padding: 3px 8px;
+  font-size: 12.5px;
+}
+
+:root[data-picker-style="minimal"] .model-menu-row-logo {
+  width: 14px;
+  height: 14px;
+}
+
+:root[data-picker-style="minimal"] .model-menu-row.active {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+:root[data-picker-style="minimal"] .model-menu-row.active:hover,
+:root[data-picker-style="minimal"] .model-menu-row:hover {
+  background: var(--mm-hover);
+}
+
+:root[data-picker-style="minimal"] .model-menu-row.active::before {
+  display: none;
+}
+
+:root[data-picker-style="minimal"] .model-menu-dock {
+  margin: 0;
+  padding: 8px 10px 10px;
+  background: transparent;
+  border-radius: 0;
+}

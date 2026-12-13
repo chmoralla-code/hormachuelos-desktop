@@ -1,0 +1,377 @@
+/* The update scene: the app icon's own colours - deep brown, cream, the
+   orange bar - in both themes, so the update reads as HORMACHUELOS itself. */
+.upd-scene {
+  --upd-bg: #1f1710;
+  --upd-bg-2: #34261a;
+  --upd-cream: #f6ecdc;
+  --upd-muted: rgba(246, 236, 220, 0.62);
+  --upd-orange: #c2552c;
+  --upd-orange-hot: #e2713f;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, var(--upd-bg-2), var(--upd-bg) 70%);
+  color: var(--upd-cream);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.upd-scene.in {
+  opacity: 1;
+}
+
+/* A slow warm light drifting behind the mark. */
+.upd-glow {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  left: 50%;
+  top: 50%;
+  margin: -35vmax 0 0 -35vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(194, 85, 44, 0.22), transparent 60%);
+  animation: upd-drift 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes upd-drift {
+  from { transform: translate(-6%, -4%) scale(0.95); }
+  to { transform: translate(6%, 5%) scale(1.08); }
+}
+
+.upd-stage {
+  position: relative;
+  width: min(440px, 100%);
+  text-align: center;
+}
+
+/* The app mark inside a turning ring of light. */
+.upd-ring {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 22px;
+  display: grid;
+  place-items: center;
+}
+
+.upd-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 62%, var(--upd-orange) 82%, var(--upd-orange-hot) 92%, transparent 100%);
+  -webkit-mask: radial-gradient(circle, transparent 50px, #000 51px);
+  mask: radial-gradient(circle, transparent 50px, #000 51px);
+  animation: upd-spin 1.6s linear infinite;
+}
+
+.upd-scene.installing .upd-ring::before {
+  animation-duration: 0.9s;
+}
+
+.upd-scene.failed .upd-ring::before {
+  animation: none;
+  background: rgba(246, 236, 220, 0.15);
+}
+
+@keyframes upd-spin {
+  to { transform: rotate(360deg); }
+}
+
+.upd-mark {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #3a2b1e, #241a12);
+  box-shadow: inset 0 0 0 2px rgba(246, 236, 220, 0.14), 0 10px 30px rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+  position: relative;
+  animation: upd-breathe 2.4s ease-in-out infinite;
+}
+
+.upd-mark-letter {
+  font: 800 40px/1 "Segoe UI", system-ui, sans-serif;
+  color: var(--upd-cream);
+  margin-top: -8px;
+}
+
+.upd-mark-bar {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 14px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--upd-orange);
+}
+
+@keyframes upd-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.upd-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.upd-versions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.upd-chip {
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.upd-chip.old {
+  color: var(--upd-muted);
+  background: rgba(246, 236, 220, 0.08);
+  text-decoration: line-through;
+  text-decoration-color: rgba(246, 236, 220, 0.35);
+}
+
+.upd-chip.new {
+  color: #fff;
+  background: var(--upd-orange);
+  box-shadow: 0 0 18px rgba(226, 113, 63, 0.45);
+}
+
+.upd-arrow {
+  color: var(--upd-orange-hot);
+  animation: upd-nudge 1.4s ease-in-out infinite;
+}
+
+@keyframes upd-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+.upd-percent {
+  margin: 26px 0 10px;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.upd-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(246, 236, 220, 0.1);
+  overflow: hidden;
+}
+
+.upd-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--upd-orange), var(--upd-orange-hot));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.25s ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+/* A light sweeping along the filled part, so a slow minute still looks alive. */
+.upd-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-100%);
+  animation: upd-sweep 1.8s ease-in-out infinite;
+}
+
+@keyframes upd-sweep {
+  to { transform: translateX(100%); }
+}
+
+.upd-track.indeterminate .upd-fill {
+  width: 35%;
+  transform: none;
+  animation: upd-slide 1.4s ease-in-out infinite;
+}
+
+@keyframes upd-slide {
+  from { margin-left: -35%; }
+  to { margin-left: 100%; }
+}
+
+.upd-detail {
+  margin: 12px 0 0;
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--upd-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.upd-steps {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--upd-muted);
+}
+
+.upd-step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.upd-step::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(246, 236, 220, 0.4);
+  box-sizing: border-box;
+}
+
+.upd-step.now {
+  color: var(--upd-cream);
+  font-weight: 600;
+}
+
+.upd-step.now::before {
+  border-color: var(--upd-orange-hot);
+  background: var(--upd-orange-hot);
+  box-shadow: 0 0 0 4px rgba(226, 113, 63, 0.25);
+  animation: upd-pulse 1.2s ease-in-out infinite;
+}
+
+.upd-step.done::before {
+  border-color: var(--upd-cream);
+  background: var(--upd-cream);
+}
+
+@keyframes upd-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(226, 113, 63, 0.3); }
+  50% { box-shadow: 0 0 0 7px rgba(226, 113, 63, 0); }
+}
+
+.upd-tip {
+  margin: 26px auto 0;
+  max-width: 380px;
+  min-height: 2.8em;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--upd-muted);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.upd-tip.show {
+  opacity: 1;
+  transform: none;
+}
+
+.upd-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.upd-actions[hidden] {
+  display: none;
+}
+
+.upd-later {
+  padding: 10px 22px;
+  border: 1px solid rgba(246, 236, 220, 0.25);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--upd-cream);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.upd-later:hover {
+  background: rgba(246, 236, 220, 0.08);
+}
+
+.upd-retry {
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--upd-orange);
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.upd-retry:hover {
+  background: var(--upd-orange-hot);
+}
+
+/* After the app reopens on the new version: one quiet line, then gone. */
+.upd-landed {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px 10px 12px;
+  border-radius: 999px;
+  background: #241a12;
+  color: #f6ecdc;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  font-size: 13px;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.upd-landed.in {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.upd-landed-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #c2552c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upd-glow,
+  .upd-ring::before,
+  .upd-mark,
+  .upd-arrow,
+  .upd-fill::after,
+  .upd-step.now::before {
+    animation: none;
+  }
+}

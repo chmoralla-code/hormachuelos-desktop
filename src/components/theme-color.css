@@ -1,0 +1,241 @@
+/* The Appearance popover under the header button: the look and the theme
+   colour. Same card as the model menu. */
+.appearance-pop {
+  position: fixed;
+  z-index: 85;
+  width: 278px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, var(--border));
+  border-radius: 12px;
+  background: var(--bg-modal);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent),
+    var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.appearance-looks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.appearance-look {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 4px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.appearance-look:hover {
+  color: var(--text);
+  background: var(--bg-bubble-user);
+}
+
+.appearance-look.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.appearance-label {
+  margin-top: 3px;
+  font-weight: 650;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* ── the picker ── */
+.cp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Saturation left to right, brightness top to bottom, over the hue. */
+.cp-sv {
+  position: relative;
+  height: 132px;
+  border-radius: 8px;
+  background:
+    linear-gradient(to top, #000, rgba(0, 0, 0, 0)),
+    linear-gradient(to right, #fff, var(--cp-hue, #f00));
+  cursor: crosshair;
+  touch-action: none;
+  outline: none;
+}
+
+.cp-hue {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.cp-thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.cp-hue .cp-thumb {
+  top: 50%;
+}
+
+.cp-sv:focus-visible .cp-thumb,
+.cp-hue:focus-visible .cp-thumb {
+  box-shadow: 0 0 0 2px var(--accent), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.cp-swatches {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 4px;
+}
+
+.cp-swatch {
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.cp-swatch:hover {
+  transform: scale(1.12);
+}
+
+.cp-swatch.active {
+  box-shadow: 0 0 0 2px var(--bg-modal), 0 0 0 3.5px var(--text);
+}
+
+.cp-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cp-preview {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.cp-hex {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: 12px var(--font-code);
+}
+
+.cp-hex:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.cp-reset {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cp-reset:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--bg-bubble-user);
+}
+
+.cp-reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* In Settings the picker sits in a card; it keeps to a comfortable width. */
+.settings-theme-color .cp {
+  max-width: 300px;
+  padding: 4px 0 2px;
+}
+
+/* The text style tiles: "Aa" drawn in each face, its name under it. */
+.text-styles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.text-style {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 4px 5px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.text-style:hover {
+  color: var(--text);
+  background: var(--bg-bubble-user);
+}
+
+/* Full text colour, not the accent: a dark theme colour made the pick read
+   as greyed out. */
+.text-style.active {
+  color: var(--text);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: var(--accent-soft);
+}
+
+.text-style-sample {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.text-style-name {
+  font-size: 11px;
+}
+
+/* Settings is wider: the six sit in one row. */
+.settings-body .text-styles {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-width: 480px;
+}

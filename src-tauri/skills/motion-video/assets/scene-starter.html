@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- scene-starter.html - a complete motion-video scene scaffold.
+     Implements the contract: window.ready builds once, window.seek(t) sets
+     the whole frame purely from t. Save it next to motion.js, edit BEATS and
+     COPY, keep everything inside seek() a pure function of t. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scene</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#08111a}
+#stage{position:relative;width:100%;height:100%;overflow:hidden;
+  background:radial-gradient(90% 55% at 50% 18%, #12283c 0%, #0b1723 45%, #08111a 100%)}
+/* faint drafting grid - delete or restyle per design system */
+#grid{position:absolute;inset:-40px;pointer-events:none;opacity:.13;
+  background-image:linear-gradient(rgba(127,195,255,.6) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127,195,255,.6) 1px, transparent 1px);
+  background-size:60px 60px}
+#caption{position:absolute;left:70px;right:70px;bottom:160px;z-index:6}
+#capRule{height:2px;width:52px;background:#e2601d;transform-origin:left center;margin-bottom:18px}
+#capLabel{font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#e2601d;margin-bottom:16px}
+#capText{font:600 52px/1.12 Georgia,serif;color:#f4f8fd;letter-spacing:-.02em}
+#capText b{color:#7fc3ff;font-weight:600}
+#rail{position:absolute;left:70px;right:70px;bottom:96px;height:2px;background:rgba(238,244,251,.15)}
+#fill{height:2px;background:#e2601d;width:0}
+/* Type set like print: kerning and ligatures on, and headlines broken into
+   even lines instead of leaving one word alone on the last. */
+#stage{font-kerning:normal;font-feature-settings:"kern","liga";text-rendering:geometricPrecision;text-wrap:balance}
+/* One grade on every frame: a touch more contrast and colour, corners pulled down so the eye sits mid-frame. A scene sets --grade:none / --vignette:0 to skip it. */
+#stage{filter:var(--grade,contrast(1.04) saturate(1.07))}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2147483000;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,var(--vignette,.18)) 100%)}
+#stage{--vignette:0} /* M.finish already darkens this scene's corners */
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="hero" style="position:absolute;inset:0;display:grid;place-items:center">
+    <h1 id="title" style="font:600 110px/1 Georgia,serif;color:#f4f8fd;letter-spacing:-.03em">Your idea</h1>
+  </div>
+  <div id="caption"><div id="capRule"></div><div id="capLabel"></div><div id="capText"></div></div>
+  <div id="rail"><div id="fill"></div></div>
+</div>
+<script src="motion.js"></script>
+<script>
+// ---------------------------------------------------------------- data
+// One idea per beat: what shows, when it starts, when it ends.
+const BEATS = [
+  { t0: 0.0, t1: 3.0, label: "01 · Opening",  cap: "Say the one thing<br><b>plainly</b>." },
+  { t0: 3.0, t1: 7.0, label: "02 · Middle",   cap: "One more proof,<br><b>not a paragraph</b>." },
+  { t0: 7.0, t1: 10.0, label: "03 · Close",   cap: "End on the <b>name</b>." },
+];
+const DURATION = BEATS[BEATS.length - 1].t1 + 0.4;
+window.DURATION = DURATION;
+
+// Optional sound cues a mix pass can read (see assets/mix-audio.mjs):
+window.SFX = [
+  { t: 0.05, kind: "whoosh" },
+  { t: 7.0,  kind: "stamp" },
+];
+
+// ---------------------------------------------------------------- build
+const titleEl = document.getElementById("title");
+const labelEl = document.getElementById("capLabel");
+const capEl = document.getElementById("capText");
+const ruleEl = document.getElementById("capRule");
+const fillEl = document.getElementById("fill");
+let chars = [];
+
+window.ready = (async () => {
+  await document.fonts.ready;
+  chars = M.split(titleEl, "chars");          // per-char kinetic type
+  M.finish(document.getElementById("stage")); // vignette + top light
+  M.grain(document.getElementById("stage"));  // film grain
+  M.typeFx(document.getElementById("stage"), DURATION); // every headline's letters get a move each time it shows
+  M.textGlow(document.getElementById("stage"), DURATION); // light lines glow, fitted to their ground
+})();
+
+// ---------------------------------------------------------------- seek
+window.seek = (t) => {
+  // hero title: chars rise in at the head, drift out before the close
+  M.charReveal(chars, t, 0.15, 0.028, 0.6);
+  titleEl.style.opacity = Math.min(1 - M.prog(t, DURATION - 1.2, DURATION - 0.4), 1);
+
+  // caption block: tracks the active beat
+  const { i } = M.seq(t, BEATS.map((b) => b.t0));
+  const b = BEATS[i];
+  const vis = M.band(t, b.t0, Math.max(b.t0 + 0.5, b.t1), 0.3, 0.3);
+  labelEl.textContent = b.label;
+  capEl.innerHTML = b.cap;
+  labelEl.style.opacity = vis;
+  capEl.style.opacity = vis;
+  capEl.style.transform = `translateY(${M.lerp(18, 0, M.ease.outCubic(M.prog(t, b.t0, b.t0 + 0.5)))}px)`;
+  ruleEl.style.transform = `scaleX(${M.ease.outExpo(M.prog(t, b.t0 + 0.04, b.t0 + 0.55))})`;
+
+  // progress rail
+  fillEl.style.width = (M.clamp(t / DURATION) * 100).toFixed(3) + "%";
+};
+</script>
+</body>
+</html>

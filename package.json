@@ -1,0 +1,45 @@
+{
+  "name": "hormachuelos",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && node scripts/check-startup-syntax.mjs",
+    "preview": "vite preview",
+    "mobile": "vite --config mobile/vite.config.ts",
+    "mobile:build": "tsc -p mobile/tsconfig.json && vite build --config mobile/vite.config.ts",
+    "phone:release": "node scripts/phone-release.mjs",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/nunito": "^5.3.0",
+    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "@fontsource-variable/unbounded": "^5.3.0",
+    "@fontsource/libre-caslon-text": "^5.3.0",
+    "@huggingface/transformers": "4.3.2",
+    "@supabase/supabase-js": "^2.116.0",
+    "@tauri-apps/api": "~2.11.1",
+    "@tauri-apps/plugin-autostart": "^2.5.1",
+    "@tauri-apps/plugin-notification": "~2.4.0",
+    "@tauri-apps/plugin-process": "^2.3.1",
+    "@tauri-apps/plugin-updater": "^2.11.0",
+    "@types/three": "^0.187.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-webgl": "^0.19.0",
+    "@xterm/xterm": "^6.0.0",
+    "jsqr": "^1.4.0",
+    "mermaid": "^11.17.2",
+    "parakeet.js": "1.4.4",
+    "qrcode": "^1.5.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0",
+    "@types/qrcode": "^1.5.6",
+    "playwright-core": "^1.64.1",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.5"
+  }
+}

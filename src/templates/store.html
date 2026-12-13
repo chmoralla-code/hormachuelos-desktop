@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alder &amp; Ash - Objects for slow mornings</title>
+<meta name="description" content="Handmade ceramics, linen and candles for slow mornings.">
+<style>
+  /* Make it yours: swap the colours and the two fonts below. */
+  :root {
+    --cream: #f6f0e6;
+    --sand: #e9dcc7;
+    --ink: #2a211b;
+    --muted: #7a6c60;
+    --clay: #c4623f;
+    --sage: #8a9a7b;
+    --line: rgba(42, 33, 27, .14);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
+  .wrap { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+  .art { display: block; width: 100%; height: 100%; }
+
+  .notice { background: var(--ink); color: var(--cream); text-align: center; font-size: 13px; letter-spacing: .04em; padding: 9px 16px; }
+
+  header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 22px 0; }
+  header nav { display: flex; gap: 28px; font-size: 15px; }
+  header nav a:hover, .tools a:hover { color: var(--clay); }
+  .brand { font-family: var(--serif); font-size: 28px; letter-spacing: -.01em; font-weight: 600; }
+  .brand span { color: var(--clay); font-style: italic; }
+  .tools { display: flex; gap: 22px; justify-content: flex-end; font-size: 15px; }
+  .tools b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; border-radius: 99px; background: var(--clay); color: #fff; font-size: 12px; font-weight: 600; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 28px 0 72px; }
+  .eyebrow { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--clay); font-weight: 600; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(46px, 7vw, 92px); line-height: .98; letter-spacing: -.035em; margin: 18px 0 22px; }
+  h1 em { color: var(--clay); }
+  .lead { color: var(--muted); font-size: 18px; max-width: 42ch; }
+  .buttons { display: flex; gap: 22px; align-items: center; margin-top: 32px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 15px 28px; border-radius: 999px; background: var(--ink); color: var(--cream); font-weight: 600; font-size: 15px; border: 0; cursor: pointer; transition: background .2s, transform .2s; }
+  .btn:hover { background: var(--clay); transform: translateY(-1px); }
+  .link { font-weight: 600; border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
+  .rating { margin-top: 36px; display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 14px; }
+  .rating b { color: var(--ink); letter-spacing: 2px; }
+  .arch { position: relative; aspect-ratio: 4 / 5; border-radius: 999px 999px 28px 28px; background: linear-gradient(180deg, #efd9b8, var(--sand)); overflow: hidden; }
+  .arch::before { content: ""; position: absolute; width: 56%; aspect-ratio: 1; border-radius: 50%; background: var(--sage); opacity: .85; left: 22%; top: 12%; }
+  .arch .art { position: absolute; }
+  .arch .a1 { width: 52%; height: auto; left: 8%; bottom: 7%; }
+  .arch .a2 { width: 46%; height: auto; left: 40%; bottom: 20%; }
+  .arch .a3 { width: 40%; height: auto; right: 6%; bottom: 5%; }
+
+  .perks { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); }
+  .perks p { padding: 22px 12px; text-align: center; font-size: 14px; color: var(--muted); }
+  .perks b { display: block; color: var(--ink); font-size: 15px; }
+
+  /* Products */
+  section { padding: 84px 0 0; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 32px; }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(32px, 4.4vw, 48px); letter-spacing: -.025em; line-height: 1.05; }
+  .products { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .product .pic { position: relative; aspect-ratio: 1; border-radius: 18px; padding: 14%; transition: transform .25s; }
+  .product:hover .pic { transform: translateY(-4px); }
+  .tag { position: absolute; top: 12px; left: 12px; font-size: 12px; font-weight: 600; background: var(--cream); padding: 4px 10px; border-radius: 99px; }
+  .product h3 { font-size: 16px; font-weight: 600; margin-top: 14px; }
+  .product p { color: var(--muted); font-size: 14px; }
+  .buy { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .buy b { font-family: var(--serif); font-size: 20px; font-weight: 600; }
+  .add { border: 1.5px solid var(--ink); background: transparent; border-radius: 99px; padding: 7px 16px; font: 600 13px var(--sans); cursor: pointer; transition: all .2s; }
+  .add:hover { background: var(--ink); color: var(--cream); }
+
+  /* Collections */
+  .duo { display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; }
+  .tile { position: relative; min-height: 380px; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; color: #fff; }
+  .tile.k { background: linear-gradient(160deg, #d98a62, #a8432a); }
+  .tile.l { background: linear-gradient(160deg, #a9b79a, #5f7152); }
+  .tile::before { content: ""; position: absolute; width: 320px; aspect-ratio: 1; border-radius: 50%; right: -90px; top: -90px; background: rgba(255, 255, 255, .16); }
+  .tile h3 { font-family: var(--serif); font-weight: 500; font-size: 38px; letter-spacing: -.02em; position: relative; }
+  .tile p { position: relative; opacity: .9; margin: 4px 0 18px; }
+  .tile .link { position: relative; align-self: flex-start; }
+
+  /* Story */
+  .story { text-align: center; max-width: 780px; margin: 0 auto; }
+  .story blockquote { font-family: var(--serif); font-style: italic; font-size: clamp(26px, 3.6vw, 40px); line-height: 1.25; letter-spacing: -.015em; margin-top: 14px; }
+  .story p { margin: 22px auto 24px; color: var(--muted); max-width: 52ch; }
+
+  /* Newsletter */
+  .news { margin-top: 84px; background: var(--sand); border-radius: 28px; padding: 56px 32px; text-align: center; }
+  .news p { color: var(--muted); margin: 8px 0 24px; }
+  .news form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .news input { width: min(340px, 100%); padding: 15px 20px; border-radius: 99px; border: 1px solid var(--line); background: var(--cream); font: 15px var(--sans); }
+
+  footer { margin-top: 84px; border-top: 1px solid var(--line); padding: 44px 0 56px; display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 28px; font-size: 14px; color: var(--muted); }
+  footer h4 { color: var(--ink); font-size: 14px; margin-bottom: 12px; }
+  footer a { display: block; margin-bottom: 8px; }
+  footer a:hover { color: var(--clay); }
+  footer .brand { color: var(--ink); display: inline-block; }
+
+  @media (max-width: 900px) {
+    header { grid-template-columns: auto 1fr; gap: 14px; }
+    header nav { display: none; }
+    .brand { font-size: 24px; }
+    .hero { grid-template-columns: 1fr; gap: 36px; padding-bottom: 56px; }
+    .arch { max-width: 420px; }
+    .products { grid-template-columns: repeat(2, 1fr); }
+    .duo { grid-template-columns: 1fr; }
+    .perks { grid-template-columns: 1fr; }
+    footer { grid-template-columns: 1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mug" viewBox="0 0 120 120">
+      <path d="M80 54h6a13 13 0 0 1 0 26h-6" fill="none" stroke="#c4623f" stroke-width="7" stroke-linecap="round"/>
+      <path d="M28 44h54v36a18 18 0 0 1-18 18H46a18 18 0 0 1-18-18z" fill="#c4623f"/>
+      <ellipse cx="55" cy="44" rx="27" ry="7" fill="#8e3f25"/>
+      <path d="M38 56v26" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>
+      <path d="M46 30c-4-6 4-8 0-14M60 30c-4-6 4-8 0-14" fill="none" stroke="#2a211b" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="vase" viewBox="0 0 120 120">
+      <path d="M60 36C58 22 50 14 42 10M60 36c2-14 10-22 20-24M60 36c-4-8-14-10-22-8M60 36c5-6 14-6 22-2" fill="none" stroke="#5c6b4e" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="42" cy="10" r="5" fill="#e9b04a"/><circle cx="80" cy="12" r="5" fill="#d9774f"/><circle cx="38" cy="28" r="4" fill="#e9b04a"/><circle cx="82" cy="34" r="4" fill="#f3d9a4"/>
+      <path d="M50 38h20l-3 14c16 8 22 22 19 36-2 10-12 18-26 18s-24-8-26-18c-3-14 3-28 19-36z" fill="#8a9a7b"/>
+      <path d="M44 74c0 10 4 18 10 22" stroke="#fff" stroke-opacity=".3" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="bowl" viewBox="0 0 120 120">
+      <path d="M12 52h96c0 30-20 50-48 50S12 82 12 52z" fill="#e2b684"/>
+      <ellipse cx="60" cy="52" rx="48" ry="8" fill="#b9854f"/>
+      <ellipse cx="60" cy="53" rx="40" ry="5" fill="#f4e4c8"/>
+      <path d="M30 72c6 10 14 16 22 18" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="candle" viewBox="0 0 120 120">
+      <path d="M60 14c10 10 10 18 0 26-10-8-10-16 0-26z" fill="#f2a65a"/><path d="M60 24c4 5 4 9 0 13-4-4-4-8 0-13z" fill="#ffe08a"/>
+      <rect x="58.5" y="38" width="3" height="10" rx="1.5" fill="#4a3a2e"/>
+      <rect x="34" y="48" width="52" height="58" rx="8" fill="#f1e6d3"/>
+      <rect x="34" y="48" width="52" height="12" rx="6" fill="#e2cfae"/>
+      <rect x="42" y="68" width="14" height="30" rx="4" fill="#fff" fill-opacity=".4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="notice">Free shipping on orders over $60 &nbsp;&middot;&nbsp; Made in small batches</div>
+
+<div class="wrap">
+  <header>
+    <nav aria-label="Main"><a href="#shop">Shop</a><a href="#collections">Collections</a><a href="#story">Journal</a></nav>
+    <a class="brand" href="#">Alder <span>&amp;</span> Ash</a>
+    <div class="tools"><a href="#">Search</a><a href="#">Account</a><a href="#">Cart<b>2</b></a></div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <span class="eyebrow">New &middot; The autumn collection</span>
+      <h1>Objects for <em>slow</em> mornings.</h1>
+      <p class="lead">Hand-thrown ceramics, stone-washed linen and candles poured in small batches. Made to be used every day and kept for years.</p>
+      <div class="buttons"><a class="btn" href="#shop">Shop the collection</a><a class="link" href="#story">Our story</a></div>
+      <div class="rating"><b>&#9733;&#9733;&#9733;&#9733;&#9733;</b> 4.9 from 2,300 reviews</div>
+    </div>
+    <div class="arch" role="img" aria-label="A still life of a mug, a vase and a bowl">
+      <svg class="art a1" viewBox="0 0 120 120"><use href="#vase"/></svg>
+      <svg class="art a2" viewBox="0 0 120 120"><use href="#mug"/></svg>
+      <svg class="art a3" viewBox="0 0 120 120"><use href="#bowl"/></svg>
+    </div>
+  </div>
+
+  <div class="perks">
+    <p><b>Made by hand</b>Every piece is one of a kind</p>
+    <p><b>Free returns</b>Thirty days, no questions</p>
+    <p><b>Carbon neutral</b>Plastic-free packaging</p>
+  </div>
+
+  <section id="shop">
+    <div class="head"><h2>The bestsellers</h2><a class="link" href="#">Shop all</a></div>
+    <div class="products">
+      <article class="product"><div class="pic" style="background:#ecd3bd"><span class="tag">Bestseller</span><svg class="art" viewBox="0 0 120 120"><use href="#mug"/></svg></div><h3>Morning mug</h3><p>Stoneware, 12 oz</p><div class="buy"><b>$28</b><button class="add" type="button">Add to cart</button></div></article>
+      <article class="product"><div class="pic" style="background:#dfe5d3"><svg class="art" viewBox="0 0 120 120"><use href="#vase"/></svg></div><h3>Field vase</h3><p>Glazed clay, sage</p><div class="buy"><b>$64</b><button class="add" type="button">Add to cart</button></div></article>
+      <article class="product"><div class="pic" style="background:#f0dfc4"><span class="tag">New</span><svg class="art" viewBox="0 0 120 120"><use href="#bowl"/></svg></div><h3>Serving bowl</h3><p>Stoneware, wide</p><div class="buy"><b>$48</b><button class="add" type="button">Add to cart</button></div></article>
+      <article class="product"><div class="pic" style="background:#efe4d4"><svg class="art" viewBox="0 0 120 120"><use href="#candle"/></svg></div><h3>Fig candle</h3><p>Soy wax, 40 hours</p><div class="buy"><b>$32</b><button class="add" type="button">Add to cart</button></div></article>
+    </div>
+  </section>
+
+  <section id="collections">
+    <div class="duo">
+      <a class="tile k" href="#"><h3>The kitchen edit</h3><p>Bowls, mugs and boards for every meal.</p><span class="link">Shop kitchen</span></a>
+      <a class="tile l" href="#"><h3>Linen &amp; light</h3><p>Soft things for slower evenings.</p><span class="link">Shop linen</span></a>
+    </div>
+  </section>
+
+  <section id="story">
+    <div class="story">
+      <span class="eyebrow">Our story</span>
+      <blockquote>&ldquo;We make the things we wish our own kitchens had: honest, warm and built to last.&rdquo;</blockquote>
+      <p>Alder &amp; Ash began in a garage studio with one kiln and a stubborn idea: that everyday objects should be a pleasure to hold. Today a small team of makers still shapes, glazes and packs every order by hand.</p>
+      <a class="link" href="#">Meet the makers</a>
+    </div>
+  </section>
+
+  <div class="news">
+    <h2>Join the slow list</h2>
+    <p>New pieces, studio notes and 10% off your first order.</p>
+    <form onsubmit="return false"><input type="email" placeholder="you@example.com" aria-label="Email address"><button class="btn" type="submit">Subscribe</button></form>
+  </div>
+
+  <footer>
+    <div><a class="brand" href="#">Alder <span>&amp;</span> Ash</a><p style="margin-top:10px;max-width:30ch">Objects for slow mornings, made by hand in small batches.</p></div>
+    <div><h4>Shop</h4><a href="#">Ceramics</a><a href="#">Linen</a><a href="#">Candles</a></div>
+    <div><h4>Help</h4><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Care guide</a></div>
+    <div><h4>Studio</h4><a href="#">About</a><a href="#">Journal</a><a href="#">Contact</a></div>
+  </footer>
+</div>
+
+</body>
+</html>

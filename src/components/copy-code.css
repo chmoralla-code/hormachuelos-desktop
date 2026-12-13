@@ -1,0 +1,73 @@
+/* The copy button sits over a code block's top-right corner. Like .msg-copy it
+   ships faint and only comes up on hover or keyboard focus, so a quiet reply
+   stays clean; on a touch screen (no hover) it stays visible. */
+.assistant-text .code-block {
+  position: relative;
+}
+
+/* Keep the code text clear of the button in the corner. */
+.assistant-text .code-block pre {
+  padding-right: 40px;
+}
+
+.code-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-code);
+  color: var(--text-muted, currentColor);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.code-block:hover .code-copy,
+.code-block:focus-within .code-copy,
+.code-copy:focus-visible,
+.code-copy.copied {
+  opacity: 1;
+}
+
+.code-copy:hover {
+  color: inherit;
+  background: var(--bg-elevated, var(--bg-code));
+}
+
+.code-copy.copied {
+  color: var(--ok, #3ba55d);
+}
+
+@media (hover: none) {
+  .code-copy {
+    opacity: 0.7;
+  }
+}
+
+/* A value cell makes room for a small copy button at its right edge, shown
+   only while the pointer is on that cell (or on touch, always faint). */
+.assistant-text td.has-copy {
+  position: relative;
+  padding-right: 34px;
+}
+
+.cell-copy {
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+}
+
+.assistant-text td.has-copy:hover .cell-copy,
+.cell-copy:focus-visible,
+.cell-copy.copied {
+  opacity: 1;
+}

@@ -1,0 +1,16 @@
+/* A file or folder path in a reply (markdown.ts marks it; path-links.ts acts). */
+.assistant-text code.path-link {
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  text-underline-offset: 3px;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.assistant-text code.path-link:hover,
+.assistant-text code.path-link:focus-visible {
+  color: var(--accent);
+  text-decoration-style: solid;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-code));
+  outline: none;
+}

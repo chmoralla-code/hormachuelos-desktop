@@ -1,0 +1,61 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.log
+work/
+.claude/
+nul
+.vercel
+.env*
+# Update signing keys. NEVER commit these: anyone holding them could sign a
+# fake "update" for every installed app. Keep them backed up privately.
+.keys/
+supabase/.temp/
+# Linux AppImages are ~90 MB each and two copies ship per release (the button's
+# stable name and the versioned update package): kept out of git so the repo
+# does not grow by ~180 MB every Linux release. publish-linux.ps1 fetches them
+# from the "Linux build" run; this folder is what deploys, so deploy from here.
+website/downloads/*.AppImage
+
+# The app's own data folder (attachments, browser profile) - runtime, never source.
+.hormachuelos/
+
+# Cloudflare deploy token for gateway-worker/deploy.ps1 - never committed.
+.dev.vars
+
+# Parallel build folders (target-mic, target-test): never source.
+src-tauri/target-*/
+
+# The Chrome Web Store zip (chrome-extension/store/pack.mjs builds it).
+chrome-extension/store/dist/
+
+# Motion-video render output. Each run-* folder holds the frames, stills and
+# render of one film: run-oneshot1 and run-oneshot2 alone are ~1.6 GB. All of it
+# comes back by re-running the score, so none of it is source. run-site is the
+# exception: its script and scene are hand-authored, so it stays tracked.
+video/run-*/
+!video/run-site/
+
+# Versioned Windows installers: one per release at ~28 MB, and the download
+# page only ever links the stable name (HORMACHUELOS-Setup.exe, which is
+# tracked). Same reason the Linux AppImages are ignored above.
+website/downloads/HORMACHUELOS_*_x64-setup.exe
+# The Android app: only the stable HORMACHUELOS-Remote.apk and latest.json are
+# tracked; the versioned copies the feed points at live on the site.
+website/downloads/android/HORMACHUELOS-Remote-*.apk
+
+# Old Chrome Web Store zips. pack.mjs rebuilds the current one into
+# chrome-extension/store/dist/, which is ignored above; the handoff notes and
+# store images beside these zips are kept.
+chrome-store-upload/*.zip
+
+# Staging folders for store and directory submissions (screenshots picked for a
+# listing, promo tiles) - assembled per submission, not source.
+submission/
+review/
+
+# Build output from a release run (installers, AppImages, .deb, mac source zips
+# and their signatures). What deploys lives in website/downloads/; this folder is
+# the raw drop and is re-made by the next release, so it is never source.
+release/

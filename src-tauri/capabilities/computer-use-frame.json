@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "computer-use-frame",
+  "description": "The takeover frame: a transparent, click-through window over the whole desktop while the agent drives this PC. It only asks the backend where the pointer is; it needs no window powers of its own.",
+  "windows": ["cu-overlay"],
+  "permissions": ["core:default"]
+}

@@ -1,0 +1,1709 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Your account — HORMACHUELOS</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="auth.css?v=25c" />
+    <link rel="stylesheet" href="checkout.css?v=13c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <link rel="stylesheet" href="account.css?v=7d" />
+    <script>
+      // The confirmation email returns to this page, and keeps doing so: that is
+      // the address this project already allows. A brand-new confirmation belongs
+      // on the welcome screen, which greets the account and hands over the free
+      // month, so it is handed over here - in the head, before any other script
+      // can read and consume the sign-in token. The URL fragment rides along.
+      //
+      // Two ways in, because the link can come in either shape: the flag set at
+      // sign-up time on this browser, or the confirmation token itself, which is
+      // what arrives when the email is opened somewhere else.
+      (function () {
+        var FRESH = "horma-fresh-signup";
+        var fresh = false;
+        try {
+          fresh = window.localStorage.getItem(FRESH) === "1";
+          if (fresh) window.localStorage.removeItem(FRESH);
+        } catch (err) {
+          /* Storage blocked: the fragment check below still catches it. */
+        }
+        var hash = location.hash || "";
+        // A password-reset link also comes back here (the allowed address);
+        // it belongs on reset.html, token and all.
+        if (location.search.indexOf("reset=1") !== -1 || hash.indexOf("type=recovery") !== -1) {
+          location.replace("reset.html" + location.search + hash);
+          return;
+        }
+        if (hash.indexOf("type=signup") !== -1) fresh = true;
+        if (!fresh) return;
+        // Carry the whole query across: a confirmation can arrive as a
+        // ?code= as well as in the fragment, and either way it has to reach
+        // the welcome page for the session to come up there.
+        location.replace("welcome.html" + location.search + hash);
+      })();
+    </script>
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+    <link rel="stylesheet" href="wallet.css?v=4" />
+    <link rel="stylesheet" href="community.css?v=2" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <header class="nav nav-simple">
+      <a class="brand" href="index.html">
+        <span class="brand-name">Hormachuelos</span>
+      </a>
+      <a class="nav-back nav-cta" href="index.html">Back to site</a>
+    </header>
+
+    <main class="auth-main">
+      <section class="card auth-card acct-dash">
+        <!-- The dashboard's sidebar: the sections down the side on a computer,
+             a scrolling strip across the top on a phone. -->
+        <aside class="acct-side">
+          <p class="acct-side-label">Account</p>
+          <div class="acct-bar" id="acct-bar">
+            <nav class="acct-tabs" role="tablist" aria-label="Account sections">
+              <button
+                class="acct-tab"
+                id="atab-usage"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="apane-usage"
+                data-atab="usage"
+              >
+                <svg class="acct-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg>
+                <span>Usage</span>
+              </button>
+              <button
+                class="acct-tab"
+                id="atab-orders"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="apane-orders"
+                data-atab="orders"
+              >
+                <svg class="acct-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6"/><path d="M9 12h6"/></svg>
+                <span>Orders</span>
+              </button>
+              <button
+                class="acct-tab"
+                id="atab-plan"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="apane-plan"
+                data-atab="plan"
+              >
+                <svg class="acct-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+                <span>Plan</span>
+              </button>
+              <button
+                class="acct-tab"
+                id="atab-devices"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="apane-devices"
+                data-atab="devices"
+              >
+                <svg class="acct-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg>
+                <span>Devices</span>
+              </button>
+              <button
+                class="acct-tab"
+                id="atab-keys"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="apane-keys"
+                data-atab="keys"
+                hidden
+              >
+                <svg class="acct-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M17 6l3 3"/></svg>
+                <span>API keys</span>
+              </button>
+              <button
+                class="acct-tab"
+                id="atab-invite"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="apane-invite"
+                data-atab="invite"
+              >
+                <svg class="acct-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M12 9v12"/><path d="M3 13h18"/><path d="M12 9c-2-4-6-4-6-1s6 1 6 1c0 0 6 2 6-1s-4-3-6 1"/></svg>
+                <span>Invite</span>
+              </button>
+              <button
+                class="acct-tab"
+                id="atab-tasks"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="apane-tasks"
+                data-atab="tasks"
+              >
+                <svg class="acct-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10"/><path d="M10 12h10"/><path d="M10 18h10"/><path d="M4 6l1.5 1.5L8 5"/><path d="M4 12l1.5 1.5L8 11"/><path d="M4 18l1.5 1.5L8 17"/></svg>
+                <span>Tasks</span>
+              </button>
+              <button
+                class="acct-tab"
+                id="atab-models"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="apane-models"
+                data-atab="models"
+              >
+                <svg class="acct-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16"/><path d="M4 9h16"/><path d="M4 14h16"/></svg>
+                <span>Models</span>
+              </button>
+              <!-- Balance and Boosting show only while wallet_features() turns them on (wallet.js). -->
+              <button
+                class="acct-tab"
+                id="atab-balance"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="apane-balance"
+                data-atab="balance"
+                hidden
+              >
+                <svg class="acct-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg>
+                <span>Balance</span>
+              </button>
+              <button
+                class="acct-tab"
+                id="atab-boosting"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="apane-boosting"
+                data-atab="boosting"
+                hidden
+              >
+                <svg class="acct-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/></svg>
+                <span>Boosting</span>
+              </button>
+            </nav>
+          </div>
+          <!-- Who is signed in, at the foot of the sidebar, with the way out. -->
+          <div class="acct-side-user">
+            <span class="acct-side-avatar" id="side-avatar" aria-hidden="true">?</span>
+            <div class="acct-side-who">
+              <strong class="acct-side-email" id="side-email">…</strong>
+              <span class="acct-side-plan" id="side-plan">—</span>
+            </div>
+            <button class="acct-side-signout" id="side-signout" type="button">Sign out</button>
+          </div>
+        </aside>
+
+        <div class="acct-main">
+        <div class="acct-head">
+          <div class="acct-head-text">
+            <h1>Your account.</h1>
+            <p class="auth-sub">
+              Signed in as <strong class="account-email" id="email">…</strong>
+            </p>
+          </div>
+          <div class="acct-menu-wrap">
+            <button class="acct-menu-btn" id="acct-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">
+              Menu
+            </button>
+            <div class="acct-menu" id="acct-menu" role="menu" hidden>
+              <button class="acct-menu-item" id="acct-refresh" type="button" role="menuitem">Refresh</button>
+              <button class="acct-menu-item" id="acct-password" type="button" role="menuitem">Change password</button>
+              <button class="acct-menu-item" id="signout" type="button" role="menuitem">Sign out</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Back from PayMongo: the payment, then the plan switching on. The
+             webhook confirms it a moment later; this follows the order until
+             it is approved, and the plan and usage below update with it. -->
+        <div class="paid-banner" id="paid-banner" role="status" aria-live="polite" hidden>
+          <strong class="paid-title" id="paid-title">Payment received</strong>
+          <span class="paid-text" id="paid-text">Switching your plan on…</span>
+        </div>
+
+        <!-- After a payment, until the client picks how their tokens refill. -->
+        <section class="install-card" id="setup-card" hidden>
+          <p class="install-tag">One-time setup</p>
+          <h2>Choose how your tokens refill</h2>
+          <p class="install-text">
+            Weekly (use your week any way you like) or Daily (a fresh share every midnight).
+            Until you choose, your current setting stays.
+          </p>
+          <a class="buy" href="setup.html">Choose now</a>
+        </section>
+
+        <!-- The required next step while a free month runs: install the app.
+             Hidden once a PC has signed in through the authorize page. -->
+        <section class="install-card" id="install-card" hidden>
+          <p class="install-tag">Next step</p>
+          <h2>Install the app</h2>
+          <p class="install-text">
+            HORMACHUELOS runs in the Windows app. Install it and log in with this same account.
+          </p>
+          <ol class="install-steps">
+            <li>Download and run the installer.</li>
+            <li>
+              If Windows warns, click <strong>More info</strong>, then <strong>Run anyway</strong>.
+            </li>
+            <li>Open the app and click <strong>Log in</strong>.</li>
+          </ol>
+          <a class="buy" href="downloads/HORMACHUELOS-Setup.exe" download>Download for Windows</a>
+          <p class="install-note">On a Mac? <a href="mac.html">Get the Mac app</a></p>
+          <p class="install-note">This card disappears once the app signs in.</p>
+        </section>
+
+        <!-- Change password, opened from the menu. Accounts made with Google or
+             GitHub have none yet, so theirs reads "Set a password" and skips
+             the current one. -->
+        <section class="pw-card" id="pw-card" hidden>
+          <div class="pw-head">
+            <h2 id="pw-title">Change password</h2>
+            <button class="pw-close" id="pw-close" type="button" aria-label="Close">×</button>
+          </div>
+          <p class="pw-sub" id="pw-sub">Enter your current password, then the new one twice.</p>
+          <form id="pw-form">
+              <div class="field" id="pw-current-field">
+                <label for="pw-current">Current password</label>
+                <div class="field-pass">
+                  <input id="pw-current" type="password" autocomplete="current-password" placeholder="Your current password" />
+                  <button class="eye" type="button" data-eye="pw-current" aria-label="Show password" aria-pressed="false">
+                    <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                    <svg class="eye-crossed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20 20 4"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="field" id="pw-new-field">
+                <label for="pw-new">New password</label>
+                <div class="field-pass">
+                  <input id="pw-new" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+                  <button class="eye" type="button" data-eye="pw-new" aria-label="Show password" aria-pressed="false">
+                    <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                    <svg class="eye-crossed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20 20 4"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="field" id="pw-confirm-field">
+                <label for="pw-confirm">Type it again</label>
+                <div class="field-pass">
+                  <input id="pw-confirm" type="password" autocomplete="new-password" placeholder="The same password" />
+                  <button class="eye" type="button" data-eye="pw-confirm" aria-label="Show password" aria-pressed="false">
+                    <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                    <svg class="eye-crossed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 20 20 4"/></svg>
+                  </button>
+                </div>
+              </div>
+              <label class="check pw-others">
+                <input type="checkbox" id="pw-others" />
+                <span>Sign out everywhere else - other browsers and your PCs will need to log in again</span>
+              </label>
+              <button class="buy" id="pw-save" type="submit">Save new password</button>
+              <p class="auth-msg" id="pw-msg" role="status" aria-live="polite"></p>
+              <p class="pw-forgot" id="pw-forgot">Forgot your current password? <a href="forgot.html">Reset it by email</a></p>
+          </form>
+        </section>
+
+        <div class="acct-panes" id="acct-panes">
+          <section class="acct-pane" id="apane-usage" role="tabpanel" aria-labelledby="atab-usage">
+            <div class="usage-block" id="usage">
+              <!-- The plan up top on a painted banner, like a cover. -->
+              <div class="acct-hero">
+                <div class="acct-hero-art" aria-hidden="true"></div>
+                <div class="acct-hero-body">
+                  <div class="acct-hero-text">
+                    <span class="acct-hero-tag">Current plan</span>
+                    <strong class="acct-hero-plan" id="usage-plan">—</strong>
+                    <p class="acct-hero-meta" id="usage-total-line" hidden>
+                      <span>Total used</span> <strong id="usage-total">—</strong>
+                    </p>
+                  </div>
+                  <button class="acct-hero-btn" type="button" data-goto="plan">Change plan</button>
+                </div>
+              </div>
+
+              <div class="usage-block-head">Usage limits</div>
+
+              <div class="usage-window" id="usage-five-block" hidden>
+                <div class="usage-window-top">
+                  <span>5 hours</span>
+                  <strong id="usage-five">—</strong>
+                </div>
+                <div class="usage-bar"><i id="usage-five-bar"></i></div>
+                <p class="usage-reset" id="usage-five-reset"></p>
+              </div>
+
+              <div class="usage-window">
+                <div class="usage-window-top">
+                  <span id="usage-weekly-name">Weekly</span>
+                  <strong id="usage-weekly">—</strong>
+                </div>
+                <div class="usage-bar"><i id="usage-weekly-bar"></i></div>
+                <p class="usage-reset" id="usage-weekly-reset"></p>
+              </div>
+
+              <div class="usage-window" id="fh-card" hidden>
+                <div class="usage-window-top">
+                  <span>Free time for Haiku 5.5 and DeepSeek</span>
+                  <strong id="fh-left">—</strong>
+                </div>
+                <div class="usage-bar"><i id="fh-bar"></i></div>
+                <p class="usage-reset" id="fh-reset"></p>
+                <p class="usage-reset"><a href="plans.html#free-models">How free models work</a></p>
+                <div class="fh-verify" id="fh-verify" hidden>
+                  <div id="fh-turnstile"></div>
+                  <p class="usage-reset" id="fh-verify-note"></p>
+                </div>
+              </div>
+
+              <p class="usage-updated" id="usage-updated"></p>
+            </div>
+          </section>
+
+          <section class="acct-pane" id="apane-orders" role="tabpanel" aria-labelledby="atab-orders" hidden>
+            <div class="order-block" id="orders">
+              <div class="order-block-head">Orders</div>
+              <div class="pay-orders" id="order-list">
+                <p class="pay-empty">No orders yet. Choose a plan and your order shows up here.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="acct-pane" id="apane-plan" role="tabpanel" aria-labelledby="atab-plan" hidden>
+            <div class="plan-block" id="plans">
+              <div class="plan-block-head">Change plan</div>
+              <!-- The four rows are the fallback; config.js rebuilds them from
+                   the tiers the dashboard saved. -->
+              <div data-plan-options>
+                <div class="plan-option" data-plan="pro">
+                  <div class="plan-option-name">Pro<span data-price="pro" data-price-suffix="/mo">₱560/mo</span></div>
+                  <a class="plan-choose" href="pay.html?plan=pro">Choose</a>
+                  <span class="plan-current" hidden>Current plan</span>
+                </div>
+                <div class="plan-option" data-plan="pro5x">
+                  <div class="plan-option-name">Pro<span data-price="pro5x" data-price-suffix="/mo">₱1,400/mo</span></div>
+                  <a class="plan-choose" href="pay.html?plan=pro5x">Choose</a>
+                  <span class="plan-current" hidden>Current plan</span>
+                </div>
+                <div class="plan-option" data-plan="pro10x">
+                  <div class="plan-option-name">Max 5x<span data-price="pro10x" data-price-suffix="/mo">₱2,800/mo</span></div>
+                  <a class="plan-choose" href="pay.html?plan=pro10x">Choose</a>
+                  <span class="plan-current" hidden>Current plan</span>
+                </div>
+                <div class="plan-option" data-plan="pro20x">
+                  <div class="plan-option-name">Max 10x<span data-price="pro20x" data-price-suffix="/mo">₱5,600/mo</span></div>
+                  <a class="plan-choose" href="pay.html?plan=pro20x">Choose</a>
+                  <span class="plan-current" hidden>Current plan</span>
+                </div>
+                <div class="plan-option" data-plan="max20x">
+                  <div class="plan-option-name">Max 20x<span data-price="max20x" data-price-suffix="/mo">₱11,200/mo</span></div>
+                  <a class="plan-choose" href="pay.html?plan=max20x">Choose</a>
+                  <span class="plan-current" hidden>Current plan</span>
+                </div>
+              </div>
+              <!-- Choosing a plan opens the payment page: the GCash QR, then the
+                   receipt. The plan rides in the link. -->
+              <p class="plan-note">
+                Ran out before your reset? <strong>Renew &amp; refill</strong> your plan: your usage is refilled
+                right away and 30 days are added. Upgrading or switching starts the new plan fresh, too.
+              </p>
+              <p class="plan-note renew-hint" id="renew-hint" hidden></p>
+              <p class="plan-note switch-hint" id="switch-hint" hidden>
+                Switching to a smaller plan? It starts right away - your unused days carry over, but this
+                week's unused usage doesn't. The pay page shows your exact numbers first.
+              </p>
+              <a class="plan-track" href="track.html">Paid already? Track your order</a>
+            </div>
+          </section>
+
+          <section class="acct-pane" id="apane-devices" role="tabpanel" aria-labelledby="atab-devices" hidden>
+            <div class="device-block" id="devices">
+              <div class="device-block-head">Authorized devices</div>
+              <p class="device-lead">
+                Every PC you approved with the Authorize access page. Revoking one signs that PC out
+                on its next check-in; your other PCs keep working.
+              </p>
+              <div id="device-list">
+                <p class="pay-empty">No devices authorized yet.</p>
+              </div>
+            </div>
+          </section>
+          <section class="acct-pane" id="apane-keys" role="tabpanel" aria-labelledby="atab-keys" hidden>
+            <div class="device-block api-block" id="api-keys">
+              <div class="device-block-head">API keys</div>
+              <p class="device-lead">
+                Call the HORMACHUELOS models from your own code. A key uses your plan's models and
+                limits, the same as the app, and what it spends shows on your usage meter. Paid plans
+                only; each key runs up to 4 replies at once and 60 calls a minute.
+              </p>
+
+              <!-- Where to send requests, and how to sign them. -->
+              <div class="api-setup">
+                <div class="api-setup-row">
+                  <span class="api-setup-label">Base URL</span>
+                  <div class="api-setup-value">
+                    <code id="api-base">https://api.hormachuelos.com/v1</code>
+                    <button type="button" class="api-copy" id="api-base-copy">Copy</button>
+                  </div>
+                </div>
+                <div class="api-setup-row">
+                  <span class="api-setup-label">Header</span>
+                  <div class="api-setup-value"><code>Authorization: Bearer hm_...</code></div>
+                </div>
+                <!-- One base URL, three wire formats: the path picks (llm-proxy/formats.mjs). -->
+                <div class="api-setup-row">
+                  <span class="api-setup-label">Works with</span>
+                  <div class="api-setup-value api-formats">
+                    <p><b>OpenAI Chat</b> · <code>/chat/completions</code> and <code>/models</code> - OpenCode, Command Code, Cursor, Continue, Open WebUI, LangChain, the OpenAI SDKs</p>
+                    <p><b>Anthropic Messages</b> · <code>/v1/messages</code>, key in <code>x-api-key</code> too - Claude Code, the Anthropic SDKs</p>
+                    <p><b>OpenAI Responses</b> · <code>/responses</code> - Codex CLI and the newer OpenAI SDK</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="model-digest-host" data-thought-digest-note></div>
+
+              <div class="api-keys-head">
+                <span>Your keys</span>
+                <button type="button" class="api-new" id="api-new">+ New key</button>
+              </div>
+              <p class="auth-msg api-made" id="api-made" role="status" aria-live="polite" hidden></p>
+              <div class="api-list" id="api-list">
+                <p class="pay-empty">No API keys yet.</p>
+              </div>
+              <dialog class="api-dialog" id="api-name-dialog" aria-labelledby="api-name-title">
+                <form method="dialog">
+                  <h2 id="api-name-title">New API key</h2>
+                  <label for="api-name-input">Give it a name so you can tell it apart later.</label>
+                  <input id="api-name-input" type="text" maxlength="60" placeholder="e.g. Laptop, OpenCode" autocomplete="off" autofocus />
+                  <label for="api-expiry-input">Expires</label>
+                  <select id="api-expiry-input">
+                    <option value="7">In 7 days</option>
+                    <option value="30" selected>In 30 days</option>
+                    <option value="60">In 60 days</option>
+                    <option value="90">In 90 days</option>
+                    <option value="365">In 1 year</option>
+                    <option value="">No expiration</option>
+                  </select>
+                  <div class="api-dialog-actions">
+                    <button type="button" class="api-copy" id="api-name-cancel">Cancel</button>
+                    <button type="submit" class="api-new" value="create">Create key</button>
+                  </div>
+                </form>
+              </dialog>
+              <dialog class="api-dialog" id="api-key-dialog" aria-labelledby="api-key-title">
+                <form method="dialog">
+                  <h2 id="api-key-title">Your new API key</h2>
+                  <p class="api-key-note">Copy it now - it is not shown again.</p>
+                  <span class="api-setup-value api-key-box">
+                    <code id="api-key-value"></code>
+                    <button type="button" class="api-copy" id="api-key-copy">Copy</button>
+                  </span>
+                  <p class="api-key-note" id="api-key-expiry"></p>
+                  <div class="api-dialog-actions">
+                    <button type="submit" class="api-new">Done</button>
+                  </div>
+                </form>
+              </dialog>
+            </div>
+          </section>
+          <section class="acct-pane" id="apane-invite" role="tabpanel" aria-labelledby="atab-invite" hidden>
+            <div class="usage-block ref-block" id="referral">
+              <div class="usage-block-head">Invite friends</div>
+              <p class="device-lead" id="ref-lead">
+                Share your link. Your friend gets 10% off their first plan, and you get 20% of what
+                they pay as AI credit for your next plan.
+              </p>
+              <div class="ref-link-row">
+                <input class="ref-link" id="ref-link" type="text" readonly value="Loading your link…" aria-label="Your invite link" />
+                <button class="ref-copy" id="ref-copy" type="button">Copy</button>
+              </div>
+              <div class="ref-share">
+                <button class="ref-share-btn ref-watch" id="ref-watch" type="button">
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
+                  Watch how Refer &amp; earn works
+                </button>
+              </div>
+              <!-- The numbers only make sense once there is something to count:
+                   a brand-new account gets a first-step note instead of four
+                   rows of zeros (referral.js shows one or the other). -->
+              <div id="ref-stats" hidden>
+                <div class="usage-line"><span>Friends who joined</span><strong id="ref-joined">0</strong></div>
+                <div class="usage-line"><span>Friends who bought a plan</span><strong id="ref-rewarded">0</strong></div>
+                <div class="usage-line"><span>AI credit earned</span><strong id="ref-earned">₱0</strong></div>
+                <div class="usage-line"><span>AI credit you can use</span><strong id="ref-credit">₱0</strong></div>
+                <p class="usage-reset" id="ref-expiry"></p>
+              </div>
+              <p class="ref-empty" id="ref-empty" hidden>
+                <strong>No invites yet.</strong> Copy your link above and send it to a friend - when
+                they buy their first plan, your AI credit and numbers show up here.
+              </p>
+              <p class="ref-rules" id="ref-rules"></p>
+            </div>
+          </section>
+          <section class="acct-pane" id="apane-tasks" role="tabpanel" aria-labelledby="atab-tasks" hidden>
+            <div class="usage-block task-block" id="tasks">
+              <div class="usage-block-head">Tasks</div>
+              <p class="device-lead">Finish a task, earn a reward.</p>
+              <div class="usage-line"><span>Your AI credit</span><strong id="task-credit">₱0</strong></div>
+              <div class="ref-share">
+                <button class="ref-share-btn" id="task-copy" type="button" disabled>Copy your invite link</button>
+              </div>
+              <ol class="task-list" id="task-list">
+                <li class="task-empty">Loading your tasks…</li>
+              </ol>
+              <p class="ref-rules" id="task-rules"></p>
+            </div>
+          </section>
+          <section class="acct-pane" id="apane-models" role="tabpanel" aria-labelledby="atab-models" hidden>
+            <div class="usage-block">
+              <div class="usage-block-head">Models &amp; pricing</div>
+              <p class="device-lead">
+                Every name on your plan, with what 1M tokens cost in, out and from cache,
+                its context window, and the offer running now.
+              </p>
+              <!-- config.js fills this with the same list the picker shows. -->
+              <div class="model-costs" data-model-costs></div>
+            </div>
+          </section>
+          <section class="acct-pane" id="apane-balance" role="tabpanel" aria-labelledby="atab-balance" hidden>
+            <div class="usage-block wl" id="wallet">
+              <div class="usage-block-head">Balance</div>
+              <div class="wl-hero">
+                <span class="wl-hero-tag">Your Balance</span>
+                <strong class="wl-big" id="wl-balance">—</strong>
+              </div>
+              <p class="wl-ok" id="wl-done" role="status" aria-live="polite" hidden></p>
+
+              <div class="wl-card" id="wl-topup">
+                <h2 class="wl-h">Top up</h2>
+                <div class="wl-pay-with" role="radiogroup" aria-label="Pay with">
+                  <button type="button" class="wl-pay-tile on" role="radio" aria-checked="true" data-channel="qrph"><span class="pc-mark" aria-hidden="true"><img src="pay-logos/qrph.svg" alt="" /></span>QR Ph</button>
+                  <button type="button" class="wl-pay-tile" role="radio" aria-checked="false" data-channel="gcash"><span class="pc-mark" aria-hidden="true"><img src="pay-logos/gcash.svg" alt="" /></span>GCash</button>
+                  <button type="button" class="wl-pay-tile" role="radio" aria-checked="false" data-channel="maya"><span class="pc-mark" aria-hidden="true"><img src="pay-logos/maya.svg" alt="" /></span>Maya</button>
+                  <button type="button" class="wl-pay-tile" role="radio" aria-checked="false" data-channel="gotyme"><span class="pc-mark" aria-hidden="true"><img src="pay-logos/gotyme.svg" alt="" /></span>GoTyme</button>
+                  <button type="button" class="wl-pay-tile" role="radio" aria-checked="false" data-channel="grabpay"><span class="pc-mark" aria-hidden="true"><img src="pay-logos/grabpay.svg" alt="" /></span>GrabPay</button>
+                  <button type="button" class="wl-pay-tile" role="radio" aria-checked="false" data-channel="shopeepay"><span class="pc-mark" aria-hidden="true"><img src="pay-logos/shopeepay.svg" alt="" /></span>ShopeePay</button>
+                  <button type="button" class="wl-pay-tile" role="radio" aria-checked="false" data-channel="banks"><span class="pc-mark pc-banks" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20h17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Online banking</button>
+                </div>
+                <div class="wl-presets" role="group" aria-label="Pick an amount">
+                  <button type="button" class="wl-chip" data-amount="300">₱300</button>
+                  <button type="button" class="wl-chip" data-amount="500">₱500</button>
+                  <button type="button" class="wl-chip" data-amount="1000">₱1,000</button>
+                  <button type="button" class="wl-chip" data-amount="2500">₱2,500</button>
+                </div>
+                <label class="wl-label" for="wl-amount" id="wl-amount-label">Or type an amount (₱100 to ₱50,000)</label>
+                <div class="wl-row">
+                  <input class="wl-input" id="wl-amount" type="number" inputmode="numeric" min="100" max="50000" step="1" placeholder="₱" />
+                  <button type="button" class="api-new" id="wl-pay">Top up</button>
+                </div>
+                <p class="wl-msg" id="wl-topup-msg" role="status" aria-live="polite"></p>
+              </div>
+
+              <!-- The top-up's QR code, in the same steps as paying for a plan. -->
+              <div class="wl-card wl-qr" id="wl-qr" hidden>
+                <div class="wl-qr-top">
+                  <span>Top-up <code id="wl-qr-ref">TU-</code></span>
+                  <span class="wl-pill is-wait" id="wl-qr-status">Waiting for payment</span>
+                </div>
+                <div class="wl-qr-amount" id="wl-qr-amount">₱0.00</div>
+                <p class="wl-fine" id="wl-qr-sub">Scan with any bank or e-wallet app</p>
+                <div class="wl-qr-frame" id="wl-qr-frame">
+                  <img class="wl-qr-img" id="wl-qr-img" src="data:," alt="QR code to scan and pay" width="220" height="220" />
+                </div>
+                <p class="wl-qr-timer" id="wl-qr-timer"></p>
+                <p class="wl-msg" id="wl-qr-msg" role="status" aria-live="polite"></p>
+                <div class="wl-qr-actions">
+                  <button type="button" class="api-new" id="wl-qr-check">I've paid - check now</button>
+                  <button type="button" class="api-new" id="wl-qr-new" hidden>Make a new QR code</button>
+                  <a class="api-copy" id="wl-qr-open" href="#" hidden>Open app</a>
+                  <button type="button" class="api-copy" id="wl-qr-close">Close</button>
+                </div>
+              </div>
+
+              <div class="wl-pending" id="wl-pending" hidden>
+                <h2 class="wl-h">Waiting for payment</h2>
+                <ul class="wl-list" id="wl-pending-list"></ul>
+              </div>
+
+              <h2 class="wl-h">History</h2>
+              <ul class="wl-list" id="wl-history">
+                <li class="wl-empty">Loading…</li>
+              </ul>
+              <button type="button" class="api-copy wl-more" id="wl-more" hidden>Load more</button>
+
+              <div class="wl-note">
+                <strong>How your Balance works</strong>
+                <ul>
+                  <li>It pays for HORMACHUELOS services only: boosts now, and extra usage later.</li>
+                  <li>It can't be withdrawn or sent to someone else.</li>
+                  <li>If a boost fails or is cancelled, the money comes back to your Balance.</li>
+                  <li>It doesn't expire.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+          <section class="acct-pane" id="apane-boosting" role="tabpanel" aria-labelledby="atab-boosting" hidden>
+            <div class="usage-block wl" id="boosting">
+              <div class="usage-block-head">Boosting</div>
+              <div class="wl-hero wl-hero-row">
+                <div>
+                  <span class="wl-hero-tag">Your Balance</span>
+                  <strong class="wl-big" id="bo-balance">—</strong>
+                </div>
+                <button type="button" class="acct-hero-btn" id="bo-topup">Top up</button>
+              </div>
+              <p class="wl-fine">Order boosts in the HORMACHUELOS app: type <code>/boost</code> in the chat.</p>
+
+              <div class="wl-tiles">
+                <div class="wl-tile"><span>Active orders</span><strong id="bo-active">—</strong></div>
+                <div class="wl-tile"><span>Completed this month</span><strong id="bo-completed">—</strong></div>
+                <div class="wl-tile"><span>Spent this month</span><strong id="bo-spent">—</strong></div>
+                <div class="wl-tile"><span>Refunded this month</span><strong id="bo-refunded">—</strong></div>
+              </div>
+
+              <div class="wl-filters">
+                <div class="wl-presets" role="group" aria-label="Show orders">
+                  <button type="button" class="wl-chip" data-filter="all" aria-pressed="true">All</button>
+                  <button type="button" class="wl-chip" data-filter="active" aria-pressed="false">Active</button>
+                  <button type="button" class="wl-chip" data-filter="completed" aria-pressed="false">Completed</button>
+                  <button type="button" class="wl-chip" data-filter="refunded" aria-pressed="false">Refunded</button>
+                  <button type="button" class="wl-chip" data-filter="problem" aria-pressed="false">Problems</button>
+                </div>
+                <label class="wl-label" for="bo-search">Search by tracking ID, link or service</label>
+                <input class="wl-input" id="bo-search" type="search" autocomplete="off" placeholder="e.g. BO-7K2M9QXA or tiktok.com/@you" />
+              </div>
+
+              <ul class="wl-list" id="bo-list">
+                <li class="wl-empty">Loading…</li>
+              </ul>
+              <button type="button" class="api-copy wl-more" id="bo-more" hidden>Load more</button>
+
+              <p class="wl-fine">Social networks' rules forbid fake engagement; accounts can be limited.</p>
+
+              <dialog class="api-dialog wl-dialog" id="bo-dialog" aria-labelledby="bo-d-title">
+                <div class="wl-dialog-body">
+                  <h2 id="bo-d-title">Order</h2>
+                  <p class="wl-fine" id="bo-d-sub"></p>
+                  <ol class="wl-steps" id="bo-d-steps"></ol>
+                  <div class="api-setup-value">
+                    <span>Tracking ID <code id="bo-d-id"></code></span>
+                    <button type="button" class="api-copy" id="bo-d-copy">Copy</button>
+                  </div>
+                  <label class="wl-label" for="bo-d-note">Report a problem</label>
+                  <textarea class="wl-input" id="bo-d-note" rows="3" maxlength="1000" placeholder="What went wrong? e.g. only half the followers arrived"></textarea>
+                  <p class="wl-msg" id="bo-d-msg" role="status" aria-live="polite"></p>
+                  <div class="api-dialog-actions">
+                    <button type="button" class="api-copy" id="bo-d-again">Order again</button>
+                    <button type="button" class="api-copy" id="bo-d-send">Send report</button>
+                    <button type="button" class="api-new" id="bo-d-close">Close</button>
+                  </div>
+                </div>
+              </dialog>
+            </div>
+          </section>
+        </div>
+
+        <p class="auth-msg" id="msg" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { flash, friendlyAuthError, supabase, wirePasswordToggles } from "./auth.js?v=7";
+
+      const emailEl = document.getElementById("email");
+      const msg = document.getElementById("msg");
+      const signout = document.getElementById("signout");
+      const usageBox = document.getElementById("usage");
+      const usagePlan = document.getElementById("usage-plan");
+      const usageFiveBlock = document.getElementById("usage-five-block");
+      const usageFive = document.getElementById("usage-five");
+      const usageFiveBar = document.getElementById("usage-five-bar");
+      const usageFiveReset = document.getElementById("usage-five-reset");
+      const usageWeekly = document.getElementById("usage-weekly");
+      const usageWeeklyName = document.getElementById("usage-weekly-name");
+      const usageWeeklyBar = document.getElementById("usage-weekly-bar");
+      const usageWeeklyReset = document.getElementById("usage-weekly-reset");
+      const usageUpdated = document.getElementById("usage-updated");
+
+      // ── the pill bar: Usage / Orders / Plan / Devices / Invite / Tasks ───────────────
+      // Each area lives in its own tab, so the card only ever holds the
+      // section in use and the bar stays put while switching.
+
+      const TAB_KEY = "horma-account-tab";
+      const tabs = [...document.querySelectorAll(".acct-tab")];
+      const panes = new Map(
+        tabs.map((tab) => [tab.dataset.atab, document.getElementById(`apane-${tab.dataset.atab}`)]),
+      );
+
+      function showTab(name) {
+        for (const tab of tabs) {
+          const active = tab.dataset.atab === name;
+          tab.setAttribute("aria-selected", String(active));
+          const pane = panes.get(tab.dataset.atab);
+          if (pane) pane.hidden = !active;
+        }
+        try {
+          localStorage.setItem(TAB_KEY, name);
+        } catch {
+          // Private mode: the tab works, it just is not remembered.
+        }
+      }
+
+      for (const tab of tabs) {
+        tab.addEventListener("click", () => showTab(tab.dataset.atab));
+      }
+      // "Change plan" on the plan banner opens the Plan section.
+      for (const link of document.querySelectorAll("[data-goto]")) {
+        link.addEventListener("click", () => showTab(link.dataset.goto));
+      }
+
+      try {
+        const savedTab = localStorage.getItem(TAB_KEY);
+        if (savedTab && panes.has(savedTab)) showTab(savedTab);
+      } catch {
+        // Unreadable storage just means the first tab stays.
+      }
+      // "Refer & earn" in the site's nav lands here with #invite.
+      if (location.hash === "#invite" && panes.has("invite")) showTab("invite");
+      if (location.hash === "#tasks" && panes.has("tasks")) showTab("tasks");
+      if (location.hash === "#models" && panes.has("models")) showTab("models");
+
+      const acctMenuBtn = document.getElementById("acct-menu-btn");
+      const acctMenu = document.getElementById("acct-menu");
+
+      function setMenu(open) {
+        acctMenu.hidden = !open;
+        acctMenuBtn.setAttribute("aria-expanded", String(open));
+      }
+
+      acctMenuBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setMenu(acctMenu.hidden);
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!acctMenu.hidden && !acctMenu.contains(event.target)) setMenu(false);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") setMenu(false);
+      });
+
+      document.getElementById("acct-refresh").addEventListener("click", () => {
+        setMenu(false);
+        location.reload();
+      });
+
+      /** What one rolling window shows: the share left and when it resets. */
+      function windowView(used, limit, resetsAt, kind) {
+        if (!limit) return { pct: 0, text: "—", reset: "" };
+        const resetPassed = resetsAt && new Date(resetsAt).getTime() < Date.now();
+        const pct = resetPassed ? 100 : Math.max(0, Math.round((1 - used / limit) * 100));
+        return { pct, text: `${pct}% left`, reset: resetLabel(resetsAt, kind, resetPassed) };
+      }
+
+      function resetLabel(resetsAt, kind, resetPassed) {
+        if (!resetsAt) return "";
+        if (resetPassed) return "Resets soon";
+        const date = new Date(resetsAt);
+        return kind === "time"
+          ? `Resets at ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+          : `Resets ${date.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
+      }
+
+      function relativeTime(iso) {
+        const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+        if (minutes < 1) return "just now";
+        if (minutes < 60) return `${minutes} min ago`;
+        const hours = Math.round(minutes / 60);
+        if (hours < 24) return `${hours}h ago`;
+        return `on ${new Date(iso).toLocaleDateString()}`;
+      }
+
+      /** The latest snapshot the app pushed, painted onto the tracker. */
+      let lastRow = null;
+
+      function renderUsage(row) {
+        lastRow = row;
+        renderInstall();
+        document.getElementById("setup-card").hidden = !row.usage_setup_pending;
+        usagePlan.textContent = row.plan_label || row.plan || "No plan yet";
+        document.getElementById("side-plan").textContent = usagePlan.textContent;
+        applyPlanChooser(row.plan || "");
+        const fiveLimit = row.five_hour_limit ?? 0;
+        const kind = row.usage_window ?? (row.limit_weekly_on === false ? "month" : "week");
+        usageFiveBlock.hidden = !(fiveLimit > 0);
+        if (fiveLimit > 0) {
+          const five = windowView(
+            row.five_hour_used ?? 0,
+            fiveLimit,
+            row.five_hour_resets_at,
+            "time",
+          );
+          // The 5-hour window never offers more than the week has left: with
+          // the week spent, a fresh 5-hour window read "100% left" while
+          // nothing could be used.
+          const weekLimit = row.weekly_limit ?? 0;
+          const weekPassed = row.weekly_resets_at && new Date(row.weekly_resets_at).getTime() < Date.now();
+          if (weekLimit > 0 && !weekPassed) {
+            const weekLeft = Math.max(0, weekLimit - (row.weekly_used ?? 0));
+            if (weekLeft < (five.pct / 100) * fiveLimit) {
+              const name = kind === "day" ? "daily" : kind === "month" ? "monthly" : "weekly";
+              five.pct = Math.max(0, Math.round((weekLeft / fiveLimit) * 100));
+              five.text = `${five.pct}% left`;
+              five.reset = five.pct <= 0
+                ? `${name.charAt(0).toUpperCase()}${name.slice(1)} limit reached`
+                : `Limited by the ${name} limit`;
+            }
+          }
+          usageFive.textContent = five.text;
+          usageFiveBar.style.width = `${five.pct}%`;
+          usageFiveReset.textContent = five.reset;
+        }
+        const weekly = windowView(
+          row.weekly_used ?? 0,
+          row.weekly_limit ?? 0,
+          row.weekly_resets_at,
+          kind === "day" ? "time" : "date",
+        );
+        usageWeeklyName.textContent = kind === "day" ? "Daily" : kind === "month" ? "Month" : "Weekly";
+        if (kind === "day" && weekly.reset && !weekly.reset.endsWith("soon")) weekly.reset = "Resets at midnight";
+        usageWeekly.textContent = weekly.text;
+        usageWeeklyBar.style.width = `${weekly.pct}%`;
+        usageWeeklyReset.textContent = weekly.reset;
+        usageUpdated.textContent = row.updated_at
+          ? `Synced from the app ${relativeTime(row.updated_at)}`
+          : "Open the desktop app to start syncing your usage.";
+        usageBox.hidden = false;
+      }
+
+      /** The account row the app pushes to, or a first sync still to come. */
+      async function loadUsage(userId) {
+        const columns =
+          "plan, plan_label, trial_ends_at, limit_weekly_on, usage_window, usage_setup_pending, weekly_used, weekly_limit, weekly_resets_at, five_hour_used, five_hour_limit, five_hour_resets_at, updated_at";
+        let { data, error } = await supabase
+          .from("app_usage")
+          .select(columns)
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (error && /(trial_|five_hour_)/i.test(error.message ?? "")) {
+          // The trial columns come from scripts\trial.sql and the five-hour
+          // ones from a later migration. Until they have run, read the columns
+          // that do exist rather than showing nothing.
+          ({ data, error } = await supabase
+            .from("app_usage")
+            .select(
+              "plan, plan_label, weekly_used, weekly_limit, weekly_resets_at, updated_at",
+            )
+            .eq("user_id", userId)
+            .maybeSingle());
+          if (data) data.trial_ends_at = null;
+        }
+        if (error) return;
+        renderUsage(data ?? {});
+        void loadTotal();
+      }
+
+      /** 48200000 -> "48.2M". */
+      function fmtTokens(value) {
+        const n = Number(value) || 0;
+        if (n >= 1e9) return `${(n / 1e9).toFixed(n >= 1e10 ? 0 : 1)}B`;
+        if (n >= 1e6) return `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M`;
+        if (n >= 1e3) return `${Math.round(n / 1e3)}K`;
+        return String(n);
+      }
+
+      /** Everything this account has used since it joined - never reset. */
+      async function loadTotal() {
+        const { data, error } = await supabase.rpc("my_usage_total");
+        if (error || !data) return;
+        const line = document.getElementById("usage-total-line");
+        const real = Number(data.real_tokens) || 0;
+        document.getElementById("usage-total").textContent = `${fmtTokens(real)} tokens`;
+        const since = data.first_at
+          ? ` since ${new Date(data.first_at).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}`
+          : "";
+        line.title = `Every token the AI has processed for you${since}, on every model - including HORMACHUELOS Fusion (free). ${fmtTokens(Number(data.plan_tokens) || 0)} of it counted against your plan.`;
+        line.hidden = false;
+      }
+
+      // ── the install step while a free month runs ────────────────────────────
+
+      const installCard = document.getElementById("install-card");
+      let currentUserId = "";
+      let appConnected = false;
+
+      /**
+       * The required next step while a free month runs: it runs inside the
+       * app, so the install card stays until a PC has signed in through the
+       * authorize page (or the month ends, or a plan replaces it).
+       */
+      function renderInstall() {
+        const ends = lastRow?.trial_ends_at ? new Date(lastRow.trial_ends_at) : null;
+        const live = Boolean(ends && !Number.isNaN(ends.getTime()) && ends.getTime() > Date.now());
+        installCard.hidden = !(live && !appConnected);
+      }
+
+      /** Follow the row so the numbers move while the page stays open. */
+      function watchUsage(userId) {
+        supabase
+          .channel("usage-row")
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "app_usage",
+              filter: `user_id=eq.${userId}`,
+            },
+            (payload) => {
+              if (payload.new && payload.new.updated_at) renderUsage(payload.new);
+            },
+          )
+          .subscribe();
+      }
+
+      // ── back from PayMongo ─────────────────────────────────────────────────
+
+      const paidBanner = document.getElementById("paid-banner");
+      const paidTitle = document.getElementById("paid-title");
+      const paidText = document.getElementById("paid-text");
+      const returnParams = new URLSearchParams(location.search);
+      const paidOrderId = returnParams.get("paid") === "1" ? returnParams.get("order") : null;
+
+      /**
+       * The buyer lands here straight from PayMongo's "payment received" page.
+       * The money is confirmed by the webhook, usually within seconds, so the
+       * order is followed until it is approved; the plan and usage on this page
+       * update with it. The query is dropped so a refresh does not replay it.
+       */
+      async function followPaidOrder(userId) {
+        if (!paidOrderId) return;
+        history.replaceState(null, "", location.pathname + location.hash);
+        paidBanner.hidden = false;
+        const started = Date.now();
+        for (;;) {
+          const { data } = await supabase
+            .from("orders")
+            .select("status, plan_label, plan")
+            .eq("id", paidOrderId)
+            .maybeSingle();
+          const label = data?.plan_label || data?.plan || "new";
+          if (data?.status === "approved") {
+            paidBanner.classList.add("done");
+            paidTitle.textContent = `Your ${label} plan is active`;
+            // Every payment opens the one-time setup: go straight there.
+            const { data: setup } = await supabase.rpc("my_usage_setup");
+            if (setup?.pending) {
+              paidText.textContent = "Thank you! Next: choose how your tokens refill…";
+              setTimeout(() => location.replace("setup.html"), 1500);
+              return;
+            }
+            paidText.textContent = "Thank you! Your plan and usage are below.";
+            void loadUsage(userId);
+            void loadOrders();
+            return;
+          }
+          if (data?.status === "rejected") {
+            paidTitle.textContent = "We are checking this payment";
+            paidText.textContent = "Something did not match. Message us on Facebook and we will sort it out.";
+            return;
+          }
+          // The reconcile sweep runs every two minutes, so even a missed
+          // webhook lands inside this window. Give up only well past it -
+          // the order still resolves on its own after the page stops watching.
+          if (Date.now() - started > 300_000) {
+            paidText.textContent =
+              "The payment is still being confirmed. This page updates on its own - no need to pay again.";
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+        }
+      }
+
+      // ── orders: what this account paid for, and where each one stands ──────
+
+      const orderBox = document.getElementById("orders");
+      const orderList = document.getElementById("order-list");
+      const peso = (amount) => "₱" + Number(amount).toLocaleString("en-PH");
+
+      function when(iso) {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return "";
+        return date.toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      }
+
+      function statusWords(status) {
+        if (status === "approved") return "Approved";
+        if (status === "rejected") return "Not accepted";
+        return "Pending review";
+      }
+
+      /** One order card - the same shape the checkout tracker paints. */
+      function orderCard(row) {
+        const card = document.createElement("div");
+        card.className = "pay-card";
+
+        const top = document.createElement("div");
+        top.className = "pay-card-top";
+        const code = document.createElement("code");
+        code.textContent = row.id;
+        const chip = document.createElement("span");
+        chip.className = `pay-chip ${row.status}`;
+        chip.textContent = statusWords(row.status);
+        top.append(code, chip);
+        card.append(top);
+
+        const line = document.createElement("p");
+        line.className = "pay-card-line";
+        line.textContent = `${row.plan_label || row.plan} · ${peso(row.amount_php)} · ${when(row.created_at)}`;
+        card.append(line);
+
+        if (row.status === "rejected" && row.note) {
+          const reason = document.createElement("p");
+          reason.className = "pay-card-note";
+          reason.textContent = `Reason: ${row.note}`;
+          card.append(reason);
+        }
+        return card;
+      }
+
+      function renderOrders(rows) {
+        orderList.replaceChildren();
+        if (rows.length) {
+          for (const row of rows) orderList.append(orderCard(row));
+        } else {
+          const empty = document.createElement("p");
+          empty.className = "pay-empty";
+          empty.textContent = "No orders yet. Choose a plan and your order shows up here.";
+          orderList.append(empty);
+        }
+        orderBox.hidden = false;
+      }
+
+      /** This account's orders - guest checkouts under the same email too. */
+      async function loadOrders() {
+        const { data, error } = await supabase.rpc("my_orders");
+        if (error) return;
+        renderOrders(Array.isArray(data) ? data : []);
+      }
+
+      /** A tier's rank is its place in the dashboard's order, cheapest first. */
+      function planRank(id) {
+        const rows = [...document.querySelectorAll("#plans .plan-option")];
+        return rows.findIndex((row) => row.dataset.plan === id) + 1;
+      }
+
+      // The picker is rebuilt when the dashboard's tiers land; mark it again.
+      let chooserPlan;
+      document.addEventListener("horma:config", () => {
+        if (chooserPlan !== undefined) applyPlanChooser(chooserPlan);
+      });
+
+      /** The current plan is marked; the rest become one-click upgrades or
+          switches - holding a plan never locks the others away. */
+      function applyPlanChooser(plan) {
+        chooserPlan = plan;
+        const current = planRank(plan);
+        for (const row of document.querySelectorAll("#plans .plan-option")) {
+          const rank = planRank(row.dataset.plan);
+          const choose = row.querySelector(".plan-choose");
+          const tag = row.querySelector(".plan-current");
+          const isCurrent = Boolean(plan) && row.dataset.plan === plan;
+          row.classList.toggle("is-current", isCurrent);
+          tag.hidden = !isCurrent;
+          if (isCurrent && tag.nextElementSibling !== choose) row.insertBefore(tag, choose);
+          // The plan in force renews: its usage refills now and 30 days are
+          // added, for a client who ran out before the reset.
+          choose.hidden = false;
+          choose.textContent = isCurrent
+            ? "Renew & refill"
+            : !current ? "Choose" : rank > current ? "Upgrade" : "Switch";
+          choose.title = isCurrent ? "Refills your usage now and adds 30 days" : "";
+        }
+        // A cheaper plan starts right away: say so before the Switch button
+        // is pressed, not only on the pay page.
+        const switchHint = document.getElementById("switch-hint");
+        if (switchHint) switchHint.hidden = !(current > 1);
+        // Running out often costs a full renewal each time; the next tier up
+        // is usually the better deal, so say so beside the renew button.
+        const hint = document.getElementById("renew-hint");
+        const rows = [...document.querySelectorAll("#plans .plan-option")];
+        const next = current ? rows[current] : null;
+        if (hint) {
+          if (next) {
+            const name = next.querySelector(".plan-option-name")?.firstChild?.textContent?.trim() || "the next plan";
+            const price = next.querySelector(".plan-option-name span")?.textContent?.trim() || "";
+            hint.textContent = `Running out often? ${name}${price ? ` (${price})` : ""} gives you more usage every week - usually a better deal than renewing again and again.`;
+            hint.hidden = false;
+          } else {
+            hint.hidden = true;
+          }
+        }
+      }
+
+      // A fresh sign-up was already handed to the welcome screen in the head
+      // above. What is left here: a confirmation link that failed, which
+      // carries an error in the URL hash.
+      const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+      const linkError = hash.get("error");
+
+      if (linkError) {
+        document.querySelector(".auth-sub").textContent =
+          "That link did not work - please log in again.";
+        document.getElementById("acct-bar").hidden = true;
+        document.getElementById("acct-panes").hidden = true;
+        msg.textContent = (hash.get("error_description") || "The link is invalid or has expired.").replace(
+          /\+/g,
+          " ",
+        );
+        msg.className = "auth-msg bad";
+        history.replaceState(null, "", location.pathname + location.search);
+      } else {
+        const { data } = await supabase.auth.getSession();
+        if (data.session) {
+          emailEl.textContent = data.session.user.email || "your account";
+          document.getElementById("side-email").textContent = emailEl.textContent;
+          document.getElementById("side-email").title = emailEl.textContent;
+          document.getElementById("side-avatar").textContent = emailEl.textContent.charAt(0).toUpperCase();
+          currentUserId = data.session.user.id;
+          void loadUsage(data.session.user.id);
+          watchUsage(data.session.user.id);
+          void loadOrders();
+          void followPaidOrder(data.session.user.id);
+          void loadDevices();
+          void openApiKeys();
+        } else {
+          location.replace("login.html");
+        }
+
+        supabase.auth.onAuthStateChange((_event, session) => {
+          if (!session) location.replace("login.html");
+        });
+      }
+
+      /**
+       * The PCs authorized on this account, and the button that signs one
+       * back out. Each PC holds its own key, so revoking one leaves the others
+       * signed in - which is the whole point of listing them.
+       */
+      async function loadDevices() {
+        const list = document.getElementById("device-list");
+        if (!list) return;
+
+        let rows = [];
+        try {
+          const { data, error } = await supabase.rpc("my_devices");
+          if (error) throw new Error(friendlyAuthError(error));
+          rows = Array.isArray(data) ? data : [];
+        } catch (error) {
+          list.innerHTML = "";
+          const bad = document.createElement("p");
+          bad.className = "pay-empty";
+          bad.textContent = `Could not load your devices: ${
+            error instanceof Error ? error.message : String(error)
+          }`;
+          list.appendChild(bad);
+          return;
+        }
+
+        // A signed-in PC is what retires the "install the app" card.
+        appConnected = rows.length > 0;
+        renderInstall();
+
+        list.innerHTML = "";
+        if (rows.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "pay-empty";
+          empty.textContent =
+            "No devices authorized yet. Click Log in inside the app, and the PC you approve shows up here.";
+          list.appendChild(empty);
+          return;
+        }
+
+        // Most recently used first, split into the PCs in use and the ones
+        // that have not been used in a week - usually the same computer from
+        // an older sign-in, or one that is not used any more.
+        const IDLE_DAYS = 7;
+        const usedAt = (row) => new Date(row.last_seen_at || row.created_at).getTime();
+        const sorted = [...rows].sort((a, b) => usedAt(b) - usedAt(a));
+        const cutoff = Date.now() - IDLE_DAYS * 86400000;
+        const active = sorted.filter((row) => usedAt(row) >= cutoff);
+        const idle = sorted.filter((row) => usedAt(row) < cutoff);
+
+        if (active.length > 0) {
+          if (idle.length > 0) list.appendChild(deviceGroupHead(`In use · ${active.length}`));
+          for (const row of active) list.appendChild(deviceLine(row));
+        }
+        if (idle.length > 0) {
+          const head = deviceGroupHead(`Not used in the last ${IDLE_DAYS} days · ${idle.length}`);
+          const clean = document.createElement("button");
+          clean.type = "button";
+          clean.className = "device-clean";
+          clean.textContent = idle.length === 1 ? "Remove it" : `Remove all ${idle.length}`;
+          clean.addEventListener("click", async () => {
+            if (!confirm(`Sign out the ${idle.length} PC${idle.length === 1 ? "" : "s"} not used in the last ${IDLE_DAYS} days?\n\nIf one of them is still yours, it just logs in again next time.`)) return;
+            clean.disabled = true;
+            clean.textContent = "Removing…";
+            const { error } = await supabase.rpc("revoke_unused_devices", { p_days: IDLE_DAYS });
+            if (error) {
+              clean.disabled = false;
+              clean.textContent = `Remove all ${idle.length}`;
+              alert(friendlyAuthError(error));
+              return;
+            }
+            await loadDevices();
+          });
+          head.appendChild(clean);
+          list.appendChild(head);
+          for (const row of idle) list.appendChild(deviceLine(row));
+        }
+        const note = document.createElement("p");
+        note.className = "device-note";
+        note.textContent = "PCs not used for 60 days are signed out automatically.";
+        list.appendChild(note);
+      }
+
+      function deviceGroupHead(text) {
+        const head = document.createElement("div");
+        head.className = "device-group";
+        const label = document.createElement("span");
+        label.textContent = text;
+        head.appendChild(label);
+        return head;
+      }
+
+      /** "Sep 21" this year, "Sep 21, 2025" otherwise. */
+      function shortDay(date) {
+        const sameYear = date.getFullYear() === new Date().getFullYear();
+        return date.toLocaleDateString("en-US", sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
+      }
+
+      /** "just now", "5 minutes ago", "3 hours ago", "yesterday", "4 days ago", or the date. */
+      function usedAgo(date) {
+        const minutes = Math.round((Date.now() - date.getTime()) / 60000);
+        if (minutes < 2) return "just now";
+        if (minutes < 60) return `${minutes} minutes ago`;
+        const hours = Math.round(minutes / 60);
+        if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+        const days = Math.round(hours / 24);
+        if (days === 1) return "yesterday";
+        if (days < 14) return `${days} days ago`;
+        return `on ${shortDay(date)}`;
+      }
+
+      function deviceLine(row) {
+        const line = document.createElement("div");
+        line.className = "device-row";
+
+        const who = document.createElement("div");
+        who.className = "device-who";
+        const name = document.createElement("span");
+        name.className = "device-name";
+        name.textContent = row.name || "This PC";
+        const when = document.createElement("span");
+        when.className = "device-when";
+        const added = row.created_at ? new Date(row.created_at) : null;
+        const seen = row.last_seen_at ? new Date(row.last_seen_at) : null;
+        const parts = [];
+        if (seen && !Number.isNaN(seen.getTime())) parts.push(`Last used ${usedAgo(seen)}`);
+        if (added && !Number.isNaN(added.getTime())) parts.push(`approved ${shortDay(added)}`);
+        when.textContent = parts.join(" · ") || "Approved";
+        if (seen && !Number.isNaN(seen.getTime())) when.title = `Last used ${seen.toLocaleString()}`;
+        who.appendChild(name);
+        who.appendChild(when);
+
+        const revoke = document.createElement("button");
+        revoke.type = "button";
+        revoke.className = "device-revoke";
+        revoke.textContent = "Revoke";
+        revoke.addEventListener("click", async () => {
+          revoke.disabled = true;
+          revoke.textContent = "Revoking…";
+          try {
+            const { error } = await supabase.rpc("revoke_device", { p_id: row.id });
+            if (error) throw new Error(friendlyAuthError(error));
+            await loadDevices();
+          } catch (error) {
+            revoke.disabled = false;
+            revoke.textContent = "Revoke";
+            alert(error instanceof Error ? error.message : String(error));
+          }
+        });
+
+        line.appendChild(who);
+        line.appendChild(revoke);
+        return line;
+      }
+
+      // ── API keys ──────────────────────────────────────────────────────────
+      // The key itself is shown once, when it is made; only its first
+      // characters can be read back (public.api_keys keeps a hash). The base
+      // URL, api.hormachuelos.com, is forwarded to llm-proxy (vercel.json).
+      async function copyWith(button, text) {
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = "Copied";
+          copied = true;
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        setTimeout(() => (button.textContent = "Copy"), 1600);
+        return copied;
+      }
+      document.getElementById("api-base-copy").addEventListener("click", (event) =>
+        copyWith(event.currentTarget, document.getElementById("api-base").textContent),
+      );
+
+      // The tab shows only for an account keys are open to (public.api_keys_open);
+      // a remembered "keys" tab falls back to Usage for anyone else.
+      async function openApiKeys() {
+        const { data } = await supabase.rpc("api_keys_open");
+        if (data !== true) {
+          if (!document.getElementById("apane-keys").hidden) showTab("usage");
+          return;
+        }
+        document.getElementById("atab-keys").hidden = false;
+        await loadApiKeys();
+      }
+
+      async function loadApiKeys() {
+        const list = document.getElementById("api-list");
+        if (!list) return;
+        const { data, error } = await supabase.rpc("my_api_keys");
+        list.innerHTML = "";
+        if (error) {
+          const bad = document.createElement("p");
+          bad.className = "pay-empty";
+          bad.textContent = `Could not load your API keys: ${friendlyAuthError(error)}`;
+          list.appendChild(bad);
+          return;
+        }
+        const rows = Array.isArray(data) ? data : [];
+        if (rows.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "pay-empty";
+          empty.textContent = "No API keys yet.";
+          list.appendChild(empty);
+          return;
+        }
+        for (const row of rows) list.appendChild(apiKeyLine(row));
+      }
+
+      function apiKeyLine(row) {
+        const line = document.createElement("div");
+        line.className = "device-row";
+        const who = document.createElement("div");
+        who.className = "device-who";
+        const name = document.createElement("span");
+        name.className = "device-name";
+        name.textContent = row.name || "Key";
+        const prefix = document.createElement("code");
+        prefix.className = "api-prefix";
+        prefix.textContent = `${row.prefix}…`;
+        name.append(" ", prefix);
+        const when = document.createElement("span");
+        when.className = "device-when";
+        const seen = row.last_used_at ? new Date(row.last_used_at) : null;
+        when.textContent = `${seen ? `Last used ${usedAgo(seen)}` : "Never used"} · made ${shortDay(new Date(row.created_at))} · ${expiryText(row.expires_at)}`;
+        who.appendChild(name);
+        who.appendChild(when);
+
+        const revoke = document.createElement("button");
+        revoke.type = "button";
+        revoke.className = "device-revoke";
+        revoke.textContent = "Revoke";
+        revoke.addEventListener("click", async () => {
+          if (!confirm(`Revoke "${row.name || row.prefix}"? Code using it stops working at once.`)) return;
+          revoke.disabled = true;
+          const { error } = await supabase.rpc("revoke_api_key", { p_id: row.id });
+          if (error) {
+            revoke.disabled = false;
+            alert(friendlyAuthError(error));
+            return;
+          }
+          await loadApiKeys();
+        });
+        line.appendChild(who);
+        line.appendChild(revoke);
+        return line;
+      }
+
+      // The key's name is asked in a small dialog the browser centers; the
+      // built-in prompt() sits at the top of the window and cannot be styled.
+      const nameDialog = document.getElementById("api-name-dialog");
+      document.getElementById("api-name-cancel").addEventListener("click", () => nameDialog.close());
+      // A click on the dimmed page around the card closes it too.
+      nameDialog.addEventListener("click", (event) => {
+        if (event.target === nameDialog) nameDialog.close();
+      });
+      function askKeyName() {
+        const input = document.getElementById("api-name-input");
+        const expiry = document.getElementById("api-expiry-input");
+        input.value = "";
+        expiry.value = "30";
+        nameDialog.returnValue = "";
+        nameDialog.showModal();
+        return new Promise((resolve) => {
+          nameDialog.addEventListener(
+            "close",
+            () => resolve(nameDialog.returnValue === "create" ? { name: input.value, days: Number(expiry.value) || null } : null),
+            { once: true },
+          );
+        });
+      }
+
+      function expiryText(expiresAt) {
+        if (!expiresAt) return "Never expires";
+        const at = new Date(expiresAt);
+        return at <= new Date() ? "Expired" : `Expires ${shortDay(at)}`;
+      }
+
+      // The new key opens in its own centered dialog: the one moment it can be
+      // copied, so it should not be a line the eye can miss.
+      const keyDialog = document.getElementById("api-key-dialog");
+      const keyCopy = document.getElementById("api-key-copy");
+      const keyValue = document.getElementById("api-key-value");
+      let newKeyCopied = false;
+      const confirmCloseUncopied = () =>
+        confirm("You haven't copied your new API key yet.\n\nClose anyway? It will not be shown again.");
+      keyCopy.addEventListener("click", async () => {
+        if (await copyWith(keyCopy, keyValue.textContent)) newKeyCopied = true;
+      });
+      keyValue.addEventListener("copy", () => {
+        newKeyCopied = true;
+      });
+      keyDialog.addEventListener("cancel", (event) => {
+        if (newKeyCopied) return;
+        event.preventDefault();
+        if (confirmCloseUncopied()) {
+          newKeyCopied = true;
+          keyDialog.close();
+        }
+      });
+      keyDialog.querySelector("form").addEventListener("submit", (event) => {
+        if (newKeyCopied) return;
+        event.preventDefault();
+        if (confirmCloseUncopied()) {
+          newKeyCopied = true;
+          keyDialog.close();
+        }
+      });
+      // Closing drops the secret from the page.
+      keyDialog.addEventListener("close", () => {
+        keyValue.textContent = "";
+        newKeyCopied = false;
+      });
+      function showNewKey(data) {
+        keyValue.textContent = data.key;
+        document.getElementById("api-key-expiry").textContent = `${expiryText(data.expires_at)}.`;
+        keyCopy.textContent = "Copy";
+        newKeyCopied = false;
+        keyDialog.showModal();
+      }
+
+      document.getElementById("api-new").addEventListener("click", async (event) => {
+        const button = event.currentTarget;
+        const asked = await askKeyName();
+        if (asked === null) return;
+        button.disabled = true;
+        const { data, error } = await supabase.rpc("create_api_key", { p_name: asked.name, p_expires_days: asked.days });
+        button.disabled = false;
+        const made = document.getElementById("api-made");
+        if (error) {
+          // Keep api-made in the class list: it is what draws the notice's box.
+          made.className = "auth-msg api-made bad";
+          made.textContent = friendlyAuthError(error);
+          made.hidden = false;
+          return;
+        }
+        made.hidden = true;
+        showNewKey(data);
+        await loadApiKeys();
+      });
+
+      // ── change password ──────────────────────────────────────────────────
+      wirePasswordToggles();
+      const pwCard = document.getElementById("pw-card");
+      const pwForm = document.getElementById("pw-form");
+      const pwMsg = document.getElementById("pw-msg");
+      const pwSave = document.getElementById("pw-save");
+      const pwCurrentField = document.getElementById("pw-current-field");
+      const pwInputs = ["pw-current", "pw-new", "pw-confirm"].map((id) => document.getElementById(id));
+      let pwHasPassword = true;
+
+      /** Whether this account has a password to confirm (email sign-up, or one set here before). */
+      function accountHasPassword(user) {
+        const providers = user?.app_metadata?.providers ?? [];
+        const identities = (user?.identities ?? []).map((identity) => identity.provider);
+        return providers.includes("email") || identities.includes("email") || user?.user_metadata?.has_password === true;
+      }
+
+      document.getElementById("acct-password").addEventListener("click", async () => {
+        setMenu(false);
+        const { data } = await supabase.auth.getUser();
+        pwHasPassword = accountHasPassword(data.user);
+        document.getElementById("pw-title").textContent = pwHasPassword ? "Change password" : "Set a password";
+        document.getElementById("pw-sub").textContent = pwHasPassword
+          ? "Enter your current password, then the new one twice."
+          : "You signed in with Google or GitHub. Set a password to also log in with your email.";
+        pwCurrentField.hidden = !pwHasPassword;
+        document.getElementById("pw-forgot").hidden = !pwHasPassword;
+        pwSave.textContent = pwHasPassword ? "Save new password" : "Set password";
+        for (const input of pwInputs) input.value = "";
+        pwMsg.textContent = "";
+        pwMsg.className = "auth-msg";
+        pwCard.hidden = false;
+        (pwHasPassword ? pwInputs[0] : pwInputs[1]).focus();
+      });
+
+      document.getElementById("pw-close").addEventListener("click", () => {
+        pwCard.hidden = true;
+      });
+
+      pwForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const [current, next, confirm] = pwInputs.map((input) => input.value);
+        pwMsg.className = "auth-msg bad";
+        if (pwHasPassword && !current) {
+          pwMsg.textContent = "Enter your current password.";
+          return;
+        }
+        if (next.length < 8) {
+          pwMsg.textContent = "Use at least 8 characters for the new password.";
+          return;
+        }
+        if (next !== confirm) {
+          pwMsg.textContent = "The two new passwords don't match.";
+          return;
+        }
+        if (pwHasPassword && next === current) {
+          pwMsg.textContent = "The new password is the same as the current one.";
+          return;
+        }
+        pwSave.disabled = true;
+        const label = pwSave.textContent;
+        pwSave.textContent = "Saving…";
+        pwMsg.className = "auth-msg";
+        pwMsg.textContent = "";
+        const done = (message, good) => {
+          pwSave.disabled = false;
+          pwSave.textContent = label;
+          pwMsg.className = good ? "auth-msg good" : "auth-msg bad";
+          pwMsg.textContent = message;
+        };
+
+        const { data: userData } = await supabase.auth.getUser();
+        const email = userData.user?.email;
+        // Someone at an unlocked, signed-in computer must not be able to take
+        // the account over, so the current password is checked first.
+        if (pwHasPassword) {
+          const { error } = await supabase.auth.signInWithPassword({ email, password: current });
+          if (error) {
+            done(/invalid/i.test(error.message || "") ? "Your current password is not right." : friendlyAuthError(error), false);
+            return;
+          }
+        }
+
+        const { error } = await supabase.auth.updateUser({ password: next, data: { has_password: true } });
+        if (error) {
+          done(/same|different/i.test(error.message || "") ? "That is already your password - choose a new one." : friendlyAuthError(error), false);
+          return;
+        }
+
+        let others = "";
+        if (document.getElementById("pw-others").checked) {
+          // Every other session ends - browsers and the PCs' app sessions - and
+          // the PCs come off the Devices list, so each one is approved again.
+          await supabase.auth.signOut({ scope: "others" });
+          const { data: devices } = await supabase.rpc("my_devices");
+          for (const device of Array.isArray(devices) ? devices : []) {
+            if (device.revoked_at) continue;
+            const { error: revokeError } = await supabase.rpc("revoke_device", { p_id: device.id });
+            if (revokeError) console.warn("revoke_device", revokeError.message);
+          }
+          others = " Everywhere else is signed out.";
+          void loadDevices();
+        }
+        for (const input of pwInputs) input.value = "";
+        pwHasPassword = true;
+        done(`Password ${label.startsWith("Set") ? "set" : "changed"}.${others}`, true);
+        setTimeout(() => {
+          pwCard.hidden = true;
+        }, 2500);
+      });
+
+      // The sidebar's Sign out is the menu's, one press away.
+      document.getElementById("side-signout").addEventListener("click", () => signout.click());
+
+      signout.addEventListener("click", async () => {
+        setMenu(false);
+        signout.disabled = true;
+        signout.textContent = "Signing out…";
+        // Local: this browser only. The phone and the app keep their own
+        // sessions - a global sign-out would end them at their next refresh.
+        await supabase.auth.signOut({ scope: "local" });
+        // The home page is where this is read back, so say it on the way out.
+        flash("Logged out successfully");
+        location.href = "index.html";
+      });
+
+      // Keep "synced ... ago" and the reset lines honest while the page idles:
+      // one tiny repaint a minute, and nothing moves between them.
+      setInterval(() => {
+        if (document.visibilityState !== "visible") return;
+        renderUsage(lastRow ?? {});
+        void loadOrders();
+        void loadDevices();
+      }, 60_000);
+
+      // A decision can land while the tab sits hidden - catch up the moment
+      // it comes back to the front.
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          void loadOrders();
+          void loadDevices();
+        }
+      });
+    </script>
+    <script type="module" src="referral.js?v=6"></script>
+    <script type="module" src="tasks.js?v=2"></script>
+    <script type="module" src="free-haiku.js?v=2"></script>
+    <script src="config.js?v=76"></script>
+    <script type="module" src="checkout.js?v=22"></script>
+    <script type="module" src="wallet.js?v=2"></script>
+    <script src="fx.js?v=3" defer></script>
+    <script type="module" src="community.js?v=1"></script>
+  </body>
+</html>

@@ -1,0 +1,405 @@
+/* The question card's newer pieces: who is asking, the countdown, number keys,
+   option previews, "Remember this choice", the review step and the hint.
+   The card's base look (.ask-card, .ask-option, .ask-actions ...) lives in
+   app.css; everything here builds on those tokens. */
+
+/* Who is asking: the chat's title, and a subagent's task when one asks. */
+.ask-origin {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--text-muted) 75%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* "No answer in 4:59 → the recommended choice is used" */
+.ask-countdown {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+/* The option's label row: its number key, the label and the tag. */
+.ask-option-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ask-key {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 5px;
+  font: 500 10.5px/1 var(--mono, ui-monospace, Consolas, monospace);
+  color: var(--text-muted);
+  background: transparent;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.ask-option:hover .ask-key {
+  border-color: color-mix(in srgb, var(--text) 25%, var(--border));
+  color: var(--text);
+}
+
+.ask-option.selected .ask-key,
+.ask-option[aria-checked="true"] .ask-key {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* In a list, the description lines up under the label, past the number key. */
+.ask-options:not(.ask-options-visual) .ask-option:has(.ask-key) .ask-option-desc {
+  padding-left: 28px;
+}
+
+/* Visual choices sit side by side, each with its preview on top. The cards
+   share the row's full width (auto-fit, not auto-fill, so no empty column is
+   left over) and stretch to one height. */
+.ask-options.ask-options-visual {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: stretch;
+  gap: 10px;
+}
+
+/* A <button> centres its content vertically, which floated a short card's
+   content down to the middle; a column from the top keeps every card aligned. */
+.ask-options-visual .ask-option {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 10px;
+}
+
+.ask-options-visual .ask-option-head {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+.ask-options-visual .ask-key {
+  margin-top: 1px;
+}
+
+.ask-options-visual .ask-option-desc {
+  margin-top: 0;
+}
+
+/* The recommended card is marked by its border, and its tag sits at the foot
+   of the card instead of wrapping onto a line of its own beside the title. */
+.ask-options-visual .ask-tag {
+  order: 10;
+  align-self: flex-start;
+  margin: auto 0 0;
+}
+
+.ask-options-visual .ask-option.is-recommended {
+  border-color: rgba(16, 163, 127, 0.45);
+}
+
+.ask-preview {
+  display: block;
+  margin: 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* One preview height for every card, so the titles below line up. */
+.ask-options-visual .ask-preview-code,
+.ask-options-visual .ask-preview-image img {
+  height: 64px;
+}
+
+.ask-options-visual .ask-preview-image img {
+  max-height: none;
+}
+
+.ask-preview-colors {
+  display: flex;
+  height: 30px;
+  border: 1px solid var(--border);
+}
+
+.ask-swatch {
+  flex: 1;
+}
+
+.ask-preview-image img {
+  display: block;
+  width: 100%;
+  max-height: 140px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+/* A text preview wraps inside its box rather than scrolling sideways; a long
+   one fades out at the bottom, and its full text is on hover. */
+.ask-preview-code {
+  position: relative;
+  max-height: 140px;
+  overflow: hidden;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.ask-preview-code::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  background: linear-gradient(transparent, var(--bg));
+}
+
+.ask-preview-code code {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11px/1.45 var(--mono, ui-monospace, Consolas, monospace);
+  color: var(--text);
+}
+
+/* "Remember this choice for this project" */
+.ask-remember {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.ask-remember input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Why Done is off on a multi-select nobody has picked from yet. */
+.ask-hint {
+  min-height: 0;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ask-hint:empty {
+  display: none;
+}
+
+/* The last look before a several-question card is sent. */
+.ask-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.ask-review dt {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.ask-review dt:not(:first-child) {
+  margin-top: 8px;
+}
+
+.ask-review dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ask-back {
+  margin-right: auto;
+}
+
+/* "Remember this choice" shares the footer row with the buttons: the box on
+   the left, Back / Skip / Next on the right. */
+.ask-actions {
+  align-items: center;
+}
+
+.ask-actions .ask-remember {
+  margin: 0 auto 0 0;
+}
+
+.ask-actions .ask-remember ~ .ask-back {
+  margin-right: 0;
+}
+
+.ask-actions .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Heard, not seen: each new question read out to screen readers. */
+.ask-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The typed answer's box, like a small chatbox: attached files on top, then
+   the paperclip, the words and (beside options) a send arrow. */
+.ask-compose {
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.ask-compose:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+}
+
+/* Files dragged over the card land in this box. */
+.ask-card.ask-dropping .ask-compose {
+  border-style: dashed;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ask-compose-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+}
+
+.ask-compose .ask-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.ask-compose .ask-input::placeholder {
+  color: var(--text-muted);
+}
+
+.ask-icon-btn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.ask-icon-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+
+.ask-icon-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: -2px;
+}
+
+.ask-icon-btn.ask-send:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.ask-icon-btn.ask-send:hover:not(:disabled) {
+  background: var(--accent-strong, var(--accent));
+  color: var(--on-accent);
+}
+
+.ask-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ask-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 8px 2px;
+}
+
+.ask-attachments:empty {
+  display: none;
+}
+
+.ask-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  height: 30px;
+  padding: 0 2px 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.ask-file-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+}
+
+.ask-file-mark img {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.ask-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ask-icon-btn.ask-file-remove {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}

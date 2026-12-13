@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen - Ship your idea in a day</title>
+<meta name="description" content="Lumen turns a plain description into a live product, in a day.">
+<style>
+  /* Make it yours: the colours, the font and the corner size live right here. */
+  :root {
+    --bg: #0a0c16;
+    --surface: rgba(255, 255, 255, .055);
+    --line: rgba(255, 255, 255, .11);
+    --text: #f3f4fb;
+    --muted: #a2a8c4;
+    --brand: #7c5cff;
+    --brand-2: #22d3ee;
+    --radius: 18px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 3px; border-radius: 8px; }
+  .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+
+  /* Header */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -.01em; }
+  .logo i { width: 28px; height: 28px; border-radius: 9px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 6px 20px rgba(124, 92, 255, .5); }
+  nav { display: flex; gap: 30px; color: var(--muted); font-size: 15px; }
+  nav a:hover { color: var(--text); }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; border-radius: 999px; font-weight: 600; font-size: 15px; border: 1px solid var(--line); background: var(--surface); color: var(--text); transition: transform .15s, box-shadow .15s, background .15s; }
+  .btn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .09); }
+  .btn.primary { border: 0; background: linear-gradient(135deg, var(--brand), #5b8cff 60%, var(--brand-2)); box-shadow: 0 10px 30px rgba(124, 92, 255, .45); }
+  .btn.primary:hover { box-shadow: 0 14px 38px rgba(124, 92, 255, .6); }
+  .btn.small { padding: 9px 18px; font-size: 14px; }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 780px; pointer-events: none;
+    background: radial-gradient(620px 380px at 22% 26%, rgba(124, 92, 255, .5), transparent 70%),
+                radial-gradient(540px 340px at 80% 16%, rgba(34, 211, 238, .3), transparent 70%); }
+  .hero .wrap { position: relative; }
+  .intro { text-align: center; padding: 56px 0 10px; }
+  .pill { display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px 6px 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 14px; }
+  .pill b { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+  h1 { margin: 26px auto 22px; max-width: 15ch; font-size: clamp(42px, 7.2vw, 84px); line-height: 1.02; letter-spacing: -.035em; }
+  h1 span { background: linear-gradient(100deg, #b7a6ff, var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { max-width: 56ch; margin: 0 auto 34px; color: var(--muted); font-size: clamp(17px, 2vw, 20px); }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .proof { margin-top: 30px; display: flex; gap: 12px; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
+  .faces { display: flex; }
+  .faces i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--bg); margin-left: -9px; background: linear-gradient(135deg, #ff9a8b, #ff6a88); }
+  .faces i:nth-child(2) { background: linear-gradient(135deg, #f6d365, #fda085); }
+  .faces i:nth-child(3) { background: linear-gradient(135deg, #84fab0, #8fd3f4); }
+  .faces i:nth-child(4) { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+  .faces i:first-child { margin-left: 0; }
+
+  /* The product picture */
+  .shot { margin: 48px auto 0; width: min(960px, 100%); border-radius: 22px; padding: 10px; background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03)); box-shadow: 0 40px 120px rgba(124, 92, 255, .35); }
+  .window { border-radius: 14px; overflow: hidden; background: #11142a; border: 1px solid var(--line); }
+  .bar { display: flex; gap: 7px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3f63; }
+  .app { display: grid; grid-template-columns: 190px 1fr; min-height: 300px; }
+  .side { padding: 18px; border-right: 1px solid var(--line); display: grid; align-content: start; gap: 12px; }
+  .side s { display: block; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .09); }
+  .side s:first-child { width: 60%; background: rgba(124, 92, 255, .6); }
+  .main { padding: 22px; display: grid; gap: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .kpi { padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .kpi small { color: var(--muted); font-size: 12px; }
+  .kpi strong { display: block; font-size: 26px; letter-spacing: -.02em; }
+  .kpi em { font-style: normal; font-size: 12px; color: #5eead4; }
+  .chart { height: 130px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: flex-end; gap: 10px; padding: 16px; }
+  .chart i { flex: 1; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--brand), rgba(124, 92, 255, .15)); }
+
+  /* Logos */
+  .logos { padding: 80px 0 10px; text-align: center; color: var(--muted); }
+  .logos p { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 26px; }
+  .logos div { display: flex; flex-wrap: wrap; gap: 18px 56px; justify-content: center; font-size: 22px; font-weight: 700; letter-spacing: -.02em; opacity: .55; }
+
+  /* Sections */
+  section { padding: 90px 0; }
+  .eyebrow { color: var(--brand-2); font-weight: 600; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  h2 { margin: 10px 0 14px; font-size: clamp(30px, 4.4vw, 48px); letter-spacing: -.03em; line-height: 1.1; max-width: 18ch; }
+  .sub { color: var(--muted); max-width: 52ch; }
+  .grid3 { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { padding: 28px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); transition: transform .2s, border-color .2s; }
+  .card:hover { transform: translateY(-4px); border-color: rgba(124, 92, 255, .55); }
+  .card svg { width: 46px; height: 46px; padding: 11px; border-radius: 14px; background: linear-gradient(135deg, rgba(124, 92, 255, .38), rgba(34, 211, 238, .2)); stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { margin: 20px 0 8px; font-size: 20px; letter-spacing: -.01em; }
+  .card p { color: var(--muted); font-size: 15.5px; }
+
+  /* Pricing */
+  .plans { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .plan { padding: 30px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+  .plan.hot { background: linear-gradient(180deg, rgba(124, 92, 255, .3), rgba(124, 92, 255, .06)); border-color: rgba(124, 92, 255, .7); box-shadow: 0 30px 80px rgba(124, 92, 255, .25); }
+  .plan h3 { font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .plan h3 em { font-style: normal; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--brand); }
+  .price { font-size: 46px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+  .price small { font-size: 15px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .plan ul { list-style: none; display: grid; gap: 10px; color: var(--muted); font-size: 15px; margin: 6px 0 14px; flex: 1; }
+  .plan li::before { content: "\2713"; color: var(--brand-2); margin-right: 10px; font-weight: 700; }
+
+  /* Closing call */
+  .final { text-align: center; padding: 72px 24px; border-radius: 28px; border: 1px solid var(--line);
+    background: radial-gradient(520px 240px at 50% 0%, rgba(124, 92, 255, .45), transparent 70%), var(--surface); }
+  .final h2 { margin-inline: auto; }
+  .final p { color: var(--muted); margin: 0 auto 28px; max-width: 46ch; }
+  footer { padding: 24px 0 56px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+  footer nav { gap: 22px; font-size: 14px; }
+
+  @media (max-width: 860px) {
+    header nav { display: none; }
+    .grid3, .plans { grid-template-columns: 1fr; }
+    .app { grid-template-columns: 1fr; }
+    .side { display: none; }
+    section { padding: 64px 0; }
+    .logos div { gap: 14px 30px; font-size: 18px; }
+  }
+  @media (max-width: 520px) {
+    .kpis { grid-template-columns: 1fr; }
+    .actions .btn:not(.primary) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <header>
+      <a class="logo" href="#"><i></i>Lumen</a>
+      <nav aria-label="Main"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#start">Contact</a></nav>
+      <div class="actions"><a class="btn small" href="#">Sign in</a><a class="btn small primary" href="#pricing">Get started</a></div>
+    </header>
+
+    <div class="intro">
+      <span class="pill"><b>New</b> Lumen 2.0 is live</span>
+      <h1>Ship your idea <span>in a day</span>, not a quarter.</h1>
+      <p class="lead">Describe what you want. Lumen designs it, builds it and puts it online, so you can spend your time on the people who will use it.</p>
+      <div class="cta"><a class="btn primary" href="#pricing">Start for free</a><a class="btn" href="#features">See how it works</a></div>
+      <div class="proof"><span class="faces"><i></i><i></i><i></i><i></i></span>Loved by 12,000+ builders</div>
+    </div>
+
+    <div class="shot">
+      <div class="window" role="img" aria-label="A preview of the Lumen dashboard">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="app">
+          <div class="side"><s></s><s></s><s></s><s></s><s></s></div>
+          <div class="main">
+            <div class="kpis">
+              <div class="kpi"><small>Visitors</small><strong>48,210</strong><em>+12.4%</em></div>
+              <div class="kpi"><small>Sign-ups</small><strong>3,904</strong><em>+8.1%</em></div>
+              <div class="kpi"><small>Revenue</small><strong>$21.6k</strong><em>+19.7%</em></div>
+            </div>
+            <div class="chart"><i style="height:34%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:60%"></i><i style="height:54%"></i><i style="height:72%"></i><i style="height:66%"></i><i style="height:84%"></i><i style="height:78%"></i><i style="height:92%"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap logos">
+    <p>Trusted by teams at</p>
+    <div><span>Northwind</span><span>Acme&nbsp;Co</span><span>Orbit</span><span>Foldable</span><span>Pinecone</span></div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <span class="eyebrow">Features</span>
+      <h2>Everything between the idea and the launch.</h2>
+      <p class="sub">One place to describe, design, build and grow, without the tab-switching.</p>
+      <div class="grid3">
+        <article class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><h3>Describe it</h3><p>Write what you need in plain words. No specs, no tickets, no handoffs.</p></article>
+        <article class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg><h3>Designed for you</h3><p>Layouts, colours and type that already feel finished, tuned to your brand.</p></article>
+        <article class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><h3>Built in minutes</h3><p>Real, fast pages with clean code you can read, change and keep.</p></article>
+        <article class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><h3>Live in one click</h3><p>Publish to your own domain with HTTPS and a global network, instantly.</p></article>
+        <article class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><h3>Know what works</h3><p>Visitors, sign-ups and revenue on one calm screen, updated as it happens.</p></article>
+        <article class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.7 2.8 2.3 3 5.2"/></svg><h3>Made for teams</h3><p>Invite anyone, share a link, and leave comments right on the page.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <span class="eyebrow">Pricing</span>
+      <h2>Simple, honest pricing.</h2>
+      <p class="sub">Start free. Upgrade when you are ready. Cancel whenever you like.</p>
+      <div class="plans">
+        <article class="plan"><h3>Free</h3><div class="price">$0<small> /month</small></div><ul><li>1 live site</li><li>Lumen subdomain</li><li>Community support</li></ul><a class="btn" href="#start">Start free</a></article>
+        <article class="plan hot"><h3>Pro <em>Most popular</em></h3><div class="price">$19<small> /month</small></div><ul><li>Unlimited sites</li><li>Your own domain</li><li>Analytics and forms</li><li>Priority support</li></ul><a class="btn primary" href="#start">Go Pro</a></article>
+        <article class="plan"><h3>Team</h3><div class="price">$49<small> /month</small></div><ul><li>Everything in Pro</li><li>10 seats included</li><li>Roles and approvals</li></ul><a class="btn" href="#start">Talk to us</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <div class="final">
+        <h2>Ready when you are.</h2>
+        <p>Your first site is free and takes about as long as reading this page.</p>
+        <a class="btn primary" href="#">Start building</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="wrap">
+  <footer>
+    <span>&copy; 2026 Lumen, Inc.</span>
+    <nav aria-label="Footer"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></nav>
+  </footer>
+</div>
+
+</body>
+</html>

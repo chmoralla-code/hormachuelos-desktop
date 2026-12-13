@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lava Lamp - studio hero shot</title>
+<!--
+  Lava-lamp starter: the ASTRO CYLINDRE architecture, small enough to read and
+  adapt. Layer stack -> glass optics -> metal -> WebGL metaball wax (with a 2D
+  gooey fallback) -> physics -> palette -> dock. See
+  references/lava-lamp.md for why each number is what it is.
+
+  Adapt it: keep the layer order, the inset rim shadows on the glass, the
+  screen-blended bulb glow, the shader metaballs, the palette object driving
+  both CSS and the shader, and the dock. Change the palette, the object's
+  proportions and the copy - not the craft.
+-->
+<style>
+  :root {
+    --bg-deep: #07060d;
+    --glow-primary: #ff4518;
+    --glow-secondary: #ff006a;
+    --glow-core: #ffdc73;
+    --liquid-top: #1d0938;
+    --liquid-bottom: #730d40;
+    --wax-cool: #8e1f2a;
+    --wax-warm: #ff6a1e;
+    --wax-hot: #ffdc73;
+    --ambient: 1;
+    --metal-light: #444054;
+    --metal-mid: #23202d;
+    --metal-dark: #0e0c14;
+    --ui-surface: rgba(18, 15, 28, 0.72);
+    --ui-border: rgba(255, 255, 255, 0.11);
+    --ui-text: #f3effb;
+    --ui-muted: rgba(243, 239, 251, 0.58);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg-deep); color: var(--ui-text);
+    font-family: 'Optima', 'Candara', 'Segoe UI', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 1. THE STUDIO: near-black corners, one huge coloured glow behind the object */
+  .studio {
+    position: relative; width: 100vw; height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(25, 16, 42, 0.55) 0%, rgba(7, 6, 13, 0.98) 72%),
+      linear-gradient(180deg, #06050b 0%, #0d0a16 62%, #08070f 100%);
+  }
+
+  /* The backlight. It follows the wax (see updateAmbient), which is what makes
+     the room feel lit by the lamp rather than painted behind it. */
+  .ambient-wall-glow {
+    position: absolute; width: min(760px, 92vw); height: min(760px, 88vh);
+    top: 46%; left: 50%; transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 58%, var(--glow-primary) 0%, var(--glow-secondary) 36%, transparent 72%);
+    opacity: calc(0.32 * var(--ambient));
+    filter: blur(85px);
+    transition: opacity 0.4s ease;
+    z-index: 1;
+  }
+
+  .ambient-caustics {
+    position: absolute; width: min(460px, 75vw); height: min(640px, 78vh);
+    top: 45%; left: 50%; transform: translate(-50%, -50%);
+    border-radius: 45%;
+    background: radial-gradient(ellipse at 50% 72%, var(--glow-core) 0%, var(--glow-primary) 38%, transparent 70%);
+    opacity: calc(0.22 * var(--ambient));
+    filter: blur(55px);
+    mix-blend-mode: screen;
+    z-index: 1;
+  }
+
+  /* 2. THE FLOOR: a horizon, a surface gradient, and the colour it spills */
+  .table-horizon {
+    position: absolute; left: 0; right: 0; bottom: 20.6vh; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+    z-index: 2;
+  }
+
+  .table-surface {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 21vh;
+    background:
+      radial-gradient(ellipse 52% 48% at 50% 12%, rgba(255, 255, 255, 0.06) 0%, transparent 65%),
+      linear-gradient(180deg, rgba(16, 13, 25, 0) 0%, rgba(12, 10, 20, 0.88) 18%, #06050b 100%);
+    z-index: 2;
+  }
+
+  .table-spill {
+    position: absolute; bottom: 6vh; left: 50%; transform: translateX(-50%);
+    width: min(520px, 70vw); height: 16vh; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 40%, var(--glow-primary) 0%, transparent 68%);
+    opacity: calc(0.3 * var(--ambient));
+    filter: blur(38px);
+    mix-blend-mode: screen;
+    z-index: 2;
+  }
+
+  /* 3. FILM GRAIN: a whisper, over everything */
+  .grain-overlay {
+    position: absolute; inset: 0; z-index: 30; pointer-events: none;
+    opacity: 0.05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.5'/></svg>");
+  }
+
+  /* 4. HUD: brand top-left, hint pill top-right */
+  .brand-header { position: absolute; top: 26px; left: 30px; z-index: 40; }
+  .brand-title { font-size: 15px; letter-spacing: 0.34em; text-transform: uppercase; color: #fff; }
+  .brand-subtitle { margin-top: 5px; font-size: 11.5px; letter-spacing: 0.06em; color: var(--ui-muted); }
+
+  .interaction-hint {
+    position: absolute; top: 24px; right: 28px; z-index: 40;
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 15px; border-radius: 999px;
+    background: var(--ui-surface); border: 1px solid var(--ui-border);
+    font-size: 11.5px; color: var(--ui-muted); backdrop-filter: blur(9px);
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--glow-core); box-shadow: 0 0 9px var(--glow-core);
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+  /* 5. THE OBJECT */
+  .lamp-stage { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; }
+  .lamp-assembly { position: relative; display: flex; flex-direction: column; align-items: center; }
+
+  /* Cap: multi-stop metal, a finial, and a warm under-lip */
+  .lamp-cap {
+    position: relative; width: 156px; height: 40px; border-radius: 18px 18px 6px 6px;
+    background: linear-gradient(180deg, #55505f 0%, var(--metal-light) 22%, var(--metal-mid) 46%, var(--metal-dark) 78%, #191722 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -6px 12px rgba(0, 0, 0, 0.6), 0 8px 18px rgba(0, 0, 0, 0.55);
+    z-index: 14;
+  }
+  .lamp-cap::after { /* ring grooves: 1px light over 1px dark */
+    content: ''; position: absolute; left: 6px; right: 6px; bottom: 7px; height: 4px;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,0.16) 0 1px, rgba(0,0,0,0.5) 1px 2px);
+    border-radius: 2px;
+  }
+  .cap-finial {
+    position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
+    width: 54px; height: 10px; border-radius: 999px;
+    background: linear-gradient(180deg, #4b4757, #17151f);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  /* Glass: the inset rim shadows ARE the glass. Then ribbons, meniscus, bulb. */
+  .glass-cylinder {
+    position: relative; width: 152px; height: 330px; margin-top: -6px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, var(--liquid-top) 12%, var(--liquid-bottom) 88%, rgba(255,255,255,0.04) 100%);
+    overflow: hidden;
+    z-index: 12;
+  }
+  .glass-optics {
+    position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: inherit;
+    box-shadow:
+      inset 7px 0 11px -2px rgba(255, 255, 255, 0.28),
+      inset -7px 0 11px -2px rgba(255, 255, 255, 0.2),
+      inset 16px 0 26px -8px rgba(10, 4, 20, 0.65),
+      inset -16px 0 26px -8px rgba(10, 4, 20, 0.65),
+      inset 0 16px 24px -6px rgba(5, 2, 12, 0.72),
+      inset 0 -22px 32px -4px rgba(255, 160, 90, 0.34);
+    border-left: 1.5px solid rgba(255, 255, 255, 0.32);
+    border-right: 1.5px solid rgba(255, 255, 255, 0.19);
+  }
+  .glass-optics::before { /* left ribbon: the single strongest glass cue */
+    content: ''; position: absolute; top: 4%; bottom: 5%; left: 11%; width: 8%; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.34) 15%, rgba(255,255,255,0.18) 55%, rgba(255,255,255,0.32) 86%, rgba(255,255,255,0.04) 100%);
+    filter: blur(1px);
+  }
+  .glass-optics::after { /* right rim, softer */
+    content: ''; position: absolute; top: 7%; bottom: 8%; right: 9%; width: 3.5%; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.18) 25%, rgba(255,255,255,0.08) 70%, rgba(255,255,255,0.22) 92%, rgba(255,255,255,0.01) 100%);
+    filter: blur(0.8px);
+  }
+  .internal-bulb-glow { /* the heater: screen-blended, so it lights the wax */
+    position: absolute; bottom: -28px; left: 8%; right: 8%; height: 130px; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 78%, #ffffff 0%, var(--glow-core) 26%, var(--glow-primary) 58%, transparent 78%);
+    opacity: calc(0.88 * var(--ambient)); mix-blend-mode: screen; filter: blur(8px); z-index: 4;
+  }
+  .liquid-meniscus { /* where the liquid meets the air gap */
+    position: absolute; top: 12px; left: 5px; right: 5px; height: 14px; border-radius: 50%;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.34);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.18) 0%, rgba(255,180,220,0.06) 60%, transparent 100%);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); z-index: 5;
+  }
+  #lavaCanvas, #fallbackCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; }
+  #fallbackCanvas { display: none; filter: url(#lava-goo); }
+
+  /* Base: brushed metal cone, a collar, a switch with one warm jewel */
+  .lamp-base { position: relative; width: 188px; height: 74px; margin-top: -12px; z-index: 13; }
+  .base-collar {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 164px; height: 18px; border-radius: 6px;
+    background: linear-gradient(180deg, #3a3646, #16141d);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -4px 8px rgba(0, 0, 0, 0.6);
+  }
+  .base-cone {
+    position: absolute; top: 13px; left: 0; right: 0; bottom: 0;
+    clip-path: polygon(22% 0, 78% 0, 96% 100%, 4% 100%);
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.028) 0 1px, rgba(0,0,0,0.12) 1px 3px),
+      linear-gradient(90deg, var(--metal-dark) 0%, var(--metal-light) 30%, var(--metal-mid) 54%, #14121b 80%, var(--metal-dark) 100%);
+    box-shadow: inset 0 -16px 26px rgba(0, 0, 0, 0.6);
+  }
+  .base-switch {
+    position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: radial-gradient(circle at 50% 35%, #35313f, #100e16);
+    display: grid; place-items: center;
+  }
+  .base-switch-jewel {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--glow-core); box-shadow: 0 0 10px var(--glow-core), 0 0 22px var(--glow-primary);
+  }
+  .base-shadow { /* contact shadow: wide, weak, plus the lamp's own colour */
+    position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%);
+    width: 280px; height: 34px; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.78) 0%, transparent 72%);
+    filter: blur(10px); z-index: 9;
+  }
+
+  /* 6. THE DOCK: swatches, three live sliders, one action */
+  .dock {
+    position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 14px; padding: 11px 18px;
+    border-radius: 999px; background: var(--ui-surface);
+    border: 1px solid var(--ui-border); backdrop-filter: blur(12px); z-index: 40;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  }
+  .dock-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ui-muted); }
+  .dock-divider { width: 1px; height: 26px; background: var(--ui-border); }
+  .swatch {
+    width: 20px; height: 20px; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .swatch.active { box-shadow: 0 0 0 2px var(--ui-text), 0 0 12px currentColor; }
+  .slider-wrap { display: flex; align-items: center; gap: 9px; }
+  .dock-slider { -webkit-appearance: none; width: 96px; height: 3px; border-radius: 999px; background: rgba(255,255,255,0.18); }
+  .dock-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+  }
+  .action-btn {
+    padding: 9px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    border: 1px solid var(--ui-border); background: rgba(255, 255, 255, 0.06);
+    color: var(--ui-text); font: inherit; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+  }
+  .action-btn:hover { background: rgba(255, 255, 255, 0.12); }
+</style>
+</head>
+<body>
+<div class="studio">
+  <div class="ambient-wall-glow" id="ambientWall"></div>
+  <div class="ambient-caustics" id="ambientCaustics"></div>
+  <div class="table-horizon"></div>
+  <div class="table-surface"></div>
+  <div class="table-spill" id="tableSpill"></div>
+
+  <header class="brand-header">
+    <div class="brand-title">Astro Cylindre</div>
+    <div class="brand-subtitle">Thermal Convection &amp; Metaball Wax Simulation</div>
+  </header>
+  <div class="interaction-hint"><span class="status-dot"></span>Click glass to pulse heat - Move cursor to stir fluid</div>
+
+  <section class="lamp-stage">
+    <div class="lamp-assembly">
+      <div class="lamp-cap"><div class="cap-finial"></div></div>
+      <div class="glass-cylinder" id="glassCylinder">
+        <canvas id="lavaCanvas"></canvas>
+        <canvas id="fallbackCanvas"></canvas>
+        <div class="internal-bulb-glow"></div>
+        <div class="liquid-meniscus"></div>
+        <div class="glass-optics"></div>
+      </div>
+      <div class="lamp-base">
+        <div class="base-collar"></div>
+        <div class="base-cone"></div>
+        <button class="base-switch" id="powerSwitch" type="button" aria-label="Toggle heater power"><span class="base-switch-jewel"></span></button>
+        <div class="base-shadow"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="dock" id="dock">
+    <span class="dock-label">Wax</span>
+    <div id="swatches" style="display:flex;gap:7px"></div>
+    <div class="dock-divider"></div>
+    <div class="slider-wrap"><span class="dock-label">Heat</span><input class="dock-slider" id="heat" type="range" min="0.4" max="2" step="0.05" value="1" /></div>
+    <div class="slider-wrap"><span class="dock-label">Fusion</span><input class="dock-slider" id="fusion" type="range" min="0.55" max="1.45" step="0.05" value="1" /></div>
+    <div class="slider-wrap"><span class="dock-label">Glow</span><input class="dock-slider" id="glow" type="range" min="0.25" max="1.4" step="0.05" value="1" /></div>
+    <div class="dock-divider"></div>
+    <button class="action-btn" id="pulseBtn" type="button">Thermal Pulse</button>
+  </div>
+
+  <div class="grain-overlay"></div>
+</div>
+
+<!-- The 2D fallback's metaball merge: blur the blobs, then sharpen the alpha. -->
+<svg width="0" height="0" style="position:absolute">
+  <filter id="lava-goo">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur" />
+    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12" result="goo" />
+    <feBlend in="SourceGraphic" in2="goo" />
+  </filter>
+</svg>
+
+<script>
+/* One palette drives the CSS variables AND the shader: the reason the room, the
+   glass tint, the wax and the HUD all agree. Add colourways here, nothing else. */
+const PALETTES = [
+  { name: 'Crimson', glowPrimary: '#ff4518', glowSecondary: '#ff006a', glowCore: '#ffdc73',
+    liquidTop: '#1d0938', liquidBottom: '#730d40', waxCool: '#8e1f2a', waxWarm: '#ff6a1e', waxHot: '#ffdc73' },
+  { name: 'Reactor', glowPrimary: '#39ff9a', glowSecondary: '#00b3ff', glowCore: '#e8ffd0',
+    liquidTop: '#04231d', liquidBottom: '#0a5c46', waxCool: '#0f6b4f', waxWarm: '#3dffa0', waxHot: '#e8ffd0' },
+  { name: 'Amethyst', glowPrimary: '#a855f7', glowSecondary: '#4f46e5', glowCore: '#f0d9ff',
+    liquidTop: '#170a33', liquidBottom: '#4c1d95', waxCool: '#5b21b6', waxWarm: '#c084fc', waxHot: '#f5e6ff' },
+  { name: 'Solar', glowPrimary: '#ffb020', glowSecondary: '#ff5f1f', glowCore: '#fff3c4',
+    liquidTop: '#2a1503', liquidBottom: '#7c3a06', waxCool: '#a34a06', waxWarm: '#ffa62b', waxHot: '#fff3c4' }
+];
+let palette = PALETTES[0];
+
+const BLOB_MAX = 12;
+const blobs = [];
+const state = { power: 1, heat: 1, fusion: 1, glow: 1, pointer: { x: 0, y: 0, active: false } };
+
+function seed() {
+  blobs.length = 0;
+  blobs.push({ x: 0.02, y: -0.62, r: 0.34, temp: 0.35, vx: 0, vy: 0 });
+  blobs.push({ x: -0.18, y: -0.78, r: 0.26, temp: 0.2, vx: 0, vy: 0 });
+  blobs.push({ x: 0.16, y: -0.2, r: 0.2, temp: 0.55, vx: 0, vy: 0.1 });
+}
+
+/* Convection: the heater warms what sits low, warmth lifts, the top cools it,
+   and blobs that touch merge - the whole illusion lives in these numbers. */
+function stepPhysics(dt) {
+  const heat = state.heat;
+  for (const b of blobs) {
+    const nearBase = Math.max(0, 1 - Math.abs(b.y + 0.82) / 0.5);
+    b.temp += (0.26 + 0.34 * nearBase * nearBase) * state.power * heat * dt;
+    const nearTop = Math.max(0, (b.y - 0.35) / 0.6);
+    b.temp -= 0.5 * nearTop * dt;
+    b.temp = Math.min(1.35, Math.max(0.06, b.temp));
+    // buoyancy: warm rises, cool sinks; drag keeps it syrup, not water
+    const lift = (b.temp - 0.62) * 0.55 * state.power;
+    b.vy += lift * dt;
+    b.vy -= b.vy * 1.7 * dt;
+    b.vx -= b.vx * 1.7 * dt;
+    if (state.pointer.active) {
+      const dx = b.x - state.pointer.x, dy = b.y - state.pointer.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 0.2) { const f = (0.2 - d2) * 2.2 * dt; b.vx += dx * f * 6; b.vy += dy * f * 6; }
+    }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    // the cylinder's inner walls: clamp and bounce a little
+    const limit = 0.62 - b.r * 0.5;
+    if (b.x < -limit) { b.x = -limit; b.vx *= -0.35; }
+    if (b.x > limit) { b.x = limit; b.vx *= -0.35; }
+    if (b.y < -0.86 + b.r * 0.4) { b.y = -0.86 + b.r * 0.4; b.vy *= -0.2; }
+    if (b.y > 0.82 - b.r * 0.5) { b.y = 0.82 - b.r * 0.5; b.vy *= -0.2; }
+  }
+  // merge: two warm blobs that overlap become one, and the heat averages
+  for (let i = 0; i < blobs.length; i++) {
+    for (let j = i + 1; j < blobs.length; j++) {
+      const a = blobs[i], b = blobs[j];
+      const dx = a.x - b.x, dy = a.y - b.y;
+      const reach = (a.r + b.r) * 0.62 * state.fusion;
+      if (dx * dx + dy * dy < reach * reach) {
+        const big = a.r >= b.r ? a : b, small = big === a ? b : a;
+        const total = big.r + small.r;
+        big.x = (big.x * big.r + small.x * small.r) / total;
+        big.y = (big.y * big.r + small.y * small.r) / total;
+        big.temp = (big.temp * big.r + small.temp * small.r) / total;
+        big.r = Math.min(0.42, Math.sqrt(big.r * big.r + small.r * small.r) * 0.94);
+        blobs.splice(blobs.indexOf(small), 1);
+      }
+    }
+  }
+  // a hot, fat blob pinches off a daughter - that is the rise-and-fall cycle
+  for (const b of blobs) {
+    if (b.temp > 0.95 && b.r > 0.3 && blobs.length < BLOB_MAX && Math.random() < dt * 0.5) {
+      b.r *= 0.72;
+      blobs.push({ x: b.x + (Math.random() - 0.5) * 0.08, y: b.y + b.r * 0.7, r: b.r * 0.62, temp: b.temp * 0.92, vx: 0, vy: 0.22 });
+      b.temp *= 0.8;
+    }
+  }
+  if (blobs.length < 5 && Math.random() < dt * 0.25) {
+    blobs.push({ x: (Math.random() - 0.5) * 0.3, y: -0.8, r: 0.14 + Math.random() * 0.1, temp: 0.15, vx: 0, vy: 0 });
+  }
+}
+
+/* ── the wax: WebGL metaballs, 2D gooey fallback ─────────────────────────── */
+const canvas = document.getElementById('lavaCanvas');
+const fallback = document.getElementById('fallbackCanvas');
+let gl = null, program = null, uniforms = null, use2D = false;
+
+const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
+const FRAG = `
+precision highp float;
+uniform vec2 u_resolution;
+uniform vec3 u_liquidTop, u_liquidBottom, u_waxCool, u_waxWarm, u_waxHot;
+uniform float u_glow, u_power;
+uniform vec3 u_blobs[${BLOB_MAX}];
+uniform vec3 u_blobMeta[${BLOB_MAX}];
+void main() {
+  vec2 uv = (gl_FragCoord.xy / u_resolution.xy) * 2.0 - 1.0;
+  float field = 0.0;
+  float heat = 0.0;
+  for (int i = 0; i < ${BLOB_MAX}; i++) {
+    float active = u_blobMeta[i].y;
+    vec2 d = uv - u_blobs[i].xy;
+    float q = (u_blobs[i].z * u_blobs[i].z) / max(dot(d, d), 0.0004) * active;
+    field += q;
+    heat += q * u_blobMeta[i].x;
+  }
+  float mass = smoothstep(1.0, 1.3, field);
+  float hot = clamp(heat / max(field, 0.0001), 0.0, 1.0);
+  vec3 wax = mix(u_waxCool, u_waxWarm, smoothstep(0.0, 0.62, hot));
+  wax = mix(wax, u_waxHot, smoothstep(0.55, 1.05, hot));
+  float v = clamp((uv.y + 1.0) * 0.5, 0.0, 1.0);
+  vec3 liquid = mix(u_liquidBottom, u_liquidTop, v);
+  liquid += u_waxHot * pow(max(0.0, 1.0 - v * 1.7), 3.0) * 0.55 * u_power;
+  float halo = smoothstep(0.30, 1.0, field) * 0.34 * u_glow;
+  vec3 col = liquid + wax * mass * (0.94 + 0.26 * hot) + wax * halo;
+  col *= 1.0 - 0.22 * smoothstep(0.72, 1.0, abs(uv.x));
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+function initGL() {
+  try { gl = canvas.getContext('webgl', { alpha: false, antialias: true }); } catch (e) { gl = null; }
+  if (!gl) return use2DFallback();
+  const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = make(gl.VERTEX_SHADER, VERT), fs = make(gl.FRAGMENT_SHADER, FRAG);
+  if (!vs || !fs) return use2DFallback();
+  program = gl.createProgram();
+  gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return use2DFallback();
+  gl.useProgram(program);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(program, 'a_pos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const u = (n) => gl.getUniformLocation(program, n);
+  uniforms = {
+    res: u('u_resolution'), liquidTop: u('u_liquidTop'), liquidBottom: u('u_liquidBottom'),
+    waxCool: u('u_waxCool'), waxWarm: u('u_waxWarm'), waxHot: u('u_waxHot'),
+    glow: u('u_glow'), power: u('u_power'), blobs: u('u_blobs[0]'), meta: u('u_blobMeta[0]')
+  };
+}
+
+function use2DFallback() {
+  use2D = true;
+  canvas.style.display = 'none';
+  fallback.style.display = 'block';
+}
+
+const rgb = (hex) => {
+  const n = parseInt(hex.slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+};
+
+function drawGL() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(1, Math.round(rect.width * dpr)), h = Math.max(1, Math.round(rect.height * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+  const pos = new Float32Array(BLOB_MAX * 3), meta = new Float32Array(BLOB_MAX * 3);
+  blobs.slice(0, BLOB_MAX).forEach((b, i) => {
+    pos.set([b.x, b.y, b.r], i * 3);
+    meta.set([b.temp, 1, 0], i * 3);
+  });
+  gl.uniform2f(uniforms.res, w, h);
+  gl.uniform3fv(uniforms.liquidTop, rgb(palette.liquidTop));
+  gl.uniform3fv(uniforms.liquidBottom, rgb(palette.liquidBottom));
+  gl.uniform3fv(uniforms.waxCool, rgb(palette.waxCool));
+  gl.uniform3fv(uniforms.waxWarm, rgb(palette.waxWarm));
+  gl.uniform3fv(uniforms.waxHot, rgb(palette.waxHot));
+  gl.uniform1f(uniforms.glow, state.glow);
+  gl.uniform1f(uniforms.power, state.power);
+  gl.uniform3fv(uniforms.blobs, pos);
+  gl.uniform3fv(uniforms.meta, meta);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+}
+
+function draw2D() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const rect = fallback.parentElement.getBoundingClientRect();
+  const w = Math.max(1, Math.round(rect.width * dpr)), h = Math.max(1, Math.round(rect.height * dpr));
+  if (fallback.width !== w || fallback.height !== h) { fallback.width = w; fallback.height = h; }
+  const ctx = fallback.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, palette.liquidTop); grad.addColorStop(1, palette.liquidBottom);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+  for (const b of blobs) {
+    const cx = (b.x * 0.5 + 0.5) * w, cy = (0.5 - b.y * 0.5) * h, r = b.r * Math.min(w, h) * 0.5;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, b.temp > 0.85 ? palette.waxHot : palette.waxWarm);
+    g.addColorStop(0.62, palette.waxWarm);
+    g.addColorStop(1, palette.waxCool);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+/* ── palette, ambient, interaction, dock ─────────────────────────────────── */
+function applyPalette() {
+  const root = document.documentElement.style;
+  root.setProperty('--glow-primary', palette.glowPrimary);
+  root.setProperty('--glow-secondary', palette.glowSecondary);
+  root.setProperty('--glow-core', palette.glowCore);
+  root.setProperty('--liquid-top', palette.liquidTop);
+  root.setProperty('--liquid-bottom', palette.liquidBottom);
+}
+
+function updateAmbient() {
+  if (!blobs.length) return;
+  const avg = blobs.reduce((sum, b) => sum + b.y * b.r, 0) / blobs.reduce((sum, b) => sum + b.r, 0);
+  const wall = document.getElementById('ambientWall');
+  const caustics = document.getElementById('ambientCaustics');
+  const shift = -50 - avg * 4.5;
+  wall.style.transform = `translate(-50%, ${shift}%)`;
+  caustics.style.transform = `translate(-50%, ${shift * 0.82}%)`;
+}
+
+function buildDock() {
+  const wrap = document.getElementById('swatches');
+  PALETTES.forEach((p, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'swatch' + (i === 0 ? ' active' : '');
+    dot.type = 'button';
+    dot.style.background = `radial-gradient(circle at 40% 35%, ${p.glowCore}, ${p.glowPrimary} 55%, ${p.liquidBottom})`;
+    dot.style.color = p.glowPrimary;
+    dot.setAttribute('aria-label', p.name + ' colourway');
+    dot.addEventListener('click', () => {
+      palette = p; applyPalette();
+      [...wrap.children].forEach((c) => c.classList.remove('active'));
+      dot.classList.add('active');
+    });
+    wrap.appendChild(dot);
+  });
+  document.getElementById('heat').addEventListener('input', (e) => { state.heat = +e.target.value; });
+  document.getElementById('fusion').addEventListener('input', (e) => { state.fusion = +e.target.value; });
+  document.getElementById('glow').addEventListener('input', (e) => { state.glow = +e.target.value; });
+  document.getElementById('pulseBtn').addEventListener('click', () => pulse());
+  document.getElementById('powerSwitch').addEventListener('click', () => {
+    state.power = state.power ? 0 : 1;
+    document.documentElement.style.setProperty('--ambient', state.power ? 1 : 0.35);
+  });
+}
+
+/* A pulse is heat, and heat is motion: the wax surges and splits. */
+function pulse() {
+  for (const b of blobs) { b.temp = Math.min(1.35, b.temp + 0.45); b.vy += 0.5; }
+  if (blobs.length < BLOB_MAX) blobs.push({ x: (Math.random() - 0.5) * 0.4, y: -0.5, r: 0.16, temp: 1.1, vx: 0, vy: 0.6 });
+}
+
+function pointerMove(event) {
+  const rect = document.getElementById('glassCylinder').getBoundingClientRect();
+  const inside = event.clientX > rect.left && event.clientX < rect.right && event.clientY > rect.top && event.clientY < rect.bottom;
+  state.pointer.active = inside;
+  if (!inside) return;
+  state.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  state.pointer.y = 1 - ((event.clientY - rect.top) / rect.height) * 2;
+}
+
+let last = performance.now();
+function animate(now) {
+  const dt = Math.min(0.05, (now - last) * 0.001);
+  last = now;
+  stepPhysics(dt);
+  use2D ? draw2D() : drawGL();
+  updateAmbient();
+  requestAnimationFrame(animate);
+}
+
+applyPalette();
+buildDock();
+seed();
+initGL();
+window.addEventListener('pointermove', pointerMove);
+document.getElementById('glassCylinder').addEventListener('click', pulse);
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

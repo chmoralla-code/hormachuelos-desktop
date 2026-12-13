@@ -1,0 +1,301 @@
+/* The composer's token-usage and context meters (token-meter.ts): a quiet
+   status line centred under the chat box. */
+.token-meter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 760px;
+  margin: 4px auto 0;
+  min-width: 0;
+  /* Where the cards hang when the line is narrow (see the container query). */
+  position: relative;
+  container: composer-status / inline-size;
+
+  --tm-system: #a3a3ad;
+  --tm-tools: #a78bfa;
+  --tm-messages: #3b82f6;
+  --tm-output: #10b981;
+  --tm-warn: #d97706;
+  --tm-full: #dc2626;
+}
+
+:root:is([data-theme="dark"], [data-theme="gray"]) .token-meter {
+  --tm-system: #8b8b96;
+  --tm-tools: #b9a2ff;
+  --tm-messages: #5b9cff;
+  --tm-output: #34d399;
+  --tm-warn: #f59e0b;
+  --tm-full: #f87171;
+}
+
+.tm-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
+  outline: none;
+}
+
+.tm-pill[hidden] {
+  display: none;
+}
+
+.tm-pill > svg {
+  flex-shrink: 0;
+}
+
+.tm-pill:hover,
+.tm-pill:focus {
+  color: var(--text);
+  background: var(--bg-tool);
+}
+
+.tm-pill:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.tm-pill-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The live figure while a reply streams: same shape as the measured one, in the
+   meter's output colour so it reads as something happening now. */
+.tm-tps.tm-live {
+  color: var(--tm-output);
+}
+
+.tm-ring-track {
+  stroke: var(--border);
+}
+
+.tm-ring-fill {
+  stroke: currentColor;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.tm-context.tm-warn {
+  color: var(--tm-warn);
+}
+
+.tm-context.tm-full {
+  color: var(--tm-full);
+}
+
+/* The card: above the pill, right edges lined up, shown on hover or focus. */
+.tm-card {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  margin-left: -150px;
+  z-index: 40;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-modal);
+  color: var(--text);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
+  font-size: 12.5px;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition:
+    opacity 0.14s ease,
+    transform 0.14s ease,
+    visibility 0s linear 0.14s;
+  pointer-events: none;
+}
+
+/* A bridge over the gap, so moving onto the card does not close it. */
+.tm-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+}
+
+/* Focus of any kind opens it too: a tap or click on the pill, or Tab. */
+.tm-pill:hover > .tm-card,
+.tm-pill:focus > .tm-card {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.14s ease 0.08s,
+    transform 0.14s ease 0.08s,
+    visibility 0s linear 0.08s;
+  pointer-events: auto;
+}
+
+/* One card at a time: hovering one pill closes the card a click left open on
+   the other. */
+.token-meter:hover .tm-pill:focus:not(:hover) > .tm-card {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  font-weight: 600;
+}
+
+.tm-usage .tm-head {
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tm-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tm-muted {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.tm-head-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tm-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-muted);
+}
+
+.tm-row[hidden] {
+  display: none;
+}
+
+.tm-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tm-row-value {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.tm-bar {
+  display: flex;
+  height: 6px;
+  margin: 2px 0 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.tm-seg {
+  height: 100%;
+  min-width: 0;
+}
+
+.tm-system {
+  background: var(--tm-system);
+}
+
+.tm-tools {
+  background: var(--tm-tools);
+}
+
+.tm-messages {
+  background: var(--tm-messages);
+}
+
+.tm-output {
+  background: var(--tm-output);
+}
+
+/* While the line shows, it takes the composer's bottom padding instead of
+   adding to it, so the chat box does not ride higher. */
+.composer:has(.tm-pill:not([hidden])) {
+  padding-bottom: 6px;
+}
+
+/* A narrow composer - a small window or the side chat - keeps the amounts and
+   drops the words; the cards still have everything. */
+
+@container composer-status (max-width: 420px) {
+  .tm-usage .tm-sep,
+  .tm-usage .tm-hit-short {
+    display: none;
+  }
+
+  /* The speed is short enough to keep when the words go, so it stays; with the
+     separator hidden it needs its own gap rather than butting into the count. */
+  .tm-usage .tm-tps {
+    margin-left: 6px;
+  }
+
+  /* The cards hang over the middle of the whole line instead of their own
+     pill, and never wider than it: centred on a pill, the 300px usage card
+     reached past the side chat's panel, even while hidden. */
+  .token-meter .tm-pill,
+  .token-meter .brain-btn {
+    position: static;
+  }
+
+  .token-meter .tm-card,
+  .token-meter .brain-card {
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    max-width: min(300px, 100%);
+  }
+
+  .token-meter .tm-card {
+    width: auto;
+  }
+
+  .token-meter .brain-card {
+    transform: none;
+  }
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-card,
+  .tm-ring-fill {
+    transition: none;
+  }
+}

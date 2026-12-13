@@ -1,0 +1,346 @@
+/* Build battle (battle.ts): the start dialog and the bar over the two chats. */
+
+.battle-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--bg-modal-overlay);
+  animation: battle-fade 0.15s ease;
+}
+
+.battle-card {
+  width: min(520px, 100%);
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-modal);
+  box-shadow: var(--shadow);
+  animation: battle-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.battle-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.battle-head h2 {
+  margin: 0 0 2px;
+  font-size: 17px;
+}
+
+.battle-head p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.battle-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.battle-prompt {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-composer);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+}
+
+.battle-prompt:focus {
+  border-color: var(--accent);
+}
+
+.battle-error {
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.battle-error[hidden] {
+  display: none;
+}
+
+.battle-picks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0 18px;
+}
+
+.battle-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+
+.battle-pick select {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.battle-side-tag {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.battle-pick-a .battle-side-tag,
+.battle-chip-a b {
+  background: #e8641e;
+}
+
+.battle-pick-b .battle-side-tag,
+.battle-chip-b b {
+  background: #2f7fd6;
+}
+
+.battle-vs {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+}
+
+.battle-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.battle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.battle-btn:hover {
+  background: var(--bg-bubble-user);
+}
+
+.battle-btn-go {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.battle-btn-go:hover {
+  background: var(--accent-strong);
+}
+
+/* The bar floats at the top of the chat column, over the two panes. */
+.battle-bar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-modal);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  translate: -50% 0;
+  animation: battle-drop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.battle-bar.busy {
+  opacity: 0.7;
+}
+
+.battle-bar-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.battle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 180px;
+}
+
+.battle-chip b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 10.5px;
+}
+
+.battle-chip-name {
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.battle-chip-state {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.battle-chip[data-state="running"] .battle-chip-state {
+  color: var(--accent);
+  animation: battle-pulse 1.4s ease-in-out infinite;
+}
+
+.battle-chip[data-state="done"] .battle-chip-state {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.battle-chip[data-state="error"] .battle-chip-state {
+  color: var(--danger);
+}
+
+.battle-bar-btn {
+  flex: none;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.battle-bar-btn.keep:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* A side's page: a small round eye beside its name. */
+.battle-bar-btn.preview {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.battle-bar-btn.preview:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.battle-bar-btn.discard {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.battle-bar-btn.discard:hover {
+  color: var(--danger);
+}
+
+.battle-bar-btn:disabled {
+  cursor: default;
+}
+
+@keyframes battle-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes battle-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+@keyframes battle-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes battle-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-overlay,
+  .battle-card,
+  .battle-bar,
+  .battle-chip[data-state="running"] .battle-chip-state {
+    animation: none;
+  }
+}
+
+/* Narrow windows: the bar wraps under the names. */
+@media (max-width: 760px) {
+  .battle-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 14px;
+  }
+}

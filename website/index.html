@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Hormachuelos — Make anything. Just ask.</title>
+    <meta
+      name="description"
+      data-price="from"
+      content="Hormachuelos is the AI studio for Windows. Websites, apps and games — built from one chat. Plans from ₱560/month, AI usage included."
+    />
+    <!-- Shared links (Messenger and Facebook are where the page travels) need
+         a card of their own: without these a link shows as a bare URL. -->
+    <link rel="canonical" href="https://hormachuelos.com/" />
+    <meta property="og:site_name" content="HORMACHUELOS" />
+    <meta property="og:locale" content="en_PH" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="HORMACHUELOS — Make anything. Just ask." />
+    <meta
+      property="og:description"
+      content="The AI studio for Windows: websites, apps and games built from one chat. Plans from ₱560/month — pay with GCash, Maya or any bank app."
+    />
+    <meta property="og:url" content="https://hormachuelos.com/" />
+    <!-- The link card: 1200 x 630, drawn from brand/og-card.html (render it
+         with brand/render-one.mjs). The size is stated so Facebook shows the
+         large card on the very first share instead of a small thumbnail. -->
+    <meta property="og:image" content="https://hormachuelos.com/media/share-card.jpg" />
+    <meta property="og:image:secure_url" content="https://hormachuelos.com/media/share-card.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="HORMACHUELOS - Make anything. Just ask. Plans from ₱560/month. The app building a snake game from one chat."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Hormachuelos — Make anything. Just ask." />
+    <meta
+      name="twitter:description"
+      content="Websites, apps and games — built from one chat. Plans from ₱560/month, paid with QR Ph — GCash, Maya or any bank app."
+    />
+    <meta name="twitter:image" content="https://hormachuelos.com/media/share-card.jpg" />
+    <meta name="theme-color" content="#18181b" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta name="robots" content="max-image-preview:large" />
+    <!-- Tells Google the site's name and logo (the icon beside it in search). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "HORMACHUELOS",
+            "alternateName": "Hormachuelos",
+            "url": "https://hormachuelos.com/"
+          },
+          {
+            "@type": "Organization",
+            "name": "HORMACHUELOS",
+            "url": "https://hormachuelos.com/",
+            "logo": "https://hormachuelos.com/assets/icon-512.png"
+          }
+        ]
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Libre+Caslon+Text:ital@0;1&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=38c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="promo.css?v=6" />
+    <link rel="stylesheet" href="refer-news.css?v=2c" />
+    <link rel="stylesheet" href="usage-chart.css?v=8c" />
+    <link rel="stylesheet" href="nav-menu.css?v=3d" />
+    <link rel="stylesheet" href="intro.css?v=4c" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <link rel="stylesheet" href="home.css?v=12" />
+    <script>
+      // The intro's choice is made here, before the first paint, so a
+      // signed-out visitor never sees the page before the cover.
+      (function () {
+        try {
+          var raw = localStorage.getItem("sb-harkwgkotfovpsctoxuy-auth-token");
+          var session = raw ? JSON.parse(raw) : null;
+          if (session && session.user) return;
+        } catch (err) {}
+        if (location.hash && location.hash !== "#top") return;
+        document.documentElement.classList.add("has-intro");
+      })();
+    </script>
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+    <link rel="stylesheet" href="plan-cards.css?v=10" />
+    <link rel="stylesheet" href="pricing.css?v=18" />
+    <link rel="stylesheet" href="hero.css?v=8" />
+    <link rel="stylesheet" href="evolve.css?v=14" />
+    <link rel="stylesheet" href="community.css?v=2" />
+    <link rel="stylesheet" href="offer.css?v=3" />
+  </head>
+  <body>
+    <!-- ── The sky ─────────────────────────────────────────────────────── -->
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <!-- ── Nav ─────────────────────────────────────────────────────────── -->
+    <header class="nav">
+      <div class="nav-left">
+        <a class="brand" href="#top">
+          <span class="brand-name">Hormachuelos</span>
+        </a>
+        <a class="nav-about" href="about.html">About</a>
+      </div>
+      <div class="nav-auth">
+        <a class="nav-login" href="login.html">Log in</a>
+        <a class="nav-signup" href="register.html">Get started</a>
+      </div>
+      <a class="nav-help" href="plans.html" title="How plans and usage work" aria-label="How plans and usage work">?</a>
+      <a class="nav-cta" href="#pricing">Pricing</a>
+    </header>
+
+    <!-- ── Intro (signed-out visitors; intro.css hides it otherwise) ───── -->
+    <section class="intro" aria-label="Welcome to Hormachuelos">
+      <div class="intro-stage">
+        <div class="intro-stack">
+          <div class="intro-mark" aria-hidden="true"></div>
+          <div class="intro-name">HORMACHUELOS</div>
+          <div class="intro-name intro-reflection" aria-hidden="true">HORMACHUELOS</div>
+          <div class="intro-actions">
+            <a class="intro-btn intro-login" href="login.html">Log in</a>
+            <a class="intro-btn intro-register" href="register.html">Sign up</a>
+          </div>
+        </div>
+        <div class="intro-welcome" aria-hidden="true">
+          <div class="intro-welcome-line">Welcome to</div>
+          <div class="intro-welcome-name">HORMACHUELOS</div>
+          <div class="intro-welcome-tag">Make anything. Just ask.</div>
+        </div>
+        <a class="intro-hint" href="#top"><span>Scroll to explore</span><span class="intro-hint-arrow" aria-hidden="true">&darr;</span></a>
+      </div>
+    </section>
+    <script type="module" src="intro.js?v=10" async></script>
+
+    <main id="top">
+      <!-- ── Hero ──────────────────────────────────────────────────────── -->
+      <section class="hero">
+        <!-- The name is on the intro cover above, so the hero leads with the
+             promise, lettered like the name was. -->
+        <a class="hero-badge" href="plans.html">
+          <span class="hero-badge-tag">New</span>
+          <span>You choose your own rolling window</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+        <h1 class="hero-title">
+          <span class="shine">Make anything.</span>
+          <span class="thin">Just ask.</span>
+        </h1>
+        <!-- ── Who is here: the live figures beside a map of the Philippines
+             (ph-map.js draws it from ph-paths.js). Both figures come from the
+             server's shared count (builder_stats: anchored at 5,987 users / 58
+             joined today, with deterministic Manila-day arrivals plus every new
+             registration), so Android, PC, and fresh browsers all show the
+             exact same live count. The map's city pings are decorative, not
+             user locations. ── -->
+        <div class="ph" data-builders>
+          <!-- Left of the map: the figures, then the pitch and the ways in. -->
+          <div class="ph-main">
+          <div class="ph-stats">
+            <div class="ph-stat">
+              <span class="ph-label"><canvas class="builders-leaf" aria-hidden="true"></canvas>Users</span>
+              <strong data-builders-total data-odometer>5,987</strong>
+            </div>
+            <div class="ph-stat builders-today">
+              <span class="ph-label"><span class="builders-dot" aria-hidden="true"></span>Joined today</span>
+              <strong data-builders-today data-odometer>58</strong>
+              <span class="ph-plus" data-ph-plus aria-hidden="true"></span>
+            </div>
+            <ul class="ph-legend" aria-hidden="true">
+              <li class="ph-luzon">Luzon</li>
+              <li class="ph-visayas">Visayas</li>
+              <li class="ph-mindanao">Mindanao</li>
+            </ul>
+          </div>
+            <p class="hero-sub">Websites, apps and games, built from one chat. Watch the same game get built in the terminal and in the app.</p>
+            <div class="actions">
+              <a class="cta cta-plans" href="#pricing">
+                Get started — <span data-price="from">₱560</span>/mo
+              </a>
+              <!-- One pill: download for this computer (download.js picks it; the
+                   chevron lists all three), and the CLI's install line beside it. -->
+              <div class="get-pill" data-dl>
+                <div class="get-btn">
+                  <a class="get-dl" href="downloads/HORMACHUELOS-Setup.exe" download data-dl-main>
+                    <span>Download</span>
+                    <span class="get-os" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+                      <svg viewBox="0 0 24 24"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z" /></svg>
+                      <svg viewBox="0 0 24 24"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z" /></svg>
+                      <svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3" /><path class="get-os-cut" d="m7 9.5 3 2.5-3 2.5M12 15h5" /></svg>
+                    </span>
+                  </a>
+                  <button class="get-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Choose Windows, Mac, Linux or Android" data-dl-more>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  </button>
+                </div>
+                <div class="dl-menu" role="menu" hidden data-dl-menu>
+                  <a role="menuitem" href="downloads/HORMACHUELOS-Setup.exe" download>
+                    <span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z" /></svg></span>
+                    <strong>Windows</strong><small>Windows 10 &amp; 11 · <span data-app-version>v0.2.133</span></small>
+                  </a>
+                  <a role="menuitem" href="mac.html">
+                    <span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg></span>
+                    <strong>Mac</strong><small>macOS 11 or newer · Apple Silicon &amp; Intel · <span data-mac-version>v0.2.124</span></small>
+                  </a>
+                  <a role="menuitem" href="linux.html">
+                    <span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z" /></svg></span>
+                    <strong>Linux</strong><small>AppImage &amp; .deb · Ubuntu, Debian, Fedora · <span data-linux-version>v0.2.133</span></small>
+                  </a>
+                  <a role="menuitem" href="downloads/android/HORMACHUELOS-Remote.apk" download>
+                    <span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.6 9.48l1.84-3.18a.63.63 0 0 0-1.09-.63l-1.88 3.24a11.46 11.46 0 0 0-8.94 0L5.65 5.67a.64.64 0 0 0-1.09.63L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52M7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5m10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5" /></svg></span>
+                    <strong>Android</strong><small>Phone remote · Android only · controls the app on your PC</small>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <!-- The quieter ways in, under the two buttons: the CLI's install line
+                 (home.js copies the [data-cli-command] beside its button) and the
+                 extension - the app's side panel inside the visitor's own Chrome. It
+                 needs the app, so its line says so. -->
+            <div class="hero-extras">
+              <div class="get-cli hero-cli">
+                <span class="hero-cli-prompt" aria-hidden="true">$</span>
+                <code data-cli-command>npm i -g hormachuelos</code>
+                <button class="get-copy" type="button" data-cli-copy="icon" aria-label="Copy the install command" title="Copy">
+                  <svg class="get-copy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5" /><path d="M15.5 5.5V5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h.5" /></svg>
+                  <svg class="get-done-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                </button>
+              </div>
+              <a class="hero-ext" href="https://chromewebstore.google.com/detail/diamkehnddfpdnoanahhhffojpjobipg" target="_blank" rel="noopener" title="Adds the app's side panel to your own Chrome. Works with the app installed and running.">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 8.5v7M8.5 12h7" /></svg>
+                Add to Chrome <small>with the app running</small>
+              </a>
+            </div>
+          </div>
+          <div class="ph-map-wrap">
+            <svg class="ph-map" data-ph-map role="img" aria-label="Map of the Philippines: Luzon, Visayas and Mindanao"></svg>
+          </div>
+          <!-- The line a new arrival draws from the map to the count. -->
+          <svg class="ph-trail" data-ph-trail aria-hidden="true"></svg>
+        </div>
+
+        <p class="note" data-dl-note="mac" hidden>
+          The Mac app asks once for <strong>Open Anyway</strong> in Privacy &amp; Security.
+          <a href="mac.html">See the 4 steps →</a>
+        </p>
+        <p class="note" data-dl-note="linux" hidden>
+          The Linux app comes as an AppImage for any distro, or a .deb for Ubuntu and Debian.
+          <a href="linux.html">See how to install →</a>
+        </p>
+
+        <!-- ── See it work: the terminal, the desktop app and the phone app, in
+             one window whose top bar is the CLI's install command (npm puts
+             `hormachuelos` and `horma` on PATH in cmd, PowerShell, bash, zsh
+             and fish). home.js plays them one after another. ── -->
+        <div class="show" data-show>
+          <div class="show-window">
+            <div class="show-bar" data-show-bar="cli">
+              <span class="show-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <code class="show-cmd"><span class="cli-install-prompt" aria-hidden="true">$</span> <span data-cli-command>npm install -g hormachuelos</span></code>
+              <button class="cli-install-copy" type="button" data-cli-copy aria-label="Copy the install command">Copy</button>
+            </div>
+            <!-- The desktop app's bar: pick the computer, then download. Windows
+                 gets the installer; Mac and Linux open their install pages.
+                 download.js picks the visitor's own computer first. -->
+            <div class="show-bar show-bar-app" data-show-bar="app" hidden>
+              <span class="show-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="show-os" role="radiogroup" aria-label="Your computer">
+                <button class="show-os-opt is-on" type="button" role="radio" aria-checked="true" data-os="windows" data-href="downloads/HORMACHUELOS-Setup.exe">Windows</button>
+                <button class="show-os-opt" type="button" role="radio" aria-checked="false" data-os="mac" data-href="mac.html">Mac</button>
+                <button class="show-os-opt" type="button" role="radio" aria-checked="false" data-os="linux" data-href="linux.html">Linux</button>
+              </div>
+              <a class="show-get" href="downloads/HORMACHUELOS-Setup.exe" download data-os-get>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></svg>
+                Download
+              </a>
+            </div>
+            <!-- The phone app's bar: the address that opens it on any phone, and
+                 the Android app's download. -->
+            <div class="show-bar show-bar-phone" data-show-bar="phone" hidden>
+              <span class="show-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <code class="show-cmd">hormachuelos.com/app</code>
+              <a class="show-get" href="downloads/android/HORMACHUELOS-Remote.apk" download>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></svg>
+                Download APK
+              </a>
+            </div>
+            <div class="show-stage">
+              <figure class="show-panel is-on" id="show-cli" role="tabpanel" aria-labelledby="show-tab-cli" data-show-panel="cli" data-sound data-said="Type horma in any terminal. That&rsquo;s it." data-note="The CLI in 90 seconds">
+                <video muted playsinline preload="metadata" poster="media/showcase-cli-ad.jpg" aria-label="The redesigned HORMACHUELOS CLI: pick a model, ask for a fix in plain words, watch every step as it runs, answer its question, then read the summary and open the change">
+                  <source src="media/showcase-cli-ad.mp4" type="video/mp4" />
+                </video>
+              </figure>
+              <figure class="show-panel" id="show-app" role="tabpanel" aria-labelledby="show-tab-app" data-show-panel="app" data-sound data-said="One app. Every AI." data-note="The desktop app tour" hidden>
+                <video muted playsinline preload="none" poster="media/showcase-features.jpg" aria-label="A tour of the HORMACHUELOS desktop app: themes and colors, the model picker, your own agents, Chat, Code and Bridge, two jobs side by side, and a snake game built and played in the preview">
+                  <source src="media/showcase-features.mp4" type="video/mp4" />
+                </video>
+              </figure>
+              <figure class="show-panel" id="show-phone" role="tabpanel" aria-labelledby="show-tab-phone" data-show-panel="phone" data-sound data-said="Your computer, in your pocket." data-note="The phone app tour" hidden>
+                <video muted playsinline preload="none" poster="media/showcase-phone.jpg" aria-label="A tour of the HORMACHUELOS phone app: Chat, Code and Bridge from your phone, approvals, the live view of your computer, and the Android app">
+                  <source src="media/showcase-phone.mp4" type="video/mp4" />
+                </video>
+              </figure>
+              <button class="show-play" type="button" aria-label="Pause" data-show-play>
+                <svg class="show-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+                <svg class="show-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12Z" /></svg>
+              </button>
+              <button class="show-play show-sound" type="button" aria-label="Turn sound on" aria-pressed="false" data-show-sound>
+                <svg class="show-icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z" /><path d="m16 9.5 5 5M21 9.5l-5 5" fill="none" /></svg>
+                <svg class="show-icon-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z" /><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="show-foot">
+            <div class="show-tabs" role="tablist" aria-label="See it work">
+              <button class="show-tab is-on" type="button" role="tab" id="show-tab-cli" aria-controls="show-cli" aria-selected="true" data-show-tab="cli">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2.5" /><path d="m6.5 9.5 3 2.5-3 2.5M12 15h5" /></svg>
+                <span class="show-tab-text"><strong>Terminal</strong><small>The CLI</small></span>
+                <span class="show-meter" aria-hidden="true"><i></i></span>
+              </button>
+              <button class="show-tab" type="button" role="tab" id="show-tab-app" aria-controls="show-app" aria-selected="false" tabindex="-1" data-show-tab="app">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2" /><path d="M8.5 20.5h7M12 17v3.5" /></svg>
+                <span class="show-tab-text"><strong>Desktop app</strong><small>Windows, Mac, Linux</small></span>
+                <span class="show-meter" aria-hidden="true"><i></i></span>
+              </button>
+              <button class="show-tab" type="button" role="tab" id="show-tab-phone" aria-controls="show-phone" aria-selected="false" tabindex="-1" data-show-tab="phone">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
+                <span class="show-tab-text"><strong>Phone app</strong><small>Android and any phone</small></span>
+                <span class="show-meter" aria-hidden="true"><i></i></span>
+              </button>
+            </div>
+            <p class="show-caption">
+              <span class="show-said" data-show-said>Type horma in any terminal. That&rsquo;s it.</span>
+              <span class="show-speed" data-show-note>The CLI in 90 seconds</span>
+            </p>
+          </div>
+          <small class="cli-install-note">Windows, macOS &amp; Linux · then type <code>horma</code> · needs <a href="https://nodejs.org" rel="noopener">Node.js</a></small>
+        </div>
+
+        <!-- ── Models ───────────────────────────────────────────────────── -->
+        <section class="models" id="models">
+          <p class="kicker">PROVIDERS</p>
+          <div class="belt">
+            <div class="belt-track">
+              <div class="belt-set">
+                <div class="provider" title="DeepSeek · DeepSeek V4 Pro"><img class="provider-mark" src="assets/logos/deepseek-color.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span class="provider-word" role="img" aria-label="DeepSeek" style="--logo:url(assets/logos/deepseek-text.svg);--w:131"></span></div>
+                <div class="provider" title="OpenAI · GPT-6 Astra"><span class="provider-mark is-mono" style="--logo:url(assets/logos/openai.svg)"></span><span class="provider-word" role="img" aria-label="OpenAI" style="--logo:url(assets/logos/openai-text.svg);--w:86"></span></div>
+                <div class="provider" title="Anthropic · Claude Opus 5.5"><span class="provider-mark is-mono" style="--logo:url(assets/logos/anthropic.svg)"></span><span class="provider-word" role="img" aria-label="Anthropic" style="--logo:url(assets/logos/anthropic-text.svg);--w:182"></span></div>
+                <div class="provider" title="xAI · Grok 4.7"><span class="provider-mark is-mono" style="--logo:url(assets/logos/xai.svg)"></span><span class="provider-word" role="img" aria-label="xAI" style="--logo:url(assets/logos/xai-text.svg);--w:41"></span></div>
+                <div class="provider" title="Z.ai · GLM 5.3"><span class="provider-mark is-mono" style="--logo:url(assets/logos/zai.svg)"></span><span class="provider-word" role="img" aria-label="Z.ai" style="--logo:url(assets/logos/zai-text.svg);--w:50"></span></div>
+                <div class="provider" title="Alibaba · Qwen 3.8 Max"><img class="provider-mark" src="assets/logos/alibaba-color.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span class="provider-word" role="img" aria-label="Alibaba" style="--logo:url(assets/logos/alibaba-text.svg);--w:103"></span></div>
+                <div class="provider" title="Moonshot AI · Kimi K3.1"><span class="provider-mark is-mono" style="--logo:url(assets/logos/moonshot.svg)"></span><span class="provider-word" role="img" aria-label="Moonshot AI" style="--logo:url(assets/logos/moonshot-text.svg);--w:171"></span></div>
+                <div class="provider" title="MiniMax · MiniMax M3"><img class="provider-mark" src="assets/logos/minimax-color.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span class="provider-word" role="img" aria-label="MiniMax" style="--logo:url(assets/logos/minimax-text.svg);--w:114"></span></div>
+                <div class="provider" title="Xiaomi · MiMo V2.6 Pro"><img class="provider-mark" src="assets/logos/xiaomi-color.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span class="provider-name">Xiaomi</span></div>
+              </div>
+              <div class="belt-set belt-dup" aria-hidden="true">
+                <div class="provider" title="DeepSeek · DeepSeek V4 Pro"><img class="provider-mark" src="assets/logos/deepseek-color.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span class="provider-word" role="img" aria-label="DeepSeek" style="--logo:url(assets/logos/deepseek-text.svg);--w:131"></span></div>
+                <div class="provider" title="OpenAI · GPT-6 Astra"><span class="provider-mark is-mono" style="--logo:url(assets/logos/openai.svg)"></span><span class="provider-word" role="img" aria-label="OpenAI" style="--logo:url(assets/logos/openai-text.svg);--w:86"></span></div>
+                <div class="provider" title="Anthropic · Claude Opus 5.5"><span class="provider-mark is-mono" style="--logo:url(assets/logos/anthropic.svg)"></span><span class="provider-word" role="img" aria-label="Anthropic" style="--logo:url(assets/logos/anthropic-text.svg);--w:182"></span></div>
+                <div class="provider" title="xAI · Grok 4.7"><span class="provider-mark is-mono" style="--logo:url(assets/logos/xai.svg)"></span><span class="provider-word" role="img" aria-label="xAI" style="--logo:url(assets/logos/xai-text.svg);--w:41"></span></div>
+                <div class="provider" title="Z.ai · GLM 5.3"><span class="provider-mark is-mono" style="--logo:url(assets/logos/zai.svg)"></span><span class="provider-word" role="img" aria-label="Z.ai" style="--logo:url(assets/logos/zai-text.svg);--w:50"></span></div>
+                <div class="provider" title="Alibaba · Qwen 3.8 Max"><img class="provider-mark" src="assets/logos/alibaba-color.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span class="provider-word" role="img" aria-label="Alibaba" style="--logo:url(assets/logos/alibaba-text.svg);--w:103"></span></div>
+                <div class="provider" title="Moonshot AI · Kimi K3.1"><span class="provider-mark is-mono" style="--logo:url(assets/logos/moonshot.svg)"></span><span class="provider-word" role="img" aria-label="Moonshot AI" style="--logo:url(assets/logos/moonshot-text.svg);--w:171"></span></div>
+                <div class="provider" title="MiniMax · MiniMax M3"><img class="provider-mark" src="assets/logos/minimax-color.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span class="provider-word" role="img" aria-label="MiniMax" style="--logo:url(assets/logos/minimax-text.svg);--w:114"></span></div>
+                <div class="provider" title="Xiaomi · MiMo V2.6 Pro"><img class="provider-mark" src="assets/logos/xiaomi-color.svg" alt="" width="24" height="24" loading="lazy" decoding="async"><span class="provider-name">Xiaomi</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ── At a glance ──────────────────────────────────────────────── -->
+      <section class="glance" aria-label="At a glance">
+        <div class="glance-item"><strong data-count="9">9</strong><small>AI providers in one chat</small></div>
+        <div class="glance-item"><strong><span data-count="99">99</span>%</strong><small>cache hit, so usage goes further</small></div>
+        <div class="glance-item"><strong data-count="3">3</strong><small>desktops: Windows, Mac and Linux</small></div>
+        <div class="glance-item"><strong data-price="from">&#8369;560</strong><small>a month, AI usage included</small></div>
+      </section>
+
+      <!-- ── What's new: two films; the play button starts one with sound
+           (home.js) ─────────────────────────────────────────────────── -->
+      <section class="features" id="features">
+        <p class="kicker">WHAT&rsquo;S NEW</p>
+        <h2 class="section-title">New in HORMACHUELOS. <span class="thin">Press play.</span></h2>
+        <div class="films">
+          <figure class="film" data-film>
+            <div class="film-frame">
+              <video playsinline preload="none" poster="media/motion-mode.jpg" aria-label="Motion Mode: one prompt in the app becomes a finished motion video, checked frame by frame, on models over 30x cheaper than Opus 5.5">
+                <source src="media/motion-mode.mp4" type="video/mp4" />
+              </video>
+              <button class="film-play" type="button" aria-label="Play Motion Mode, with sound">
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 18.5 12 8 18.5Z" /></svg>Watch<small>1:03</small></span>
+              </button>
+            </div>
+            <figcaption>
+              <span class="film-num">01</span>
+              <span><strong>Motion Mode</strong>One prompt, one finished film, made with cheaper models.</span>
+            </figcaption>
+          </figure>
+          <figure class="film" data-film>
+            <div class="film-frame">
+              <video playsinline preload="none" poster="media/whats-new.jpg" aria-label="What's new: split sessions with up to four chats side by side, a colour-coded checklist, and the new model picker">
+                <source src="media/whats-new.mp4" type="video/mp4" />
+              </video>
+              <button class="film-play" type="button" aria-label="Play What's new, with sound">
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 18.5 12 8 18.5Z" /></svg>Watch<small>1:35</small></span>
+              </button>
+            </div>
+            <figcaption>
+              <span class="film-num">02</span>
+              <span><strong>Split sessions, Checklist, Model picker</strong>Up to four chats at once, your to-dos, and every model in one place.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="usage-chart" id="usage">
+        <p class="kicker">WHAT EVERY PLAN BUYS</p>
+        <h2 class="section-title">Your usage, <span class="thin">model by model.</span></h2>
+        <p class="uc-sub">Pick a plan and compare.</p>
+        <div class="uc-card" id="usageChart">
+          <div class="uc-head">
+            <div class="uc-tabs" role="tablist" aria-label="Plan"></div>
+            <div class="uc-legend">
+              <span class="is-you"><i></i><b class="uc-you-label">HORMACHUELOS Plus</b></span>
+              <span class="is-go"><i></i>OpenCode Go $10</span>
+              <span class="is-cc"><i></i>Command Code GOAT $10</span>
+            </div>
+          </div>
+          <div class="uc-cols"><span>Model</span><span></span><span>Est. requests / 7 days</span><span>Monthly usage</span></div>
+          <div class="uc-rows"></div>
+          <div class="uc-more-rows" hidden></div>
+          <div class="uc-axis"><div></div><div class="uc-axis-scale"></div><div></div><div></div></div>
+          <div class="uc-more"><button type="button" aria-expanded="false"></button></div>
+        </div>
+      </section>
+
+      <!-- ── Pricing ──────────────────────────────────────────────────── -->
+      <section class="price" id="pricing">
+        <p class="kicker">PRICING</p>
+        <h2 class="section-title">Pick your plan</h2>
+        <p class="pt-lede">Compare what each plan gives you each month, and go bigger when you need more.</p>
+        <!-- The cards below are the fallback; config.js replaces them with the
+             compare table, built from the tiers the dashboard saved
+             (data-plan-table). -->
+        <div class="plans" data-plan-table>
+          <div class="card featured" data-plan="pro">
+            <p class="tag">Most popular</p>
+            <h2>Pro</h2>
+            <p class="amount">
+              <span class="amount-value" data-price="pro">₱560</span>
+              <span class="amount-note">/month</span>
+            </p>
+            <ul class="perks">
+              <li>Computer use</li>
+              <li>Image generation - 80 images a month</li>
+              <li>Motion video creation</li>
+              <li><span class="perk-text"><span class="perk-model">DeepSeek V4.1 Flash 1017 Uncensored</span></span></li>
+              <li><span class="perk-text"><span class="perk-model">DeepSeek V4.1 Flash 1017-Fast</span></span></li>
+              <li>Every feature</li>
+            </ul>
+            <a class="buy" href="pay.html?plan=pro">Choose Pro</a>
+          </div>
+
+          <!-- Max 5x is its own card; 10x and 20x share the group card's
+               switch. config.js wires the switch. -->
+          <div class="card" data-plan="pro5x">
+            <h2>Max 5x</h2>
+            <p class="amount">
+              <span class="amount-value" data-price="pro5x">₱1,400</span>
+              <span class="amount-note">/month</span>
+            </p>
+            <ul class="perks">
+              <li>Computer use</li>
+              <li>Motion video creation</li>
+              <li>Image generation - 200 images a month</li>
+              <li>Video generation (coming soon)</li>
+              <li><span class="perk-text"><span class="perk-model">DeepSeek V4.1 Flash 1017 Uncensored</span></span></li>
+              <li><span class="perk-text"><span class="perk-model">DeepSeek V4.1 Flash 1017-Fast</span></span></li>
+              <li>All features</li>
+            </ul>
+            <a class="buy" href="pay.html?plan=pro5x">Choose Max 5x</a>
+          </div>
+
+          <div class="card card-group" data-plan="pro10x" data-plan-label="Max 10x" data-variants="pro10x pro20x">
+            <div class="plan-head">
+              <h2>Max</h2>
+              <div class="plan-switch" role="radiogroup" aria-label="Max usage">
+                <button class="plan-switch-opt is-on" type="button" role="radio" aria-checked="true" data-variant="pro10x">10x</button>
+                <button class="plan-switch-opt" type="button" role="radio" aria-checked="false" data-variant="pro20x">20x</button>
+              </div>
+            </div>
+            <p class="amount">
+              <span class="amount-value" data-price="pro10x">₱2,800</span>
+              <span class="amount-note">/month</span>
+            </p>
+            <ul class="perks">
+              <li>Computer use</li>
+              <li>Motion video creation</li>
+              <li>Image generation - 400 images a month</li>
+              <li>Video generation (coming soon)</li>
+              <li><span class="perk-text"><span class="perk-model">DeepSeek V4.1 Flash 1017 Uncensored</span></span></li>
+              <li><span class="perk-text"><span class="perk-model">DeepSeek V4.1 Flash 1017-Fast</span></span></li>
+              <li>All features</li>
+            </ul>
+            <a class="buy" href="pay.html?plan=pro10x">Choose Max 10x</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Questions ────────────────────────────────────────────────── -->
+      <section class="faq" id="faq">
+        <p class="kicker">QUESTIONS</p>
+        <h2 class="section-title">Good to know</h2>
+        <div class="faq-list">
+          <details>
+            <summary>Is the blue Windows screen a virus warning?</summary>
+            <p>No. Microsoft Defender SmartScreen shows “Windows protected your PC” for any new app it has not seen before. Click <strong>More info</strong>, then <strong>Run anyway</strong>, and the installer finishes normally — <a href="about.html#computer-use">recording 01</a> walks through it.</p>
+          </details>
+          <details>
+            <summary>What do I need to run it?</summary>
+            <p>A PC with Windows 10 or Windows 11. Download the installer above, sign in, and start a chat.</p>
+          </details>
+          <details>
+            <summary>What does “99% cache hit” mean?</summary>
+            <p>Every time the AI takes a step, it reads the whole chat again from the top. Hormachuelos never rewrites what it has already sent — new steps are only added to the end, long outputs are trimmed once when they arrive, and old screenshots are removed one at a time. So almost all of every request is text the provider has already seen, and it answers that part from its cache instead of reading it fresh. Cached reading is faster and costs a fraction, which is why your usage goes further. It comes from how the app sends requests, not from any one model — so it works the same across the models on your plan.</p>
+          </details>
+          <details>
+            <summary>How do I pay?</summary>
+            <p>Choose a plan and pay with QR Ph: scan the code with GCash, Maya or any bank app, and your plan turns on the moment the payment lands. Outside the Philippines or paying by credit card? PayPal works too - send it, upload the receipt, and your plan starts once the order is approved. You can <a href="track.html">track your order</a> any time.</p>
+          </details>
+          <details>
+            <summary>Is AI usage included in the price?</summary>
+            <p>Yes. Every plan includes AI usage — the bigger plans simply include more of it.</p>
+          </details>
+          <details>
+            <summary>Can I cancel?</summary>
+            <p>Yes, anytime. Need a hand with anything? <a href="about.html#contact">Contact support</a>.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ── Last word ─────────────────────────────────────────────────── -->
+      <section class="closer">
+        <h2>Your idea,<br /><span>built tonight.</span></h2>
+        <!-- A chat box that types example requests by itself (closer-ask.js):
+             what "just ask" looks like. Decorative; the label says what it shows. -->
+        <div class="closer-ask" data-closer-ask role="img" aria-label="Examples of what you can ask for: a snake game, a landing page, a Roblox obby, a motion video">
+          <span class="closer-ask-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4L3.5 11l6.4-2.1z" /></svg></span>
+          <span class="closer-ask-text" aria-hidden="true"><span data-closer-ask-text>create me simple snake game</span><i class="closer-ask-caret"></i></span>
+          <span class="closer-ask-send" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg></span>
+        </div>
+        <p>Download the app, sign in, and start your first chat in a minute.</p>
+        <!-- The same live figures as the hero (closer-ask.js copies them). -->
+        <p class="closer-count"><i aria-hidden="true"></i>Join <b data-closer-total>5,987</b> users &middot; <b data-closer-today>58</b> joined today</p>
+        <div class="closer-actions">
+          <a class="cta" href="#pricing">Get started — <span data-price="from">&#8369;560</span>/mo</a>
+          <!-- download.js points this at the visitor's own computer, like the
+               hero's button (the wrapper is layout-neutral: display: contents). -->
+          <span data-dl style="display: contents">
+            <a class="closer-dl" href="downloads/HORMACHUELOS-Setup.exe" download data-dl-main><span data-dl-label>Download for Windows</span></a>
+          </span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-row">
+        <div class="foot-id">
+          <a class="foot-home" href="index.html"><span class="brand-name">Hormachuelos</span></a>
+          <span class="foot-copy">© 2026</span>
+        </div>
+        <nav class="foot-links" aria-label="Site">
+          <a href="about.html">About</a>
+          <a href="terms.html">Terms</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="about.html#contact">Support</a>
+          <a href="track.html">Track your order</a>
+          <a href="status.html">Status</a>
+          <a href="changelog.html">Changelog</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      // Signed in? The header shows Account, and the pricing cards point at the
+      // plan that comes next: the current one stays put, the rest turn into
+      // one-click upgrades or switches. Signed out, everything stays as-is.
+            (function () {
+        // If the confirmation link was bounced to the site root instead of its
+        // own page, the sign-in token is still in the hash. Hand it to the
+        // welcome screen, which finishes the sign-in.
+        if (/[#&](access_token|error)=/.test(location.hash)) {
+          location.replace("welcome.html" + location.search + location.hash);
+          return;
+        }
+
+        var session = null;
+        try {
+          var raw = localStorage.getItem("sb-harkwgkotfovpsctoxuy-auth-token");
+          if (raw) session = JSON.parse(raw);
+        } catch (err) {
+          /* Storage blocked (private mode) - leave the links as they are. */
+        }
+
+        if (session && session.user) {
+          var pill = document.querySelector(".nav-auth");
+          if (pill) {
+            // Refer & earn opens the account page's Invite tab (referral.js).
+            pill.innerHTML =
+              '<a class="nav-login nav-refer" href="account.html#invite">Refer &amp; earn</a>' +
+              '<a class="nav-signup" href="account.html">Account</a>';
+          }
+          if (session.access_token) {
+            function accountQuery(columns) {
+              return fetch(
+                "https://harkwgkotfovpsctoxuy.supabase.co/rest/v1/app_usage?select=" +
+                  columns +
+                  "&user_id=eq." +
+                  encodeURIComponent(session.user.id),
+                {
+                  headers: {
+                    apikey: "sb_publishable_hniBYlS7ybGeu4qPQe7kUg_yGaxn5qc",
+                    Authorization: "Bearer " + session.access_token,
+                  },
+                },
+              );
+            }
+            accountQuery("plan,plan_label")
+              .then(function (res) {
+                return res.ok ? res.json() : null;
+              })
+              .then(function (rows) {
+                var row = (rows && rows[0]) || {};
+                lastRow = row;
+                if (row.plan) markPlans(row.plan);
+              })
+              .catch(function () {
+                /* Offline or a stale token: the standard buttons still work. */
+              });
+          }
+        }
+
+        // The fallback cards, or the compare table's plan columns once config.js
+        // has built it: each carries data-plan, a .buy link and any switch.
+        var PLAN_NODES = ".plans .card[data-plan], .pc[data-plan], .pt-col[data-plan]";
+
+        // A tier's rank is its place in the dashboard's order, cheapest first,
+        // so a later tier is an upgrade. A grouped card holds several tiers, so
+        // the order comes from the tier list itself once it has landed.
+        function rankOf(id) {
+          var list = (window.HORMA_CONFIG && window.HORMA_CONFIG.plans) || [];
+          for (var j = 0; j < list.length; j++) {
+            if (list[j].id === id) return j + 1;
+          }
+          var order = [];
+          var cards = document.querySelectorAll(PLAN_NODES);
+          for (var i = 0; i < cards.length; i++) {
+            var ids = (cards[i].getAttribute("data-variants") || cards[i].getAttribute("data-plan")).split(" ");
+            order = order.concat(ids);
+          }
+          return order.indexOf(id) + 1;
+        }
+
+        // config.js rebuilds the cards from the dashboard's tiers, which can
+        // land after the account has been read: mark them again when it does.
+        var lastRow = null;
+        document.addEventListener("horma:config", function () {
+          if (!lastRow) return;
+          if (lastRow.plan) markPlans(lastRow.plan);
+        });
+        // Flipping a grouped card's switch repaints it: mark it again, but
+        // never flip it back - the buyer is looking at another tier on purpose.
+        document.addEventListener("horma:plan-switch", function () {
+          if (lastRow && lastRow.plan) markPlans(lastRow.plan, true);
+        });
+
+        /**
+         * Mark the plan in force; the rest become upgrades or switches. A
+         * grouped card opens on the tier in force - unless the buyer just
+         * flipped its switch (keepChoice), which must stay where they put it.
+         */
+        function markPlans(plan, keepChoice) {
+          var current = rankOf(plan);
+          if (!current) return;
+          var cards = document.querySelectorAll(PLAN_NODES);
+          for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            // A grouped card holding the plan in force opens on that tier.
+            var variants = (card.getAttribute("data-variants") || "").split(" ");
+            if (!keepChoice && variants.indexOf(plan) > 0 && card.getAttribute("data-plan") !== plan) {
+              var pick = card.querySelector("[data-variant=\"" + plan + "\"]");
+              if (pick) {
+                pick.click();
+                return;
+              }
+            }
+          }
+          cards = document.querySelectorAll(PLAN_NODES);
+          for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            var id = card.getAttribute("data-plan");
+            var buy = card.querySelector(".buy");
+            if (!buy) continue;
+            if (id === plan) {
+              // Ran out early? Paying for the same plan again refills the
+              // usage now and adds 30 days.
+              card.classList.add("is-current");
+              buy.textContent = "Renew & refill";
+              buy.setAttribute("href", "pay.html?plan=" + encodeURIComponent(id));
+              buy.title = "Your current plan: renewing refills your usage now and adds 30 days";
+            } else {
+              var name = card.getAttribute("data-plan-label") || card.querySelector("h2").textContent;
+              buy.textContent = rankOf(id) > current ? "Upgrade to " + name : "Switch to " + name;
+            }
+          }
+        }
+
+      })();
+    </script>
+    <script src="config.js?v=76"></script>
+    <script src="offer.js?v=5" defer></script>
+    <script type="module" src="checkout.js?v=22"></script>
+    <!-- Hidden 2026-10-19: popup announcements are off. Uncomment to show again. <script src="pause-news.js?v=1" defer></script> -->
+    <!-- Hidden 2026-10-19: popup announcements are off. Uncomment to show again. <script src="limits-news.js?v=1" defer></script> -->
+    <!-- Hidden 2026-10-19: popup announcements are off. Uncomment to show again. <script src="refer-news.js?v=2" defer></script> -->
+    <script src="promo.js?v=4" defer></script>
+    <script src="usage-chart.js?v=11" defer></script>
+    <!-- Hidden 2026-10-19: popup announcements are off. Uncomment to show again. <script src="announce.js?v=2" defer></script> -->
+    <!-- Hidden 2026-10-19: popup announcements are off. Uncomment to show again. <script src="haiku-news.js?v=1" defer></script> -->
+    <script src="activations.js?v=1" defer></script>
+    <script src="download.js?v=4" defer></script>
+    <script src="nav-menu.js?v=12" defer></script>
+    <script src="nav-evolve.js?v=4" defer></script>
+    <script src="closer-ask.js?v=1" defer></script>
+    <script src="win-install.js?v=2" defer></script>
+    <script src="fx.js?v=4" defer></script>
+    <script type="module" src="card-leaves.js?v=8"></script>
+    <script src="home.js?v=10" defer></script>
+    <script src="builders.js?v=12" defer></script>
+    <script src="ph-paths.js?v=1" defer></script>
+    <script src="ph-map.js?v=2" defer></script>
+    <script type="module" src="leaf-fall.js?v=6"></script>
+    <script type="module" src="community.js?v=1"></script>
+  </body>
+</html>

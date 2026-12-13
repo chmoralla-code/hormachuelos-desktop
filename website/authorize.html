@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Authorize access — HORMACHUELOS</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="auth.css?v=23c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=8" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <header class="nav nav-simple">
+      <a class="brand" href="index.html">
+        <span class="brand-name">Hormachuelos</span>
+      </a>
+      <a class="nav-back nav-cta" href="index.html">Back to site</a>
+    </header>
+
+    <main class="auth-main">
+      <section class="card auth-card auth-card-wide">
+        <!-- Waiting for the signed-in check to answer. -->
+        <div id="loading">
+          <h1>Authorize access</h1>
+          <p class="auth-sub">Checking your account…</p>
+        </div>
+
+        <!-- Signed in: the code is typed off the person's own screen, never
+             taken from the link, so a link someone else sent approves nothing. -->
+        <form id="enter" hidden>
+          <h1>Authorize access</h1>
+          <p class="auth-sub">Type the code the app is showing on your computer.</p>
+          <div class="field">
+            <label for="code-input">Code</label>
+            <input
+              id="code-input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="ABCD-EFGH"
+              maxlength="12"
+              required
+            />
+          </div>
+          <button class="buy" id="enter-submit" type="submit">Continue</button>
+          <p class="authz-warn">
+            Only type a code that is on <strong>your own</strong> screen right now. If someone sent
+            you a code, do not type it: it would sign their computer into your account.
+          </p>
+          <p class="auth-msg" id="enter-msg" role="status" aria-live="polite"></p>
+        </form>
+
+        <!-- Who is asking, and what the app would be allowed to do. -->
+        <div id="ask" hidden>
+          <h1>Authorize access</h1>
+          <p class="auth-sub">Sign the app in on the PC below.</p>
+
+          <div class="authz-box">
+            <p class="authz-label">Authorizing this PC</p>
+            <div class="authz-pc">
+              <span class="authz-pc-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2.5" y="4" width="19" height="12.5" rx="2"></rect>
+                  <path d="M8.5 20.5h7M12 16.5v4"></path>
+                </svg>
+              </span>
+              <span class="authz-pc-who">
+                <span class="authz-pc-name" id="pc-name">This PC</span>
+                <span class="authz-pc-hint" id="pc-expires">Code expires in 20 minutes.</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="authz-box">
+            <p class="authz-label">Authorize as</p>
+            <div class="authz-account">
+              <span class="authz-avatar" id="avatar" aria-hidden="true">A</span>
+              <span class="authz-who">
+                <span class="authz-name" id="who">your account</span>
+                <span class="authz-kind">Personal account</span>
+              </span>
+            </div>
+            <p class="authz-switch">
+              Not you? <button class="authz-switch-btn" id="switch" type="button">Use a different account</button>
+            </p>
+          </div>
+
+          <p class="authz-lead">This will allow the app to:</p>
+          <ul class="authz-list">
+            <li>Read your plan and your usage</li>
+            <li>Use your account's AI keys and spend your weekly allowance</li>
+          </ul>
+
+          <div class="authz-actions">
+            <button class="authz-btn deny" id="deny" type="button">Deny</button>
+            <button class="authz-btn allow" id="allow" type="button">Authorize</button>
+          </div>
+
+          <p class="authz-warn">
+            Only approve if <strong>you</strong> just clicked Log in in the app on that computer.
+            If you did not, click <strong>Deny</strong> and change your password. You can revoke
+            access anytime from <a href="account.html">your account</a>.
+          </p>
+          <p class="auth-msg" id="msg" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Approved: the app has signed in on its own. -->
+        <div id="done" hidden>
+          <h1>You're all set.</h1>
+          <p class="auth-sub" id="done-text">
+            The app is now signed in. You can close this tab and go back to it.
+          </p>
+          <a class="buy" href="account.html">Go to my account</a>
+        </div>
+
+        <!-- Denied, expired, or a code that is not a code. -->
+        <div id="stop" hidden>
+          <h1 id="stop-title">Nothing to authorize</h1>
+          <p class="auth-sub" id="stop-text"></p>
+          <a class="buy" href="account.html">Go to my account</a>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { supabase, friendlyAuthError, flash, isAuthRefusal, liveSession } from "./auth.js?v=7";
+
+      const PENDING_KEY = "horma-authorize";
+
+      const loading = document.getElementById("loading");
+      const enter = document.getElementById("enter");
+      const enterMsg = document.getElementById("enter-msg");
+      const codeInput = document.getElementById("code-input");
+      const ask = document.getElementById("ask");
+      const done = document.getElementById("done");
+      const stop = document.getElementById("stop");
+      const msg = document.getElementById("msg");
+      const allow = document.getElementById("allow");
+      const deny = document.getElementById("deny");
+
+      // The link's code only carries the errand through log-in and email
+      // confirmation. It is never put in the box: the person types the code
+      // their own app shows, which is what proves the PC is theirs.
+      const linkCode = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
+      /** The code the person typed and the page is now answering. */
+      let code = "";
+
+      /** "abcd efgh" and "ABCDEFGH" both become "ABCD-EFGH". */
+      function cleanCode(raw) {
+        const letters = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        return letters.length === 8 ? letters.slice(0, 4) + "-" + letters.slice(4) : letters;
+      }
+
+      /** One view at a time. */
+      function show(which) {
+        loading.hidden = which !== "loading";
+        enter.hidden = which !== "enter";
+        ask.hidden = which !== "ask";
+        done.hidden = which !== "done";
+        stop.hidden = which !== "stop";
+      }
+
+      function fail(title, text) {
+        document.getElementById("stop-title").textContent = title;
+        document.getElementById("stop-text").textContent = text;
+        show("stop");
+      }
+
+      /** Remember the errand, so an email confirmation can still come back to it. */
+      function remember(value) {
+        try {
+          if (value) window.localStorage.setItem(PENDING_KEY, value);
+          else window.localStorage.removeItem(PENDING_KEY);
+        } catch (err) {
+          /* Storage blocked: the URL carries the code for this tab anyway. */
+        }
+      }
+
+      /** The page follows the request, so an open tab can never go stale. */
+      let watchTimer = 0;
+
+      function stopWatching() {
+        if (watchTimer) window.clearInterval(watchTimer);
+        watchTimer = 0;
+      }
+
+      /**
+       * Paint the state the request is really in, instead of trusting the
+       * snapshot this tab loaded with. Every path other than "still waiting"
+       * gets its own view, so an answered code never offers its buttons again.
+       * Returns true while the request is still waiting.
+       */
+      function applyState(data, email) {
+        if (!data || data.found !== true) {
+          stopWatching();
+          if (data && data.expired) {
+            fail(
+              "That code expired",
+              "A code only lives for twenty minutes. Open the app and click Log in again for a fresh one."
+            );
+          } else {
+            fail(
+              "Nothing to authorize",
+              "That code is not waiting any more. Open the app and click Log in again for a fresh one."
+            );
+          }
+          return false;
+        }
+
+        if (data.status === "approved") {
+          stopWatching();
+          remember(null);
+          if (data.mine === false) {
+            fail(
+              "Already approved",
+              "That code was answered with a different account. Open the app and click Log in again for a fresh one."
+            );
+            return false;
+          }
+          document.getElementById("done-text").textContent =
+            pcName + " is already authorized as " + email + ". The app signs in on its own - you can close this tab.";
+          show("done");
+          return false;
+        }
+
+        if (data.status === "denied") {
+          stopWatching();
+          remember(null);
+          document.getElementById("stop-title").textContent = "Access denied";
+          document.getElementById("stop-text").textContent =
+            data.mine === false
+              ? "That request was denied with a different account. Open the app and click Log in again for a fresh one."
+              : "Nothing was shared. The app is still signed out.";
+          show("stop");
+          return false;
+        }
+
+        return true;
+      }
+
+      /**
+       * Which PC is asking, in the words the app sent when it started.
+       * Shown before the buttons, so a code from a link someone else sent
+       * is never approved blind. "This PC" is the fallback for an app build
+       * that predates the name, or one whose storage was cleared.
+       */
+      let pcName = "This PC";
+
+      function paintPC(data) {
+        const name = (data && typeof data.client_name === "string" && data.client_name.trim()) || "This PC";
+        pcName = name;
+        document.getElementById("pc-name").textContent = name;
+
+        const expires = data && data.expires_at;
+        const line = document.getElementById("pc-expires");
+        if (!expires) {
+          line.textContent = "Code expires in 20 minutes.";
+          return;
+        }
+        const minutes = Math.max(1, Math.round((new Date(expires).getTime() - Date.now()) / 60000));
+        const expiry = minutes <= 1 ? "Code expires within a minute." : `Code expires in about ${minutes} minutes.`;
+        // Where and when the request was made, so a code from a link someone
+        // else sent shows up as a stranger's. The country comes from the
+        // network the request used; a VPN can hide it.
+        const bits = [];
+        const code = data && typeof data.country === "string" ? data.country : "";
+        if (/^[A-Z]{2}$/.test(code)) {
+          let place = code;
+          try {
+            place = new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code;
+          } catch (err) {
+            /* Older browser: the two-letter code still says it. */
+          }
+          bits.push(`Requested from ${place}`);
+        }
+        const made = data && data.created_at ? new Date(data.created_at).getTime() : NaN;
+        if (Number.isFinite(made)) {
+          const ago = Math.max(0, Math.round((Date.now() - made) / 60000));
+          bits.push(ago < 1 ? "just now" : `${ago} min ago`);
+        }
+        line.textContent = bits.length ? `${bits.join(", ")}. ${expiry}` : expiry;
+      }
+
+      /** Keep an eye on a waiting request in the background. */
+      function watchState(email) {
+        if (watchTimer) return;
+        watchTimer = window.setInterval(async () => {
+          try {
+            const { data, error } = await supabase.rpc("device_lookup", { p_user_code: code });
+            if (!error) {
+              // Keep the countdown honest while the person reads the page.
+              if (data && data.found) paintPC(data);
+              applyState(data, email);
+            }
+          } catch (err) {
+            /* A missed check just waits for the next one. */
+          }
+        }, 5000);
+      }
+
+      if (linkCode) remember(linkCode);
+
+      // Confirmed with the server: a dead session stored in this browser is
+      // cleared and counts as signed out, instead of reaching the buttons
+      // and failing every check.
+      const session = await liveSession();
+
+      if (!session && !linkCode) {
+        fail(
+          "Nothing to authorize",
+          "This page needs the code the app is showing. Open the app, click Log in, and it will bring you here."
+        );
+      } else {
+        /** Log-in hands back to this page; the code only routes, it is never filled in. */
+        const loginHere = () => "login.html?next=authorize&code=" + encodeURIComponent(code || linkCode);
+
+        /** Sign this browser out (here only) and log in again with the same code. */
+        async function startOver(notice) {
+          stopWatching();
+          await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+          if (notice) flash(notice, "bad");
+          location.replace(loginHere());
+        }
+
+        if (!session) {
+          // No account, no authorization: log in or register first, and come
+          // straight back here.
+          location.replace(loginHere());
+        } else {
+          const email = session.user.email || "your account";
+          document.getElementById("who").textContent = email;
+          document.getElementById("avatar").textContent = email.slice(0, 1).toUpperCase();
+          // The PC joins whichever account is signed in here: make switching
+          // one click, not a trip to the account page and back.
+          document.getElementById("switch").addEventListener("click", () => void startOver(""));
+
+          show("enter");
+          codeInput.focus();
+
+          function enterError(text) {
+            enterMsg.textContent = text;
+            enterMsg.className = "auth-msg bad";
+          }
+
+          enter.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const typed = cleanCode(codeInput.value);
+            if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(typed)) {
+              enterError("A code is eight letters and numbers, like the one in the app.");
+              return;
+            }
+            const submit = document.getElementById("enter-submit");
+            submit.disabled = true;
+            enterMsg.textContent = "";
+            enterMsg.className = "auth-msg";
+
+            let state = null;
+            try {
+              const { data, error } = await supabase.rpc("device_lookup", { p_user_code: typed });
+              if (error) {
+                // The server turned this browser's sign-in down after all: log in
+                // again and come straight back, rather than a dead end.
+                if (isAuthRefusal(error)) {
+                  await startOver("Your sign-in on this browser had expired - please log in again.");
+                  return;
+                }
+                throw new Error(friendlyAuthError(error));
+              }
+              state = data;
+            } catch (error) {
+              enterError(error instanceof Error ? error.message : String(error));
+              return;
+            } finally {
+              submit.disabled = false;
+            }
+
+            // A typo stays on this form, so the person can simply try again.
+            if (!state || state.found !== true) {
+              enterError(
+                state && state.expired
+                  ? "That code expired. Click Log in in the app again for a fresh one."
+                  : "No sign-in is waiting for that code. Check it against the app and try again."
+              );
+              return;
+            }
+
+            code = typed;
+            // Name the PC before painting any view, so the approved/denied
+            // screens say which computer this was about.
+            paintPC(state);
+            if (applyState(state, email)) {
+              show("ask");
+              watchState(email);
+            }
+          });
+
+          async function answer(ok) {
+            allow.disabled = true;
+            deny.disabled = true;
+            allow.textContent = ok ? "Authorizing…" : "Denying…";
+            try {
+              const { error } = await supabase.rpc("device_approve", {
+                p_user_code: code,
+                p_allow: ok
+              });
+              if (error) {
+                if (isAuthRefusal(error)) {
+                  await startOver("Your sign-in on this browser had expired - please log in again.");
+                  return;
+                }
+                throw new Error(friendlyAuthError(error));
+              }
+
+              remember(null);
+              stopWatching();
+
+              if (!ok) {
+                document.getElementById("stop-title").textContent = "Access denied";
+                document.getElementById("stop-text").textContent =
+                  "Nothing was shared. The app is still signed out.";
+                show("stop");
+                return;
+              }
+
+              document.getElementById("done-text").textContent =
+                pcName + " is now signed in as " + email + ". You can close this tab and go back to it.";
+              show("done");
+            } catch (error) {
+              // The code may have been answered in another tab between this
+              // page loading and the click. That is not a failure to report:
+              // show the request's real state instead of the raw error.
+              let checked = null;
+              try {
+                const result = await supabase.rpc("device_lookup", { p_user_code: code });
+                if (!result.error) checked = result.data;
+              } catch (err) {
+                /* Fall through to the plain error. */
+              }
+              if (checked && !applyState(checked, email)) return;
+
+              msg.textContent = error instanceof Error ? error.message : String(error);
+              msg.className = "auth-msg bad";
+              allow.disabled = false;
+              deny.disabled = false;
+              allow.textContent = "Authorize";
+              deny.textContent = "Deny";
+            }
+          }
+
+          allow.addEventListener("click", () => void answer(true));
+          deny.addEventListener("click", () => void answer(false));
+        }
+      }
+    </script>
+    <script src="fx.js?v=3" defer></script>
+  </body>
+</html>

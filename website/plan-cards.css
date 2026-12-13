@@ -1,0 +1,1047 @@
+/* Pricing cards with model boxes (config.js modelBoxes): the month a plan buys,
+   then Everyday models, Frontier models and image generation, each in its own
+   box - the layout of OpenDesign's plan cards, in this site's colours. */
+
+.plans .card.has-boxes {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+.plans .card.has-boxes .buy {
+  margin: 18px 0 0;
+  width: 100%;
+  text-align: center;
+}
+
+/* The Roblox card's title: the game's red wordmark, drawn inline by config.js. */
+.plans .card h2.plan-wordmark {
+  margin: 2px 0 0;
+  line-height: 0;
+}
+
+.plan-wordmark svg {
+  display: block;
+  width: min(100%, 150px);
+  height: auto;
+}
+
+/* A plan with an old price (compare_at): the old price takes its own line,
+   struck through, and the new price sits under it in the accent. */
+.plans .amount.has-was {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.plans .amount.has-was .amount-was {
+  flex-basis: 100%;
+  align-self: auto;
+  font-size: 17px;
+}
+
+.plans .amount.has-was .amount-value {
+  color: var(--accent);
+}
+
+.pc-total {
+  margin: 18px 0 4px;
+}
+
+.pc-total-main {
+  margin: 0;
+  font: 700 15px/1.35 var(--font-display);
+  color: var(--accent-deep);
+}
+
+.pc-total-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.pc-box {
+  margin-top: 10px;
+  padding: 10px 10px 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-deep);
+}
+
+.pc-box.is-everyday {
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  background: var(--accent-soft);
+}
+
+.pc-box-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-bottom: 4px;
+}
+
+.pc-box-title {
+  white-space: nowrap;
+  font: 600 13px/1.3 var(--font-display);
+  color: var(--ink);
+}
+
+.pc-pill {
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font: 600 11.5px/1.3 var(--font-display);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.is-everyday .pc-pill {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--accent-deep);
+}
+
+.pc-models {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-model {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* The same mark tile as the usage chart's rows. */
+.pc-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--ink);
+  margin-top: -1px;
+}
+
+.pc-mark img {
+  width: 12px;
+  height: 12px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+html[data-theme="dark"] .pc-mark {
+  background: var(--dk-sub-2);
+}
+
+.pc-model-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.pc-tag {
+  display: inline-block;
+  font: 600 10.5px/1.3 var(--font-display);
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.pc-tag.is-free {
+  padding: 1px 6px;
+  border-radius: 999px;
+  vertical-align: 1px;
+  background: color-mix(in srgb, var(--leaf) 14%, transparent);
+  color: var(--leaf);
+}
+
+/* A name the plan does not carry: struck out, faded, with the plans that do. */
+.pc-model.is-off {
+  color: var(--ink-faint);
+}
+
+.pc-model.is-off .pc-model-label {
+  text-decoration: line-through;
+}
+
+.pc-model.is-off .pc-mark {
+  opacity: 0.4;
+}
+
+.pc-tag.is-off {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+}
+
+/* Uncensored's own month, on a line of its own under the name. */
+.pc-tag.is-own {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: var(--accent-deep);
+}
+
+.pc-more {
+  margin-top: 2px;
+  border-top: 1px solid var(--line);
+}
+
+.pc-more summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0 4px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.pc-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.pc-more summary::after {
+  content: "+";
+  font-weight: 600;
+}
+
+.pc-more[open] summary::after {
+  content: "\2212";
+}
+
+.pc-more summary:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: 6px;
+}
+
+.plans .card.has-boxes .perks {
+  flex: none;
+  margin: 16px 0 0;
+}
+
+.pc-costs {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+}
+
+/* ── The home page's compare table (config.js planTable) ─────────────────
+   Plans side by side with their rows lined up: one column per plan, each a
+   subgrid of the table so a row keeps one height across every plan. Below
+   1080px each plan becomes a card of its own, its rows named inside it.
+   Light by default; html[data-theme="dark"] swaps the --pt- colours. */
+
+.price .pt-lede {
+  max-width: 520px;
+  margin: 12px auto 0;
+  font-size: 17px;
+  line-height: 1.55;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.price .pt-pay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 18px auto 0;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.price .pt-pay i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.18);
+}
+
+.pt-host {
+  --pt-surface: #ffffff;
+  --pt-band: #f7f5f3;
+  --pt-line: #efedeb;
+  --pt-line-strong: #e7e4e1;
+  --pt-col: rgba(249, 115, 22, 0.055);
+  --pt-col-band: rgba(249, 115, 22, 0.09);
+  --pt-rbx: rgba(226, 35, 26, 0.045);
+  --pt-pill-bg: #fff3ea;
+  --pt-pill-edge: #fdc9a4;
+  --pt-pill-ink: #c2410c;
+  --pt-pill2-bg: #ffffff;
+  --pt-pill2-edge: #e7e4e1;
+  --pt-tile: #fff1e6;
+  --pt-tile-ink: #ea580c;
+  --pt-yes-bg: #e8f7ee;
+  --pt-yes-ink: #15803d;
+  --pt-no: #d9d6d3;
+  --pt-soon-bg: #f3f1ef;
+  --pt-soon-ink: #71717a;
+  --pt-track: #f1eeeb;
+  --pt-btn-edge: #dedad6;
+  --pt-haze: rgba(249, 115, 22, 0.16);
+  --pt-dots: rgba(24, 24, 27, 0.08);
+  --pt-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 30px 60px -36px rgba(120, 53, 15, 0.35);
+  position: relative;
+  isolation: isolate;
+  /* Kept to a reading width: on a wide screen the columns would spread out. */
+  max-width: 1120px;
+  /* The section centres its children; without a width the host shrinks to
+     one card and the plans stack in a single narrow column on tablets. */
+  width: 100%;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+html[data-theme="dark"] .pt-host {
+  --pt-surface: #12161d;
+  --pt-band: #171c24;
+  --pt-line: rgba(255, 255, 255, 0.06);
+  --pt-line-strong: rgba(255, 255, 255, 0.1);
+  --pt-col: rgba(249, 115, 22, 0.07);
+  --pt-col-band: rgba(249, 115, 22, 0.11);
+  --pt-rbx: rgba(226, 35, 26, 0.07);
+  --pt-pill-bg: rgba(249, 115, 22, 0.13);
+  --pt-pill-edge: rgba(249, 115, 22, 0.35);
+  --pt-pill-ink: #fdba74;
+  --pt-pill2-bg: rgba(255, 255, 255, 0.04);
+  --pt-pill2-edge: rgba(255, 255, 255, 0.12);
+  --pt-tile: rgba(249, 115, 22, 0.14);
+  --pt-tile-ink: #fb923c;
+  --pt-yes-bg: rgba(34, 197, 94, 0.14);
+  --pt-yes-ink: #4ade80;
+  --pt-no: rgba(255, 255, 255, 0.14);
+  --pt-soon-bg: rgba(255, 255, 255, 0.06);
+  --pt-soon-ink: #b3aaa3;
+  --pt-track: rgba(255, 255, 255, 0.08);
+  --pt-btn-edge: rgba(255, 255, 255, 0.16);
+  --pt-haze: rgba(249, 115, 22, 0.2);
+  --pt-dots: rgba(255, 255, 255, 0.06);
+  --pt-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 40px 80px -40px rgba(0, 0, 0, 0.8);
+}
+
+/* The warm glow behind the pricing, faded out at every edge (no dot grid). */
+.pt-host::before {
+  content: "";
+  position: absolute;
+  inset: -150px 0 auto;
+  height: 620px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--pt-haze), transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+
+.pt-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.pt {
+  display: grid;
+  grid-template-columns: minmax(240px, 1.9fr) repeat(var(--pt-plans), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--pt-rows), auto);
+  overflow: hidden;
+  border: 1px solid var(--pt-line-strong);
+  border-radius: 20px;
+  background: var(--pt-surface);
+  box-shadow: var(--pt-shadow);
+}
+
+.pt-col {
+  display: grid;
+  grid-row: 1 / span var(--pt-rows);
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+/* A hairline between plans, so each column reads as its own; the phone cards
+   below 1080px have edges of their own instead. */
+@media (min-width: 1080px) {
+  .pt-col:not(.pt-labels) {
+    border-left: 1px solid var(--pt-line);
+  }
+}
+
+.pt-col.is-featured {
+  background: var(--pt-col);
+}
+
+.pt-col.is-roblox {
+  background: var(--pt-rbx);
+}
+
+.pt-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 10px;
+  border-top: 1px solid var(--pt-line);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Head: flag, name, who it is for, then the price and button at the foot. */
+.pt-head {
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 16px 12px 14px;
+  border-top: 0;
+  text-align: left;
+}
+
+.pt-labels .pt-head {
+  justify-content: flex-end;
+  padding: 16px 18px 14px;
+}
+
+.pt-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.pt-head-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+.pt-head-note .perk-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pt-col.is-featured .pt-head {
+  position: relative;
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.16), transparent 70%);
+}
+
+.pt-col.is-featured .pt-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #fb923c, #ea580c, #f59e0b);
+}
+
+.pt-flag {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  margin-bottom: 8px;
+  padding: 0 9px 0 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f97316, #ea580c);
+  box-shadow: 0 6px 16px -6px rgba(234, 88, 12, 0.8);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.pt-flag.is-ghost {
+  visibility: hidden;
+}
+
+.pt-flag-star svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+/* A narrow column drops a badge group's size switch under the name rather than cutting it off. */
+.pt-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 32px;
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+/* The wordmark's letters drawn as tall as the other names' capitals. */
+.pt-name.is-mark svg {
+  display: block;
+  width: auto;
+  height: 30px;
+  margin-left: -2px;
+}
+
+.pt-for {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.pt-price {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.pt-was-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  margin: 0 0 4px;
+}
+
+.pt-was {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  text-decoration-thickness: 1.5px;
+}
+
+.pt-save {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--pt-yes-bg);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pt-yes-ink);
+}
+
+.pt-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  margin: 0;
+}
+
+.pt-now strong {
+  font-size: 24px;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.pt-now small {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
+.pt-col.is-roblox .pt-now strong {
+  background: linear-gradient(90deg, #f97316, #e2231a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pt-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin-top: 10px;
+  padding: 0 8px;
+  border: 1px solid var(--pt-btn-edge);
+  border-radius: 9px;
+  background: var(--pt-surface);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.pt-btn:hover {
+  border-color: var(--accent);
+}
+
+.pt-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.pt-col.is-featured .pt-btn {
+  border: 0;
+  background: linear-gradient(180deg, #fb7a26, #ea580c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 22px -10px rgba(234, 88, 12, 0.9);
+  color: #fff;
+}
+
+.pt-col.is-featured .pt-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* index.html marks the signed-in visitor's plan: its button renews it. */
+.pt-col.is-current .pt-btn {
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+
+.pt .plan-switch {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pt-soon-bg);
+}
+
+/* In the badge row (config.js tableGroupColumn): the same height as a badge. */
+.pt-head > .plan-switch {
+  align-self: flex-start;
+  height: 24px;
+  margin: 0 0 8px;
+  box-sizing: border-box;
+}
+
+.pt-head > .plan-switch .plan-switch-opt {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+}
+
+.pt .plan-switch-opt {
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: 650 11.5px/1.2 var(--font-body);
+  letter-spacing: 0;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.pt .plan-switch-opt.is-on {
+  background: var(--pt-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  color: var(--ink);
+}
+
+.pt .plan-switch-opt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Bands name the group of rows under them; the plan columns carry the same
+   words for the phone cards, hidden on the wide table. */
+.pt-band {
+  align-items: flex-start;
+  padding: 7px 10px;
+  border-top: 1px solid var(--pt-line-strong);
+  background: var(--pt-band);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.pt-labels .pt-band {
+  padding-left: 18px;
+}
+
+.pt-col:not(.pt-labels) > .pt-band {
+  font-size: 0;
+}
+
+.pt-col.is-featured .pt-band {
+  background: linear-gradient(var(--pt-col-band), var(--pt-col-band)), var(--pt-band);
+}
+
+.pt-col.is-roblox .pt-band {
+  background: linear-gradient(var(--pt-rbx), var(--pt-rbx)), var(--pt-band);
+}
+
+.pt-label {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-left: 18px;
+  text-align: left;
+}
+
+.pt-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--pt-tile);
+  color: var(--pt-tile-ink);
+}
+
+.pt-tile svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pt-label b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.pt-note {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-faint);
+}
+
+/* Each value cell names its row too: read aloud on the wide table, shown
+   beside the value on a phone card. */
+.pt-k {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pt-value {
+  position: relative;
+}
+
+.pt-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 4px;
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 1px solid var(--pt-pill2-edge);
+  border-radius: 13px;
+  background: var(--pt-pill2-bg);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.pt-pill.is-every {
+  border-color: var(--pt-pill-edge);
+  background: var(--pt-pill-bg);
+  font-weight: 750;
+  color: var(--pt-pill-ink);
+}
+
+.pt-pill small {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.pt-num {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pt-sub {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.pt-meter {
+  width: min(72px, 80%);
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--pt-track);
+}
+
+.pt-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #fdba74, #ea580c);
+}
+
+.pt-yes {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--pt-yes-bg);
+  color: var(--pt-yes-ink);
+}
+
+.pt-yes svg {
+  width: 12px;
+  height: 12px;
+}
+
+.pt-no {
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--pt-no);
+}
+
+.pt-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--pt-soon-bg);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--pt-soon-ink);
+}
+
+.pt-soon i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+}
+
+.pt-foot {
+  margin: 16px 8px 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-faint);
+}
+
+/* Narrower than the table: each plan is a card with its rows named inside. */
+@media (max-width: 1079px) {
+  .pt-host::before {
+    inset: -110px 0 auto;
+    height: 420px;
+  }
+
+  .pt {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    grid-template-rows: none;
+    gap: 16px;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .pt-col {
+    display: flex;
+    flex-direction: column;
+    grid-row: auto;
+    overflow: hidden;
+    border: 1px solid var(--pt-line-strong);
+    border-radius: 20px;
+    background: var(--pt-surface);
+    box-shadow: var(--pt-shadow);
+  }
+
+  .pt-col.is-featured {
+    background: linear-gradient(var(--pt-col), var(--pt-col)), var(--pt-surface);
+  }
+
+  .pt-col.is-roblox {
+    background: linear-gradient(var(--pt-rbx), var(--pt-rbx)), var(--pt-surface);
+  }
+
+  .pt-labels {
+    grid-column: 1 / -1;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .pt-labels > :not(.pt-head) {
+    display: none;
+  }
+
+  .pt-labels .pt-head {
+    padding: 0 4px;
+    text-align: center;
+  }
+
+  .pt-flag.is-ghost {
+    display: none;
+  }
+
+  .pt-for {
+    min-height: 0;
+  }
+
+  .pt-col:not(.pt-labels) > .pt-band {
+    padding: 10px 18px;
+    font-size: 12.5px;
+  }
+
+  .pt-value {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px 10px;
+    padding: 12px 18px;
+    text-align: right;
+  }
+
+  .pt-k {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-right: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--ink);
+  }
+
+  .pt-meter {
+    display: none;
+  }
+}
+
+
+/* ── Evolved (2026-11) ───────────────────────────────────────────────────
+   On the wide table: the plan heads stay pinned under the nav while the rows
+   scroll past, prices share the hero's Sora figures, the popular plan gets a
+   lit frame, a hovered row lights across every plan, and the labels read a
+   size larger. Phone cards below 1080px are untouched. */
+@media (min-width: 1080px) {
+  /* clip, not hidden: it keeps the rounded corners without becoming a
+     scroll box, so the sticky heads below still stick to the page. */
+  .pt {
+    overflow: clip;
+  }
+
+  .pt-head {
+    position: sticky;
+    top: 68px;
+    z-index: 3;
+    background: var(--pt-surface);
+    box-shadow: 0 1px 0 var(--pt-line-strong);
+  }
+
+  .pt-col.is-featured .pt-head {
+    position: sticky;
+    background:
+      linear-gradient(180deg, rgba(249, 115, 22, 0.16), transparent 70%),
+      linear-gradient(var(--pt-col), var(--pt-col)),
+      var(--pt-surface);
+  }
+
+  .pt-col.is-roblox .pt-head {
+    background:
+      linear-gradient(180deg, rgba(226, 35, 26, 0.12), transparent 70%),
+      linear-gradient(var(--pt-rbx), var(--pt-rbx)),
+      var(--pt-surface);
+  }
+
+  /* The popular plan: a lit frame down its whole column. */
+  .pt-col.is-featured:not(.is-roblox) {
+    position: relative;
+    box-shadow:
+      inset 1.5px 0 0 rgba(234, 88, 12, 0.45),
+      inset -1.5px 0 0 rgba(234, 88, 12, 0.45);
+  }
+
+  /* A hovered row lights up across every plan. */
+  .pt-cell {
+    transition: background-color 0.15s ease;
+  }
+
+.pt:has(.pt-col > .pt-cell:nth-child(2):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(2),
+.pt:has(.pt-col > .pt-cell:nth-child(3):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(3),
+.pt:has(.pt-col > .pt-cell:nth-child(4):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(4),
+.pt:has(.pt-col > .pt-cell:nth-child(5):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(5),
+.pt:has(.pt-col > .pt-cell:nth-child(6):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(6),
+.pt:has(.pt-col > .pt-cell:nth-child(7):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(7),
+.pt:has(.pt-col > .pt-cell:nth-child(8):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(8),
+.pt:has(.pt-col > .pt-cell:nth-child(9):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(9),
+.pt:has(.pt-col > .pt-cell:nth-child(10):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(10),
+.pt:has(.pt-col > .pt-cell:nth-child(11):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(11),
+.pt:has(.pt-col > .pt-cell:nth-child(12):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(12),
+.pt:has(.pt-col > .pt-cell:nth-child(13):not(.pt-band):hover) .pt-col > .pt-cell:nth-child(13) {
+    background-color: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+
+  .pt-label b {
+    font-size: 14.5px;
+  }
+
+  .pt-note {
+    font-size: 12.5px;
+  }
+}
+
+/* Prices in Sora, like the hero's live figures. */
+.pt-now strong {
+  font-family: "Sora", var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.pt-now small {
+  font-size: 13px;
+}
+
+/* Buttons: a touch taller, and the outlined ones warm on hover. */
+.pt-btn {
+  min-height: 40px;
+}
+
+.pt-col:not(.is-featured) .pt-btn:hover {
+  border-color: rgba(234, 88, 12, 0.5);
+  color: var(--accent-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-cell {
+    transition: none;
+  }
+}

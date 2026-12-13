@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js?v=1"></script>
+    <title>Payment — HORMACHUELOS</title>
+    <meta name="robots" content="noindex" />
+    <meta
+      name="description"
+      content="Pay for your Hormachuelos plan with QR Ph, GCash, Maya, GoTyme, GrabPay, ShopeePay, online banking or PayPal. Wallet and bank payments turn your plan on instantly."
+    />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sora:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=37c" />
+    <link rel="stylesheet" href="auth.css?v=23c" />
+    <link rel="stylesheet" href="checkout.css?v=13c" />
+    <link rel="stylesheet" href="sketch.css?v=33" />
+    <link rel="stylesheet" href="fx.css?v=1c" />
+    <link rel="stylesheet" href="pay.css?v=8" />
+    <link rel="stylesheet" href="nav-menu.css?v=3d" />
+    <link rel="stylesheet" href="clean.css?v=48" />
+    <link rel="stylesheet" href="clean-extra.css?v=9" />
+    <link rel="stylesheet" href="pay-split.css?v=1" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="grain"></div>
+    </div>
+
+    <header class="nav">
+      <div class="nav-left">
+        <a class="brand" href="index.html">
+          <span class="brand-name">Hormachuelos</span>
+        </a>
+        <a class="nav-about" href="about.html">About</a>
+      </div>
+      <div class="nav-auth" data-nav-auth>
+        <a class="nav-login" href="login.html">Log in</a>
+        <a class="nav-signup" href="register.html">Get started</a>
+      </div>
+      <a class="nav-help" href="plans.html" title="How plans and usage work" aria-label="How plans and usage work">?</a>
+      <a class="nav-cta" href="index.html#pricing">Pricing</a>
+    </header>
+
+    <main class="auth-main pay-main">
+      <!-- Step 2 of a purchase. The plan arrives in the URL (?plan=pro), so this
+           page can be linked to, bookmarked and reloaded without losing it. -->
+      <section class="pay-page" data-pay-page>
+        <header class="pay-head">
+          <p class="pay-step" data-step>Step 2 - Payment</p>
+          <h1 data-title>Checkout</h1>
+        </header>
+
+        <!-- ── Paying ───────────────────────────────────────────────────── -->
+        <div class="pay-view" data-view="pay" hidden>
+          <div class="pay-grid">
+            <div class="pay-body">
+              <ol class="pay-steps" aria-label="Checkout progress">
+                <li class="is-done"><span class="pay-steps-dot" aria-hidden="true">&#10003;</span>Plan</li>
+                <li class="is-now" aria-current="step"><span class="pay-steps-dot" aria-hidden="true">2</span>Payment</li>
+                <li><span class="pay-steps-dot" aria-hidden="true">3</span>Active</li>
+              </ol>
+              <h2 class="pay-sub">Payment method</h2>
+
+              <!-- Cards first: Dodo Payments, the merchant of record, charges in US
+                   dollars at one fixed rate. Shown once card payments are on. -->
+              <div class="pay-card-pick" role="radiogroup" aria-label="Pay by card">
+                <button class="pay-card-row" type="button" role="radio" aria-checked="false" data-method="card" hidden>
+                  <span class="pcr-radio" aria-hidden="true"></span>
+                  <span class="pcr-text">
+                    <span class="pcr-name">Credit or debit card</span>
+                    <span class="pcr-sub" data-card-usd>Charged in US dollars</span>
+                  </span>
+                  <span class="card-logos" aria-hidden="true"><svg viewBox="0 0 38 24"><rect width="38" height="24" rx="4" fill="#fff" stroke="#e4e4e7"/><text x="19" y="16.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="800" font-style="italic" fill="#1a1f71">VISA</text></svg><svg viewBox="0 0 38 24"><rect width="38" height="24" rx="4" fill="#fff" stroke="#e4e4e7"/><circle cx="15.5" cy="12" r="6.5" fill="#eb001b"/><circle cx="22.5" cy="12" r="6.5" fill="#f79e1b" fill-opacity=".9"/></svg></span>
+                </button>
+              </div>
+              <p class="pay-or" data-pay-or hidden><span>Or pay in pesos</span></p>
+
+              <!-- Every way to pay, one tap each. The wallets and banks all go
+                   through QuickPay, which confirms the payment by itself; PayPal is
+                   for cards and buyers abroad and needs a receipt. -->
+              <div class="pay-methods pay-channels" role="radiogroup" aria-label="Payment method">
+                <button class="pay-channel on" type="button" role="radio" aria-checked="true" data-channel="qrph">
+                  <span class="pc-mark" aria-hidden="true"><img src="pay-logos/qrph.svg" alt="" /></span>
+                  <span class="pc-name">QR Ph</span>
+                </button>
+                <button class="pay-channel" type="button" role="radio" aria-checked="false" data-channel="gcash">
+                  <span class="pc-mark" aria-hidden="true"><img src="pay-logos/gcash.svg" alt="" /></span>
+                  <span class="pc-name">GCash</span>
+                </button>
+                <button class="pay-channel" type="button" role="radio" aria-checked="false" data-channel="maya">
+                  <span class="pc-mark" aria-hidden="true"><img src="pay-logos/maya.svg" alt="" /></span>
+                  <span class="pc-name">Maya</span>
+                </button>
+                <button class="pay-channel" type="button" role="radio" aria-checked="false" data-channel="gotyme">
+                  <span class="pc-mark" aria-hidden="true"><img src="pay-logos/gotyme.svg" alt="" /></span>
+                  <span class="pc-name">GoTyme</span>
+                </button>
+                <button class="pay-channel" type="button" role="radio" aria-checked="false" data-channel="grabpay">
+                  <span class="pc-mark" aria-hidden="true"><img src="pay-logos/grabpay.svg" alt="" /></span>
+                  <span class="pc-name">GrabPay</span>
+                </button>
+                <button class="pay-channel" type="button" role="radio" aria-checked="false" data-channel="shopeepay">
+                  <span class="pc-mark" aria-hidden="true"><img src="pay-logos/shopeepay.svg" alt="" /></span>
+                  <span class="pc-name">ShopeePay</span>
+                </button>
+                <button class="pay-channel" type="button" role="radio" aria-checked="false" data-channel="banks">
+                  <span class="pc-mark pc-banks" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3.5 20h17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span class="pc-name">Online banking</span>
+                </button>
+                <button class="pay-channel" type="button" role="radio" aria-checked="false" data-method="paypal" hidden>
+                  <span class="pc-mark" aria-hidden="true"><img src="pay-logos/paypal.svg" alt="" /></span>
+                  <span class="pc-name">PayPal</span>
+                </button>
+              </div>
+
+              <div class="pay-panel">
+                <div class="pay-cols" data-pay-cols>
+                  <!-- The QR shows right here; the payment confirms itself. -->
+                  <div class="pay-pp pay-qrph" data-pay-paymongo hidden>
+                    <div class="pm-intro" data-pm-intro>
+                      <button class="pay-go" type="button" data-pm-go>
+                        <span class="pay-go-label">Pay</span>
+                        <span class="pay-go-amount" data-pm-amount></span>
+                      </button>
+                      <p class="pay-error pm-error" role="status" aria-live="polite" data-pm-error hidden></p>
+                    </div>
+
+                    <div class="pm-qr-card" data-pm-qr hidden>
+                      <div class="pm-qr-top">
+                        <div class="pm-qr-brand">
+                          <span class="pm-brand-mark" aria-hidden="true">H</span>
+                          <div>
+                            <div class="pm-brand-name">HORMACHUELOS</div>
+                            <div class="pm-brand-sub" data-pm-plan-line></div>
+                          </div>
+                        </div>
+                        <div class="pm-qr-meta">
+                          <button type="button" class="pm-qr-ref" data-pm-ref title="Copy order reference">HM-000000</button>
+                          <span class="pm-qr-status is-waiting" data-pm-status>
+                            <span class="pm-pulse" aria-hidden="true"></span>
+                            <span data-pm-status-text>Waiting for payment</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="pm-qr-head">
+                        <div class="pm-qr-amount" data-pm-qr-amount>&#8369;0.00</div>
+                        <p class="pm-qr-sub" data-pm-qr-sub>Scan with any bank or e-wallet app</p>
+                      </div>
+
+                      <div class="pm-qr-box">
+                        <div class="pm-qr-frame" data-pm-frame>
+                          <img class="pm-qr-img" data-pm-qr-img src="" alt="QR code to pay" />
+                        </div>
+                        <div class="pm-qr-timer" data-pm-timer>Expires in 30:00</div>
+                      </div>
+
+                      <p class="pm-qr-msg" role="status" aria-live="polite" data-pm-qr-msg hidden></p>
+
+                      <div class="pm-qr-actions">
+                        <button class="pm-btn-primary" type="button" data-pm-check>I&rsquo;ve paid &mdash; check now</button>
+                        <a class="pm-btn-ghost" href="#" data-pm-open hidden>Open app</a>
+                        <a class="pm-btn-ghost" href="#" download="HORMACHUELOS-QR.png" data-pm-download>Download QR</a>
+                        <button class="pm-btn-primary pm-btn-full" type="button" data-pm-regen hidden>Generate new QR code</button>
+                      </div>
+
+                      <div class="pm-qr-foot">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        <span>Secured by QuickPay</span>
+                        <button class="pm-back-link" type="button" data-pm-back>Back</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Cards abroad: Dodo Payments takes the card on its own page,
+                       in US dollars, and the plan turns on by itself. -->
+                  <div class="pay-pp" data-pay-card hidden>
+                    <button class="pay-go" type="button" data-card-go>
+                      <span class="pay-go-label">Pay by card</span>
+                      <span class="pay-go-amount" data-card-amount></span>
+                    </button>
+                    <p class="pay-error pm-error" role="status" aria-live="polite" data-card-error hidden></p>
+                    <p class="pay-hint">
+                      You finish on the secure Dodo Payments page (Visa, Mastercard, Apple Pay
+                      and Google Pay). Charged in US dollars at a fixed rate. Your plan turns on by itself.
+                    </p>
+                  </div>
+
+                  <!-- PayPal shows once its handle is set in checkout.js. The link
+                       opens with this plan's amount already filled in. -->
+                  <div class="pay-pp" data-pay-paypal hidden>
+                    <a class="pay-ppbtn" data-pp-link href="#" target="_blank" rel="noopener">
+                      <span class="pay-ppbtn-label">Pay with PayPal</span>
+                      <span class="pay-ppbtn-amount" data-pp-amount></span>
+                    </a>
+                    <p class="pay-pp-or">
+                      Or send to
+                      <a data-pp-address href="https://paypal.me/cyrhiel" target="_blank" rel="noopener"
+                        >paypal.me/cyrhiel</a
+                      >
+                    </p>
+                    <p class="pay-hint">
+                      Opens PayPal with the amount filled in - send it, then upload the receipt
+                      here. Add the email you are paying with in the note so your order is matched
+                      faster.
+                    </p>
+                  </div>
+
+                  <div class="pay-side" data-pay-side hidden>
+                    <input type="file" accept="image/*" hidden data-file />
+                    <label class="pay-drop" data-drop>
+                      <strong data-drop-title>Upload your receipt</strong>
+                      <span data-drop-note>A screenshot from PayPal works</span>
+                    </label>
+                    <img class="pay-thumb" alt="Your receipt" hidden data-thumb />
+                    <label class="pay-field">
+                      Email you paid with
+                      <input
+                        type="email"
+                        inputmode="email"
+                        autocomplete="email"
+                        placeholder="you@email.com"
+                        data-email
+                      />
+                    </label>
+                    <p class="pay-error" role="status" aria-live="polite" data-error></p>
+                    <button class="buy" type="button" data-done>Done paying</button>
+                    <p class="pay-review-note">
+                      We check your receipt and turn your plan on, usually within 5 minutes.
+                      This page updates by itself.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- What is being bought, beside the way to pay for it. -->
+            <aside class="pay-summary" aria-label="Order summary">
+              <div class="sum-brand"><span class="sum-brand-mark" aria-hidden="true">H</span>HORMACHUELOS</div>
+              <p class="sum-pay-to">Pay HORMACHUELOS</p>
+              <p class="sum-big" data-sum-big>&#8369;0</p>
+              <p class="sum-usd" data-sum-usd hidden></p>
+              <h2 class="pay-sub">Order summary</h2>
+              <div class="sum-plan">
+                <div>
+                  <span class="sum-plan-name"><span data-pill>Plus</span> plan</span>
+                  <span class="sum-plan-term">1 month &middot; AI usage included</span>
+                </div>
+                <a class="sum-change" href="index.html#pricing">Change</a>
+              </div>
+              <ul class="sum-features" data-features></ul>
+              <div class="sum-lines">
+                <div class="sum-line"><span>Subtotal</span><span data-price>&#8369;0</span></div>
+                <div class="sum-line sum-total"><span>Total due today</span><strong data-total>&#8369;0</strong></div>
+              </div>
+              <p class="sum-fine">One-time payment. Nothing renews automatically.</p>
+              <ul class="sum-trust">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span data-sum-secure>Payments secured by QuickPay</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <span><a class="sum-link" href="track.html">Track an order</a> any time</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                  <span>Questions? Message
+                    <a class="sum-link" href="https://www.facebook.com/profile.php?id=61584774638218" target="_blank" rel="noopener">Cyrhiel Moralla</a></span>
+                </li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+
+        <!-- ── Receipt sent ─────────────────────────────────────────────── -->
+        <!-- ── Before a downgrade ──────────────────────────────────────────
+             A smaller plan starts right away: the unused usage of the current
+             window stays behind, the unused days come along. Shown with the
+             buyer's own numbers before they pay, so nobody is surprised. -->
+        <div class="pay-view switch-view" data-view="switch" hidden>
+          <p class="switch-lede" data-switch-lede>You're switching to a smaller plan.</p>
+          <ul class="switch-list">
+            <li class="switch-keep"><strong>You keep:</strong> <span data-switch-keep></span></li>
+            <li class="switch-lose"><strong>You lose:</strong> <span data-switch-lose></span></li>
+            <li class="switch-next"><strong>From now on:</strong> <span data-switch-next></span></li>
+          </ul>
+          <p class="switch-tip" data-switch-tip></p>
+          <div class="switch-actions">
+            <button class="buy" type="button" data-switch-go>Switch now</button>
+            <a class="buy btn-quiet" href="account.html" data-switch-keep-btn>Keep my plan</a>
+          </div>
+        </div>
+
+        <div class="pay-view" data-view="done" hidden>
+          <div class="pay-mark">&#10003;</div>
+          <p class="pay-thanks" data-done-thanks>
+            Your receipt is in. We will check it and unlock your plan - usually within 5
+            minutes. This page keeps checking for you.
+          </p>
+          <div class="pay-order">
+            <span>Order <code data-order-id>HM-...</code></span>
+            <button class="pay-link" type="button" data-copy>Copy id</button>
+          </div>
+          <p class="pay-status"><span class="pay-chip pending" data-order-chip>Pending review</span></p>
+          <a class="buy pm-done-cta" href="account.html" data-done-account hidden>Go to your account</a>
+          <div class="pay-foot">
+            <a class="pay-link" href="track.html">See all your orders</a>
+          </div>
+          <aside class="pay-note">
+            <h2>Thank you for trusting Hormachuelos</h2>
+            <p class="pay-note-lead">
+              Nothing else is needed from you. If your plan has not arrived within a few
+              minutes, or anything about this order looks wrong, message
+              <a
+                href="https://www.facebook.com/profile.php?id=61584774638218"
+                target="_blank"
+                rel="noopener"
+                >Cyrhiel Moralla</a
+              >
+              on Facebook and it will be sorted out.
+            </p>
+          </aside>
+        </div>
+
+        <!-- ── No account yet ───────────────────────────────────────────── -->
+        <div class="pay-view" data-view="auth" hidden>
+          <p class="pay-thanks" data-gate-text>
+            Payment lives in an account. Create one in under a minute - you will come
+            straight back here with your plan still selected.
+          </p>
+          <a class="buy" href="register.html" data-go="register">Create an account</a>
+          <div class="pay-foot">
+            <a class="pay-link" href="login.html" data-go="login"
+              >I already have one - log in</a
+            >
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-row">
+        <div class="foot-id">
+          <a class="foot-home" href="index.html"><span class="brand-name">Hormachuelos</span></a>
+          <span class="foot-copy">© 2026</span>
+        </div>
+        <nav class="foot-links" aria-label="Site">
+          <a href="about.html">About</a>
+          <a href="terms.html">Terms</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="about.html#contact">Support</a>
+          <a href="track.html">Track your order</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="config.js?v=76"></script>
+    <script type="module" src="checkout.js?v=24"></script>
+    <script src="nav-menu.js?v=12" defer></script>
+    <script src="win-install.js?v=2" defer></script>
+    <script src="fx.js?v=3" defer></script>
+  </body>
+</html>
