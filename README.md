@@ -2,6 +2,8 @@
 
 ChatGPT-style AI agent studio for Windows. Natural language in - websites, apps, and scripts out.
 
+![HORMACHUELOS builds a snake game from one message: every step shown as it works, then opened in the preview and played](readme/demo.gif)
+
 HORMACHUELOS is a fresh, cloud-first desktop studio built with Tauri 2 + Rust. It pairs a ChatGPT-style chat experience (bubbles, streaming markdown, collapsible "Thoughts") with Codex-style agent execution (tool cards, terminal output, file-change ledger, checkpoint restore).
 
 ## Highlights
